@@ -50,11 +50,7 @@ impl ChatRoomUiController {
             let mut local = self.local.lock().unwrap_or_else(PoisonError::into_inner);
             let library = app.state::<Library>();
             if local.cover_open {
-                local.cover_open = false;
-                local.cover_error = None;
-                for key in local.cover_keys.drain() {
-                    library.close(&key);
-                }
+                local.close_cover(library);
                 (true, false)
             } else if local.suggest_open {
                 local.suggest_open = false;
@@ -86,9 +82,7 @@ impl ChatRoomUiController {
         }
         local.last_room_code = code;
         let library = app.state::<Library>();
-        for key in local.cover_keys.drain() {
-            library.close(&key);
-        }
+        local.close_cover(library);
         if let Some(sk) = local.suggest_list.take() {
             library.close(&sk);
         }
@@ -98,8 +92,8 @@ impl ChatRoomUiController {
         local.pending_slow = None;
         local.pending_images = None;
         local.mute_started = None;
-        local.cover_open = false;
-        local.cover_error = None;
+        local.cover_wait_until = None;
+        local.suggest_wait_until = None;
         local.suggest_open = false;
         local.suggest_query.clear();
         local.suggest_cache.clear();

@@ -5,11 +5,41 @@ use sc_rooms::{
 };
 use serde_json::json;
 
-use super::activity::{build_presence_from_values, merge_live_items};
+use super::activity_merge::merge_live_items;
 use super::activity_rank::ActivityRankContext;
+use super::presence::build_presence_from_values;
 use super::types::HomeActivityItem;
+use super::{HomeBlock, HomeLayoutView, MountState};
 use crate::ui_player::PlayerTrackView;
 use crate::ui_tags::{TagRole, UserTagView};
+
+#[test]
+fn hiding_activity_invalidates_pending_results_and_showing_it_wakes_once() {
+    let mut state = MountState {
+        mounted: true,
+        ..MountState::default()
+    };
+    let mut layout = HomeLayoutView {
+        blocks: vec![HomeBlock::River, HomeBlock::Activity],
+        ..HomeLayoutView::default()
+    };
+    assert!(state.sync_activity(&layout));
+    assert!(state.activity_enabled(true));
+    assert!(!state.activity_enabled(false));
+    let pending = state.revision;
+    layout.blocks.pop();
+    assert!(!state.sync_activity(&layout));
+    assert!(!state.activity_enabled(true));
+    assert_ne!(state.revision, pending);
+    layout.blocks.push(HomeBlock::Activity);
+    assert!(state.sync_activity(&layout));
+    assert_ne!(state.revision, pending);
+    let current = state.revision;
+    assert!(!state.sync_activity(&layout));
+    assert_eq!(state.revision, current);
+    state.mounted = false;
+    assert!(!state.activity_enabled(true));
+}
 
 #[test]
 fn build_presence_reads_nested_auth_and_player_cover_and_room_state() {
@@ -79,7 +109,7 @@ fn build_presence_ignores_private_rooms_and_local_tracks() {
         }
     });
     let track = serde_json::to_value(PlayerTrackView {
-        urn: Some("local:track:1".to_owned()),
+        urn: Some(sc_local::local_urn("1")),
         is_local: true,
         title: "demo".to_owned(),
         artist: "local".to_owned(),
@@ -100,7 +130,7 @@ fn build_presence_ignores_private_rooms_and_local_tracks() {
         Some(&room),
         None,
         true,
-        Some("local:track:1"),
+        Some(&sc_local::local_urn("1")),
     )
     .expect("presence snapshot");
     assert!(snap.logged_in);
@@ -531,4 +561,73 @@ fn merge_live_items_smart_sort_orders_groups_friends_rarity_style_and_rooms() {
             "plain_track",
         ]
     );
+}
+
+#[test]
+fn hidden_presence_clears_even_when_metadata_is_missing() {
+    let auth = json!({"logged_in":true,"user":{"username":"alice"}});
+    let settings = json!({"share_listening_activity":false});
+    let snap = build_presence_from_values(
+        Some(&auth),
+        None,
+        None,
+        Some(&settings),
+        true,
+        Some("soundcloud:tracks:99"),
+    )
+    .expect("withdrawal");
+    assert!(snap.logged_in);
+    assert!(!snap.visible && !snap.playing);
+    assert!(snap.title.is_empty() && snap.track_urn.is_empty());
+}
+
+#[test]
+fn missing_settings_defaults_to_visible_and_empty_username_skips_publish() {
+    let auth = json!({"logged_in":true,"user":{"username":"alice"}});
+    let track = json!({"urn":"soundcloud:tracks:1","title":"Song","artist":"Artist"});
+    let snap = build_presence_from_values(
+        Some(&auth),
+        Some(&track),
+        None,
+        None,
+        true,
+        Some("soundcloud:tracks:1"),
+    )
+    .expect("visible by default");
+    assert!(snap.logged_in && snap.visible && snap.playing);
+
+    let blank_user = json!({"logged_in":true,"user":{"username":"  "}});
+    let skipped = build_presence_from_values(
+        Some(&blank_user),
+        Some(&track),
+        None,
+        None,
+        true,
+        Some("soundcloud:tracks:1"),
+    )
+    .expect("empty snap");
+    assert!(!skipped.logged_in);
+    assert!(skipped.username.is_empty());
+}
+
+#[test]
+fn previous_metadata_never_leaves_with_a_local_or_new_track() {
+    let auth = json!({"logged_in":true,"user":{"username":"listener"}});
+    let settings = json!({"share_listening_activity":true});
+    let track = json!({"urn":"soundcloud:tracks:1","title":"old"});
+    let build = |urn: &str| {
+        build_presence_from_values(
+            Some(&auth),
+            Some(&track),
+            None,
+            Some(&settings),
+            true,
+            Some(urn),
+        )
+    };
+    assert!(
+        build(&sc_local::local_urn("2"))
+            .is_some_and(|s| !s.playing && s.track_urn.is_empty() && s.title.is_empty())
+    );
+    assert!(build("soundcloud:tracks:2").is_none());
 }

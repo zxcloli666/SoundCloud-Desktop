@@ -101,6 +101,17 @@ async fn chat_room_slices_overlays_and_error_toast() {
     })
     .await;
 
+    let settings_path = format!("/chat/rooms/{HOST_CODE}/settings");
+    let requests = server.count(&settings_path);
+    fixture
+        .rpc(
+            &cookie,
+            "ui.chat_room_cover_apply",
+            json!({ "cover": null }),
+        )
+        .await;
+    assert_eq!(server.count(&settings_path), requests);
+
     fixture
         .rpc(&cookie, "ui.chat_room_suggest_open", json!(null))
         .await;
@@ -121,6 +132,20 @@ async fn chat_room_slices_overlays_and_error_toast() {
         store_slice(&fixture.host, UI_CHAT_ROOM_SUGGEST_KEY)["open"] == false
     })
     .await;
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.chat_room_suggest_query",
+            json!({ "query": "late query" }),
+        )
+        .await;
+    fixture
+        .rpc(&cookie, "ui.chat_room_suggest_open", json!(null))
+        .await;
+    let suggest = store_slice(&fixture.host, UI_CHAT_ROOM_SUGGEST_KEY);
+    assert_eq!(suggest["query"], "");
+    fixture.rpc(&cookie, "ui.close_overlay", json!(null)).await;
 
     fixture
         .rpc(&cookie, "ui.chat_room_set_chat", json!({ "on": false }))

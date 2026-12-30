@@ -18,6 +18,13 @@ pub(crate) struct OwnedIcons {
 }
 
 impl OwnedIcons {
+    pub(crate) fn replace_created(&mut self, next: Self) -> Self {
+        Self {
+            big: next.big.and_then(|icon| self.big.replace(icon)),
+            small: next.small.and_then(|icon| self.small.replace(icon)),
+        }
+    }
+
     pub(crate) fn destroy_all(self) {
         destroy(self.big);
         destroy(self.small);
@@ -100,5 +107,35 @@ fn destroy(hicon: Option<isize>) {
         unsafe {
             let _ = DestroyIcon(HICON(raw as *mut c_void));
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn windows_accepts_every_catalog_preset_at_both_window_icon_sizes() {
+        for id in sc_app_icon::preset_ids() {
+            let image = sc_app_icon::decode(sc_app_icon::preset_art(id).unwrap()).unwrap();
+            let icons = build_for_window(0, &image);
+            let valid = icons.big.is_some() && icons.small.is_some();
+            icons.destroy_all();
+            assert!(valid, "{id}");
+        }
+    }
+
+    #[test]
+    fn keeps_the_handle_the_window_still_uses_after_partial_creation() {
+        let mut current = OwnedIcons {
+            big: Some(1),
+            small: Some(2),
+        };
+        let replaced = current.replace_created(OwnedIcons {
+            big: None,
+            small: Some(3),
+        });
+        assert_eq!((current.big, current.small), (Some(1), Some(3)));
+        assert_eq!((replaced.big, replaced.small), (None, Some(2)));
     }
 }

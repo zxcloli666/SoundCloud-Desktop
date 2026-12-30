@@ -13,6 +13,7 @@ pub enum WaitReason {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MinimizePhase {
     Active,
+    Retained,
     Capturing { seq: u64, purpose: CapturePurpose },
     Waiting { seq: u64, reason: WaitReason },
     Unloaded,

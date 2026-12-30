@@ -38,6 +38,7 @@ use crate::{UserEvent, icons, webview};
 
 pub struct MainWindowHost {
     pub window: Window,
+    desktop: DesktopSettingsHandle,
     pub(crate) webview: Option<WebView>,
     pub(crate) visibility: VisibilityState,
     pub(crate) bg_hex: String,
@@ -93,6 +94,7 @@ impl MainWindowHost {
         let snapshot = PlatformSnapshotLayer::attach(&window, proxy, bg_rgba);
 
         let mut this = Self {
+            desktop: host.app().state::<DesktopSettingsHandle>().clone(),
             window,
             webview: None,
             visibility: VisibilityState::new(),
@@ -162,6 +164,10 @@ impl MainWindowHost {
         RawParent::from_window(&self.window)
     }
 
+    pub(crate) fn keep_webview(&self) -> bool {
+        self.desktop.read(|settings| settings.keep_webview)
+    }
+
     pub fn hide_to_tray(&mut self, host: &Host) {
         self.bounds.record(&self.window);
         self.bounds.save();
@@ -172,13 +178,16 @@ impl MainWindowHost {
         self.load_error.dismiss(&self.window, &mut self.snapshot);
         snapshot::drop_pending_snapshot();
         self.window.set_visible(false);
-        self.webview = None;
+        if !self.keep_webview() {
+            self.webview = None;
+        }
         self.paint.clear();
         host.hotkeys().set_suspended(false);
-        self.visibility.set_main_visible(None, host, false);
+        self.visibility
+            .set_main_visible(self.webview.as_ref(), host, false);
         self.report(host);
         self.sync_intercept_flag();
-        tracing::info!("[MainWindow] hidden to tray and webview dropped");
+        tracing::info!("[MainWindow] hidden to tray");
     }
 
     pub fn drop_webview(&mut self) {

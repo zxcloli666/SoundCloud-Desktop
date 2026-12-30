@@ -35,7 +35,7 @@ pub async fn more(app: App, _: ()) -> Result<(), RpcError> {
 
 pub async fn toggle(app: App, args: PickerToggleArgs) -> Result<(), RpcError> {
     let controller = app.state::<PickerController>().clone();
-    let track_urn = {
+    let (track_urn, session) = {
         let mut g = controller
             .state
             .lock()
@@ -46,7 +46,7 @@ pub async fn toggle(app: App, args: PickerToggleArgs) -> Result<(), RpcError> {
         if !g.busy.insert(args.playlist.clone()) {
             return Ok(());
         }
-        urn
+        (urn, g.session)
     };
     controller.sync(&app);
     let with = read_list(
@@ -67,19 +67,13 @@ pub async fn toggle(app: App, args: PickerToggleArgs) -> Result<(), RpcError> {
             .add_to_playlist(&args.playlist, &track_urn, place)
             .await
     };
-    controller
-        .state
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .busy
-        .remove(&args.playlist);
-    controller.sync(&app);
+    controller.finish(&app, session, Some(&args.playlist));
     res
 }
 
 pub async fn create(app: App, args: PickerCreateArgs) -> Result<(), RpcError> {
     let controller = app.state::<PickerController>().clone();
-    let track_urn = {
+    let (track_urn, session) = {
         let mut g = controller
             .state
             .lock()
@@ -87,20 +81,18 @@ pub async fn create(app: App, args: PickerCreateArgs) -> Result<(), RpcError> {
         let Some(urn) = g.track_urn.clone() else {
             return Ok(());
         };
+        if g.creating {
+            return Ok(());
+        }
         g.creating = true;
-        urn
+        (urn, g.session)
     };
     controller.sync(&app);
     let res = app
         .state::<Library>()
         .create_playlist(&args.title, args.sharing, &[track_urn])
         .await;
-    controller
-        .state
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .creating = false;
-    controller.sync(&app);
+    controller.finish(&app, session, None);
     res.map(|_| ())
 }
 

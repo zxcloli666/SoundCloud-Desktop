@@ -1,5 +1,7 @@
+#[cfg(not(target_os = "windows"))]
+use scd_miniplayer::MonitorRect;
 use scd_miniplayer::{
-    BACKDROP_BLUR_MIN_ALPHA, MiniPlayerGameLook, MiniPlayerMode, MonitorRect, ThemeWindowMetrics,
+    BACKDROP_BLUR_MIN_ALPHA, MiniPlayerGameLook, MiniPlayerMode, ThemeWindowMetrics,
 };
 use scd_surface::{WindowMaterial, WindowMode};
 use scd_themes::mini_player::WindowMaterialSpec;
@@ -58,6 +60,7 @@ pub(crate) fn surface_material_for(
     }
 }
 
+#[cfg(not(target_os = "windows"))]
 pub(crate) fn monitor_scale_at(
     pt: scd_tray::Point,
     monitors: &[MonitorRect],
@@ -77,6 +80,7 @@ pub(crate) fn monitor_scale_at(
         .unwrap_or(fallback.max(1.0))
 }
 
+#[cfg(not(target_os = "windows"))]
 pub(crate) fn logical_to_physical(
     lx: f64,
     ly: f64,

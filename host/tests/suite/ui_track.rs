@@ -198,6 +198,13 @@ async fn track_page_slices_actions_comments_lyrics_similar_and_stale_edit() {
     .await;
     assert_eq!(similar["can_play_wave"], true);
 
+    let seed = "soundcloud:tracks:701";
+    ui_track_support::start_wave_from_menu(&fixture, &cookie, seed).await;
+    wait_slice(&fixture, "seeded wave", sc_player::QUEUE_KEY, |q| {
+        q["context"]["kind"] == "similar" && q["context"]["id"] == seed
+    })
+    .await;
+
     fixture
         .rpc(
             &cookie,

@@ -192,6 +192,10 @@ fn position_store_remembers_per_mode_and_monitor_and_pulls_back() {
     assert!(first.x >= 0 && first.y >= 0);
 
     store.record_move(MiniPlayerMode::Normal, Point { x: 2200, y: 120 }, &two);
+    assert_eq!(
+        store.place_for_show(MiniPlayerMode::Game, (300.0, 100.0), &anchor, &two),
+        Some(Point { x: 2200, y: 120 })
+    );
     store.record_move(MiniPlayerMode::Game, Point { x: 40, y: 40 }, &two);
     store.persist();
 
@@ -211,6 +215,10 @@ fn position_store_remembers_per_mode_and_monitor_and_pulls_back() {
         .expect("pulled back");
     assert!(pulled.x + 368 <= 1920 && pulled.x >= 0);
     assert!(pulled.y + 250 <= 1080 && pulled.y >= 0);
+    assert_eq!(
+        reloaded.pull_back_on_monitor_change(Point { x: 2300, y: 100 }, (1920.0, 1080.0), &one),
+        Some(Point { x: 0, y: 0 })
+    );
 }
 
 #[test]

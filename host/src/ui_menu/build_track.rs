@@ -11,11 +11,9 @@ use super::track_meta::{
     push_group, read_blocked, read_reaction, track_block_targets,
 };
 use super::types::{
-    ContextMenuGroup, ContextMenuHeader, ContextMenuView, MenuIcon, OpenTrackMenuArgs,
-    TrackMenuSurface,
+    ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView, MenuIcon,
+    OpenTrackMenuArgs, TrackMenuSurface,
 };
-
-const LOCAL_PREFIX: &str = "local:track:";
 
 pub(crate) fn build_track_menu(
     store: &Store,
@@ -25,23 +23,15 @@ pub(crate) fn build_track_menu(
     args: &OpenTrackMenuArgs,
 ) -> Option<ContextMenuView> {
     let track = read_track_entity(store, cache, &args.urn)?;
-    let remote = !args.urn.starts_with(LOCAL_PREFIX);
+    let remote = !sc_local::is_local_urn(&args.urn);
     let online = is_online(store);
     let chat_shown = store
         .get(sc_chat_app::STATUS_KEY)
         .and_then(|s| s.value.get("shown").and_then(|v| v.as_bool()))
         .unwrap_or(false);
     let disp = track_display(&track);
-    let title = if disp.title.is_empty() {
-        track.title.clone()
-    } else {
-        disp.title
-    };
-    let subtitle = if disp.artist_line.is_empty() {
-        track.user.username.clone()
-    } else {
-        disp.artist_line
-    };
+    let title = if disp.title.is_empty() { track.title.clone() } else { disp.title };
+    let subtitle = if disp.artist_line.is_empty() { track.user.username.clone() } else { disp.artist_line };
     let cover_raw = track
         .artwork_url
         .clone()
@@ -56,15 +46,7 @@ pub(crate) fn build_track_menu(
 
     let mut groups: Vec<ContextMenuGroup> = Vec::new();
 
-    let mut queue_items = vec![
-        item("play_next", MenuIcon::ListStart, "menuPlayNext"),
-        item("play_last", MenuIcon::ListEnd, "menuPlayLast"),
-    ];
-    if can_remove_from_queue(store, args) {
-        let mut rm = item("remove_from_queue", MenuIcon::ListX, "menuRemoveFromQueue");
-        rm.danger = true;
-        queue_items.push(rm);
-    }
+    let queue_items = queue_items(&args.urn, online, can_remove_from_queue(store, args));
     push_group(&mut groups, "queue", queue_items);
 
     let mut sel = item(
@@ -126,7 +108,8 @@ pub(crate) fn build_track_menu(
     }
     push_group(&mut groups, "library", lib_items);
 
-    let can_order = online
+    let can_order = remote
+        && online
         && args.surface == TrackMenuSurface::Library
         && matches!(
             (args.order_section, liked, superliked),
@@ -145,6 +128,7 @@ pub(crate) fn build_track_menu(
     }
 
     if let Some(pl_urn) = args.playlist_urn.as_deref()
+        && remote
         && online
         && args.surface == TrackMenuSurface::Collection
         && is_owned_playlist(store, pl_urn)
@@ -155,7 +139,7 @@ pub(crate) fn build_track_menu(
     }
 
     let mut nav_items = Vec::new();
-    if args.surface == TrackMenuSurface::Search {
+    if remote && args.surface == TrackMenuSurface::Search {
         nav_items.push(item(
             "moments_from_here",
             MenuIcon::Moments,
@@ -174,10 +158,11 @@ pub(crate) fn build_track_menu(
     push_group(&mut groups, "navigate", nav_items);
 
     let mut copy_items = Vec::new();
-    if track
-        .permalink_url
-        .as_deref()
-        .is_some_and(|s| !s.trim().is_empty())
+    if remote
+        && track
+            .permalink_url
+            .as_deref()
+            .is_some_and(|s| !s.trim().is_empty())
     {
         copy_items.push(item("copy_link", MenuIcon::Link, "menuCopyLink"));
     }
@@ -237,3 +222,23 @@ pub(crate) fn build_track_menu(
         groups,
     })
 }
+
+pub(super) fn queue_items(urn: &str, online: bool, removable: bool) -> Vec<ContextMenuItem> {
+    let mut queue_items = vec![
+        item("play_next", MenuIcon::ListStart, "menuPlayNext"),
+        item("play_last", MenuIcon::ListEnd, "menuPlayLast"),
+    ];
+    if online && !sc_local::is_local_urn(urn) {
+        queue_items.push(item("similar_wave", MenuIcon::Play, "trSimilarTitle"));
+    }
+    if removable {
+        let mut rm = item("remove_from_queue", MenuIcon::ListX, "menuRemoveFromQueue");
+        rm.danger = true;
+        queue_items.push(rm);
+    }
+    queue_items
+}
+
+#[cfg(test)]
+#[path = "build_track_tests.rs"]
+mod tests;

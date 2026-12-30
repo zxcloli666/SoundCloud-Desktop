@@ -1485,5 +1485,26 @@
     "yedek giriş",
     "hızlı giriş",
     "bağlantıyı kes"
+  ],
+  "settings.keepWebview": [
+    "bellekte tut",
+    "WebView koru",
+    "hızlı açılış",
+    "arka plan belleği",
+    "arayüzü koru"
+  ],
+  "hotkeys.actions.dislike": [
+    "Beğenme",
+    "beğenme kısayolu",
+    "başparmak aşağı",
+    "şarkıyı reddet",
+    "beğenme tuşu"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Çalma listesine ekle",
+    "liste kısayolu",
+    "şarkıyı kaydet",
+    "liste seç",
+    "parça ekle"
   ]
 }

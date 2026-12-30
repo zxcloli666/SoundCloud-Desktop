@@ -39,6 +39,7 @@ pub(crate) enum UserEvent {
     SetTitle(String),
     SetBackground(String),
     ApplyZoom,
+    SyncKeepWebview,
     MainPageLoaded,
     MainFirstPaint,
     LoadWatchdog(u64),

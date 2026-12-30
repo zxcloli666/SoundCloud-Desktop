@@ -229,6 +229,11 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                         main_win.apply_zoom(&host);
                     }
                 }
+                UserEvent::SyncKeepWebview => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_keep_webview_changed(&proxy, &rt_handle);
+                    }
+                }
                 UserEvent::MainPageLoaded => {
                     if let Some(main_win) = &mut windows.main {
                         main_win.on_page_loaded();

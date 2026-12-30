@@ -36,6 +36,9 @@ pub(crate) async fn run_track_action(
     };
 
     match id {
+        "similar_wave" => {
+            app.state::<Library>().play_similar_wave(urn).await;
+        }
         "play_next" => {
             let player = app.state::<Player>();
             if player.now().track.is_none() {
@@ -239,11 +242,7 @@ pub(crate) async fn run_track_action(
         }
         "toggle_dislike" => {
             let library = app.state::<Library>();
-            if library.reaction(urn).disliked {
-                library.set_disliked(urn, false).await;
-            } else {
-                library.dislike(urn).await;
-            }
+            crate::actions::toggle_dislike(library, urn).await;
         }
         other if other.starts_with("toggle_block:") => {
             run_block_toggle(app, &track, other).await;

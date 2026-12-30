@@ -47,7 +47,8 @@ impl MinimizeMachine {
             MinimizePhase::Waiting {
                 reason: WaitReason::Minimized,
                 ..
-            } | MinimizePhase::Unloaded
+            } | MinimizePhase::Retained
+                | MinimizePhase::Unloaded
         )
     }
 
@@ -55,6 +56,7 @@ impl MinimizeMachine {
         matches!(
             self.phase,
             MinimizePhase::Waiting { .. }
+                | MinimizePhase::Retained
                 | MinimizePhase::Unloaded
                 | MinimizePhase::Capturing {
                     purpose: CapturePurpose::BeforeUnload,
@@ -194,7 +196,9 @@ impl MinimizeMachine {
                 self.phase = MinimizePhase::Active;
                 RestoreDecision::CancelPending
             }
-            MinimizePhase::Waiting { .. } => self.restore_from_wait(has_webview),
+            MinimizePhase::Retained | MinimizePhase::Waiting { .. } => {
+                self.restore_from_wait(has_webview)
+            }
             MinimizePhase::Unloaded => {
                 let seq = self.next_seq();
                 self.phase = MinimizePhase::Restoring;
@@ -214,6 +218,11 @@ impl MinimizeMachine {
             return true;
         }
         false
+    }
+
+    pub fn retain_minimized(&mut self) {
+        self.next_seq();
+        self.phase = MinimizePhase::Retained;
     }
 
     pub fn on_hide_to_tray(&mut self) {

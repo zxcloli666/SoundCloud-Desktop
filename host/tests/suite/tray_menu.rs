@@ -46,7 +46,7 @@ impl TrayDriver for RecordingDriver {
     }
 }
 
-async fn next_ws_event(socket: &mut common::Socket, expected: &str) -> Value {
+pub(super) async fn next_ws_event(socket: &mut common::Socket, expected: &str) -> Value {
     tokio::time::timeout(DEADLINE, async {
         loop {
             let msg = next(socket).await;

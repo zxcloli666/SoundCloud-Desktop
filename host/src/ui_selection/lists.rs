@@ -73,7 +73,7 @@ pub(crate) fn resolve_tracks(store: &Store, cache: &Cache, urns: &[String]) -> V
 }
 
 pub(crate) fn read_track_entity(store: &Store, cache: &Cache, urn: &str) -> Option<Track> {
-    if urn.starts_with("local:track:") {
+    if sc_local::is_local_urn(urn) {
         let slice = store.get(&format!("local_track:{urn}"))?;
         let raw = slice.value.get("track")?;
         return serde_json::from_value(raw.clone()).ok();
