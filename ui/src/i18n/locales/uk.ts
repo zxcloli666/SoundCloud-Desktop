@@ -187,6 +187,8 @@ export const uk = {
   homeExpand: 'Розгорнути',
   homeCoverOpacity: 'Обкладинка на Головній',
   homeRefresh: 'Оновити',
+  homeRefreshError: 'Не вдалося оновити рекомендації',
+  homeStationEmpty: 'У цій станції поки немає треків',
   homeAllGenres: 'Усі жанри',
   homeGenres: 'Жанри',
   homeAllLanguages: 'Усі мови',

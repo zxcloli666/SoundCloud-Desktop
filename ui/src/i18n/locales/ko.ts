@@ -189,6 +189,8 @@ export const ko: Messages = {
   homeExpand: '펼치기',
   homeCoverOpacity: '홈 커버',
   homeRefresh: '새로고침',
+  homeRefreshError: '추천을 새로고침하지 못했습니다',
+  homeStationEmpty: '이 스테이션에 아직 트랙이 없습니다',
   homeAllGenres: '모든 장르',
   homeGenres: '장르',
   homeAllLanguages: '모든 언어',

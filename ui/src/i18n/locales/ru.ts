@@ -189,6 +189,8 @@ export const ru: Messages = {
   homeExpand: 'Развернуть',
   homeCoverOpacity: 'Обложка на главной',
   homeRefresh: 'Обновить',
+  homeRefreshError: 'Не удалось обновить рекомендации',
+  homeStationEmpty: 'В этой станции пока нет треков',
   homeAllGenres: 'Все жанры',
   homeGenres: 'Жанры',
   homeAllLanguages: 'Все языки',

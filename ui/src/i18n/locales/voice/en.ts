@@ -86,6 +86,7 @@ export const voiceEn = {
   vxToolSleepTimer: 'Sleep timer',
   vxToolEffect: 'Effect',
   vxToolSoundWindow: 'Sound window',
+  vxToolRefreshStation: 'Refresh station',
   vxToolPlayStation: 'Wave station',
   vxToolPlayerButtons: 'Player buttons',
   vxToolPlayerButton: 'Player button',

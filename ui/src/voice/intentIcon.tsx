@@ -157,6 +157,7 @@ function toolIcon(tool: VoiceToolName, size: number): ReactNode {
       return <VxUndo size={size} />;
     case 'play_wave':
     case 'play_station':
+    case 'refresh_station':
       return <RadioIcon size={size} />;
     case 'play_similar':
       return <SparklesIcon size={size} />;

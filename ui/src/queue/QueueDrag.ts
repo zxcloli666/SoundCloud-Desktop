@@ -158,11 +158,11 @@ export function startQueueDrag({
         )
       )
         return;
-      void rpc('player.queue_move', { from: meta.index, to: target.index }).catch(() => {});
-      if (target.group !== meta.group) {
-        const origin = target.group === 'context' ? null : target.group;
-        void rpc('player.queue_set_origin', { urn: meta.urn, origin }).catch(() => {});
-      }
+      void rpc('player.queue_move', {
+        from: meta.index,
+        to: target.index,
+        moved: { urn: meta.urn, origin: target.group === 'context' ? null : target.group },
+      }).catch(() => {});
     },
   });
 }

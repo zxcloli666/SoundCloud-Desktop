@@ -226,6 +226,47 @@ async fn mount_home(api: &Server) -> (common::Fixture, String) {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn empty_wave_does_not_borrow_another_station() {
+    let api = Server::start(|hit| {
+        if hit.path.split('?').next() != Some("/recommendations") {
+            return home_answer(hit);
+        }
+        Reply::json(
+            200,
+            &json!({
+                "clusters": [{
+                    "id": "same_vibe",
+                    "track_ids": [201],
+                    "tracks": [track(201, "Vibe One", 3, "Artist C", None)]
+                }]
+            })
+            .to_string(),
+        )
+    })
+    .await;
+    let (fixture, cookie) = mount_home(&api).await;
+    wait_slice(&fixture, "station loaded", UI_HOME_WAVE_KEY, |v| {
+        v["loading"] == false && v["stations"] == json!(["wave", "same_vibe"])
+    })
+    .await;
+    let wave = fixture
+        .host
+        .app()
+        .store()
+        .get(UI_HOME_WAVE_KEY)
+        .unwrap()
+        .value;
+    assert_eq!(wave["active"], "wave");
+    assert_eq!(wave["rows"], json!([]));
+    assert_eq!(wave["mosaic_urns"], json!([]));
+    assert_eq!(wave["can_play"], false);
+    assert_eq!(
+        fixture.rpc(&cookie, "ui.home_play_wave", json!(null)).await,
+        false
+    );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn home_play_rules_isolate_wave_clusters_artists_and_shelves() {
     let api = Server::start(home_answer).await;
     let (fixture, cookie) = mount_home(&api).await;
