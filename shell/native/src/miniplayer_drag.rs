@@ -142,6 +142,7 @@ fn drag_win_pos(surface: &SurfaceWindow) -> (f64, f64) {
 fn drag_cursor_pos(surface: &SurfaceWindow) -> Option<(f64, f64)> {
     #[cfg(target_os = "windows")]
     {
+        let _ = surface;
         win_physical_cursor()
     }
     #[cfg(not(target_os = "windows"))]

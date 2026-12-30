@@ -118,7 +118,12 @@ export const BoxCheckoutModal = memo(function BoxCheckoutModal({
           <h3 className="sgb-card__title">
             {sealed ? t('gbReadyTitle') : order ? t('gbPayWaiting') : t('gbCheckoutTitle')}
           </h3>
-          <button type="button" className="ts-icon-btn" aria-label={t('shopClose')} onClick={onClose}>
+          <button
+            type="button"
+            className="ts-icon-btn"
+            aria-label={t('shopClose')}
+            onClick={onClose}
+          >
             <CloseIcon size={14} />
           </button>
         </div>
@@ -130,7 +135,12 @@ export const BoxCheckoutModal = memo(function BoxCheckoutModal({
             <div className="sgb-share-box">{sealed.share_url}</div>
             <div className="sgb-mine-acts">
               <CopyBtn text={sealed.share_url} label={t('gbCopyLink')} tone="primary" size="sm" />
-              <CopyBtn text={sealed.code} label={`${t('gbCopyCode')}: ${sealed.code}`} tone="ghost" size="sm" />
+              <CopyBtn
+                text={sealed.code}
+                label={`${t('gbCopyCode')}: ${sealed.code}`}
+                tone="ghost"
+                size="sm"
+              />
             </div>
           </>
         ) : order ? (
@@ -164,7 +174,11 @@ export const BoxCheckoutModal = memo(function BoxCheckoutModal({
               ))}
             </div>
             {error && <p className="sgb-err">{error}</p>}
-            <StarBtn tone="primary" disabled={busy || !activeMethod} onClick={() => void startPay()}>
+            <StarBtn
+              tone="primary"
+              disabled={busy || !activeMethod}
+              onClick={() => void startPay()}
+            >
               {busy ? t('gbCreatingOrder') : `${t('gbPayAndSeal')} · ${priceText}`}
             </StarBtn>
           </>

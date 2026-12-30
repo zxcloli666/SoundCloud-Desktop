@@ -112,7 +112,12 @@ export const BoxUnboxModal = memo(function BoxUnboxModal({
       <div className="sgb-modal" onClick={(e) => e.stopPropagation()}>
         <div className="sgb-modal__head">
           <h3 className="sgb-card__title">STAR BOX</h3>
-          <button type="button" className="ts-icon-btn" aria-label={t('shopClose')} onClick={onClose}>
+          <button
+            type="button"
+            className="ts-icon-btn"
+            aria-label={t('shopClose')}
+            onClick={onClose}
+          >
             <CloseIcon size={14} />
           </button>
         </div>
@@ -147,9 +152,7 @@ export const BoxUnboxModal = memo(function BoxUnboxModal({
               <div style={{ display: 'grid', gap: 8 }}>
                 {box.period_days > 0 && (
                   <div className="sgb-reward">
-                    <strong>
-                      ★ STAR · {t(monthsPlanKey(daysToMonths(box.period_days)))}
-                    </strong>
+                    <strong>★ STAR · {t(monthsPlanKey(daysToMonths(box.period_days)))}</strong>
                     <span className="sgb-star-chip">+{box.period_days}d</span>
                   </div>
                 )}
@@ -221,7 +224,9 @@ export const BoxUnboxModal = memo(function BoxUnboxModal({
                       {t('gbEquipNow')}
                     </StarBtn>
                   )}
-                  {equipped && <span className="sgb-status sgb-status--claimed">{t('gbEquipped')}</span>}
+                  {equipped && (
+                    <span className="sgb-status sgb-status--claimed">{t('gbEquipped')}</span>
+                  )}
                   <StarBtn tone="ghost" onClick={onClose}>
                     {t('shopClose')}
                   </StarBtn>

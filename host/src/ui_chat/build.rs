@@ -220,7 +220,9 @@ pub(crate) fn build_relogin(app: &App, local: &LocalState) -> ChatReloginUiView 
                 )
                 .then(|| LoginError {
                     kind: LoginErrorKind::Failed,
-                    message: Some("Sign in with the same account linked to this profile".to_owned()),
+                    message: Some(
+                        "Sign in with the same account linked to this profile".to_owned(),
+                    ),
                     retry_after_s: None,
                 })
             });
