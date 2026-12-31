@@ -48,6 +48,7 @@ export const settingsAppearanceTr = {
   apUiScaleWheel: 'Tekerlek',
   apUiScaleKeysWheel: 'tekerlekle yakınlaştır',
   apAppIconDock: 'Uygulama kapalıyken Dock standart simgeyi gösterir.',
+  apAppIconMobileDesc: 'Ana ekran simgesi. Uygulama simgesini ana ekranda değiştirir.',
   apMiniPlayerDesc: 'Tepsi simgesinden açılır',
   apCoverPreviewIdle: 'Renklerini görmek için bir parça çalın',
   apFontSystem: 'Sistem',

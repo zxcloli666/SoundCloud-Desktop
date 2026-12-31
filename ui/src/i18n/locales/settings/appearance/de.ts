@@ -48,6 +48,7 @@ export const settingsAppearanceDe = {
   apUiScaleWheel: 'Mausrad',
   apUiScaleKeysWheel: 'scrollen zum Zoomen',
   apAppIconDock: 'Wenn die App geschlossen ist, zeigt das Dock das Standardsymbol.',
+  apAppIconMobileDesc: 'Startbildschirm-Symbol. Ändert das App-Symbol auf dem Startbildschirm.',
   apMiniPlayerDesc: 'Öffnet über das Tray-Symbol',
   apCoverPreviewIdle: 'Spiel einen Track ab, um seine Farben zu sehen',
   apFontSystem: 'System',

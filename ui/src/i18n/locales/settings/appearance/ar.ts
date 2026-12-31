@@ -48,6 +48,7 @@ export const settingsAppearanceAr = {
   apUiScaleWheel: 'العجلة',
   apUiScaleKeysWheel: 'مرر للتكبير',
   apAppIconDock: 'عند إغلاق التطبيق، يعرض شريط Dock الأيقونة القياسية.',
+  apAppIconMobileDesc: 'أيقونة الشاشة الرئيسية. غيّر أيقونة التطبيق على الشاشة الرئيسية.',
   apMiniPlayerDesc: 'يُفتح من أيقونة شريط النظام',
   apCoverPreviewIdle: 'شغّل مقطعاً لرؤية ألوانه',
   apFontSystem: 'النظام',

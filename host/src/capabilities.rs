@@ -27,7 +27,9 @@ pub struct Capabilities {
     pub updater: bool,
     /// OS login autostart integration.
     pub autostart: bool,
-    /// Desktop window layout: sidebar, pinned items, app icon and UI scale.
+    /// Native app icon presets (window/taskbar on desktop, launcher on Android).
+    pub app_icon: bool,
+    /// Desktop window layout: sidebar, pinned items and UI scale.
     pub desktop_layout: bool,
     /// Native desktop notifications backend.
     pub notifications: bool,
@@ -63,6 +65,7 @@ impl Capabilities {
             obs: true,
             updater: true,
             autostart: true,
+            app_icon: true,
             desktop_layout: true,
             notifications: true,
             app_badge: true,
@@ -92,6 +95,7 @@ impl Capabilities {
             obs: false,
             updater: false,
             autostart: false,
+            app_icon: true,
             desktop_layout: false,
             notifications: true,
             app_badge: false,

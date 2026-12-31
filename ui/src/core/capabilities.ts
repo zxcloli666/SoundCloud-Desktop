@@ -11,6 +11,7 @@ export const DEFAULT_CAPABILITIES: Capabilities = {
   obs: true,
   updater: true,
   autostart: true,
+  app_icon: true,
   desktop_layout: true,
   notifications: true,
   app_badge: true,

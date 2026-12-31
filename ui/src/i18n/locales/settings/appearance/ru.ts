@@ -48,6 +48,7 @@ export const settingsAppearanceRu = {
   apUiScaleWheel: 'Колесо',
   apUiScaleKeysWheel: 'масштаб колесом',
   apAppIconDock: 'Пока приложение закрыто, в Dock стоит обычная иконка.',
+  apAppIconMobileDesc: 'Иконка на главном экране. Выберите один из готовых вариантов.',
   apMiniPlayerDesc: 'Открывается из иконки в трее',
   apCoverPreviewIdle: 'Включите трек, чтобы увидеть его цвета',
   apFontSystem: 'Системный',

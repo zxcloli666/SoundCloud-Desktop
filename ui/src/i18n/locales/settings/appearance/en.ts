@@ -48,6 +48,7 @@ export const settingsAppearanceEn = {
   apUiScaleWheel: 'Wheel',
   apUiScaleKeysWheel: 'scroll to zoom',
   apAppIconDock: 'When the app is closed, the Dock shows the standard icon.',
+  apAppIconMobileDesc: 'Launcher icon. Changes the app icon on your home screen.',
   apMiniPlayerDesc: 'Opens from the tray icon',
   apCoverPreviewIdle: 'Play a track to see its colours',
   apFontSystem: 'System',

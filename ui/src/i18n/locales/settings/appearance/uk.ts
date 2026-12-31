@@ -50,6 +50,7 @@ export const settingsAppearanceUk: Record<keyof typeof settingsAppearanceEn, str
   apUiScaleWheel: 'Колесо',
   apUiScaleKeysWheel: 'масштаб колесом',
   apAppIconDock: 'Коли застосунок закритий, у Dock стоїть стандартна іконка.',
+  apAppIconMobileDesc: 'Іконка на головному екрані. Змінює іконку застосунку на головному екрані.',
   apMiniPlayerDesc: 'Відкривається з іконки в треї',
   apCoverPreviewIdle: 'Увімкніть трек, щоб побачити його кольори',
   apFontSystem: 'Системний',

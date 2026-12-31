@@ -176,9 +176,9 @@ fn category_visible(id: &str, chat_shown: bool, caps: &Capabilities) -> bool {
 fn entry_visible(entry: &CatalogEntry, caps: &Capabilities) -> bool {
     let id = entry.id.as_str();
     match id {
-        "settings.startup"
-        | "settings.autostart"
-        | "settings.autostartMinimized" => return caps.autostart,
+        "settings.startup" | "settings.autostart" | "settings.autostartMinimized" => {
+            return caps.autostart;
+        }
         "settings.closeButton" => return caps.tray,
         "hotkeys.title" => return caps.hotkeys,
         "elsewhere.shortcuts" => return caps.hotkeys,
@@ -192,8 +192,8 @@ fn entry_visible(entry: &CatalogEntry, caps: &Capabilities) -> bool {
         | "settings.wpSlideshow"
         | "settings.wpSlideshowInterval"
         | "settings.wpSlideshowOrder" => return caps.wallpaper,
-        "settings.appIcon"
-        | "settings.uiScale"
+        "settings.appIcon" => return caps.app_icon,
+        "settings.uiScale"
         | "settings.layoutTitle"
         | "sidebar.quickAccess"
         | "settings.layoutStations"

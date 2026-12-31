@@ -70,6 +70,12 @@ object HostBridge {
     external fun notificationClick(id: String)
 
     @JvmStatic
+    fun applyAppIcon(preset: String): Boolean {
+        val context = app ?: return false
+        return AppIcons.apply(context, preset)
+    }
+
+    @JvmStatic
     fun onPayOpen(id: Long, url: String) {
         PayWindowHost.open(app, id, url)
     }

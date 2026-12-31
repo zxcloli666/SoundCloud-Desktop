@@ -113,13 +113,11 @@ const AppearanceSection = () => {
           <WallpaperCard />
         </ProfileScope>
       )}
-      <DesktopOnly>
-        {caps.desktop_layout && (
-          <ProfileScope id="appearance-app-icon">
-            <AppIconCard />
-          </ProfileScope>
-        )}
-      </DesktopOnly>
+      {caps.app_icon && (
+        <ProfileScope id="appearance-app-icon">
+          <AppIconCard />
+        </ProfileScope>
+      )}
       <ProfileScope id="appearance-font">
         <FontCard />
       </ProfileScope>

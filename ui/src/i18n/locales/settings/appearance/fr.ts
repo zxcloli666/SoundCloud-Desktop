@@ -48,6 +48,7 @@ export const settingsAppearanceFr = {
   apUiScaleWheel: 'Molette',
   apUiScaleKeysWheel: 'défilez pour zoomer',
   apAppIconDock: "Quand l'application est fermée, le Dock affiche l'icône standard.",
+  apAppIconMobileDesc: "Icône d'accueil. Change l'icône de l'app sur l'écran d'accueil.",
   apMiniPlayerDesc: "S'ouvre depuis l'icône de la zone de notification",
   apCoverPreviewIdle: 'Lancez un titre pour voir ses couleurs',
   apFontSystem: 'Système',

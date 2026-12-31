@@ -48,6 +48,7 @@ export const settingsAppearancePt = {
   apUiScaleWheel: 'Roda',
   apUiScaleKeysWheel: 'role para dar zoom',
   apAppIconDock: 'Com o aplicativo fechado, o Dock mostra o ícone padrão.',
+  apAppIconMobileDesc: 'Ícone da tela inicial. Muda o ícone do app na tela inicial.',
   apMiniPlayerDesc: 'Abre pelo ícone da bandeja',
   apCoverPreviewIdle: 'Toque uma faixa para ver as cores dela',
   apFontSystem: 'Sistema',

@@ -14,6 +14,8 @@ use sc_app::{Config, NoPicker, Opener, PortError, Ports, Window};
 use serde_json::json;
 
 #[cfg(feature = "full-host")]
+mod app_icon;
+#[cfg(feature = "full-host")]
 mod downloads;
 #[cfg(feature = "full-host")]
 mod jni_bridge;
@@ -251,6 +253,9 @@ fn run_host(
         Arc::clone(&control.bridge),
         runtime.handle().clone(),
     )));
+    setup.app_icon = scd_app_icon::AppIconConfig::custom(Arc::new(
+        app_icon::AndroidAppIconDriver::new(Arc::clone(&control.bridge)),
+    ));
     setup.opener = setup
         .opener
         .with_runner(ports::opener_runner(Arc::clone(&control.bridge)));

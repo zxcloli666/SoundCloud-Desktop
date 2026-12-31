@@ -77,6 +77,19 @@ impl JniBridge {
         })
     }
 
+    pub(crate) fn apply_app_icon(&self, preset: &str) -> Result<bool, String> {
+        self.with_env(|env| {
+            let preset = env.new_string(preset)?;
+            let result = env.call_static_method(
+                &self.class,
+                "applyAppIcon",
+                "(Ljava/lang/String;)Z",
+                &[JValue::Object(&preset)],
+            )?;
+            result.z()
+        })
+    }
+
     pub(crate) fn open_external_url(&self, url: &str) -> Result<(), String> {
         self.with_env(|env| {
             let url = env.new_string(url)?;
