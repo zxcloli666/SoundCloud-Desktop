@@ -89,7 +89,7 @@ impl Auth {
         runtime: Handle,
     ) -> Self {
         let (changes, _) = broadcast::channel(CHANGES);
-        let token = watch::Sender::new(doc.read(|stored| stored.token.clone()));
+        let token = watch::Sender::new(crate::stored::token(&doc));
         let premium_done = watch::Sender::new(0);
         Self(Arc::new(Inner {
             api,
