@@ -99,15 +99,25 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const view = useSlice('ui.player_track', (v) => v, sameTrackView);
   const urn = view?.urn ?? null;
   const cover = imageProxyUrl(view?.cover_raw, 't500x500');
-  const backgroundCover = imageProxyUrl(view?.cover_raw, 't200x200');
   const { next: nextCoverRaw, prev: prevCoverRaw } = useQueueNeighborCovers();
   const [swipe, setSwipe] = useState<'next' | 'prev' | null>(null);
   const [dragging, setDragging] = useState(false);
   const [rendered, setRendered] = useState(open);
   const [closing, setClosing] = useState(false);
   const [opening, setOpening] = useState(open);
-  const background = useCoverCrossfade(backgroundCover);
   const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(urn);
+  const settleCoverRef = useRef<{ urn: string | null; cover: string | null }>({
+    urn: null,
+    cover: null,
+  });
+  const incomingCover =
+    artSettle && artSettle.outgoingUrn !== urn && artSettle.outgoingUrn !== null
+      ? artSettle.incomingCover
+      : null;
+  const cachedCover =
+    incomingCover ?? (settleCoverRef.current.urn === urn ? settleCoverRef.current.cover : null);
+  const resolvedCover = cover ?? cachedCover;
+  const background = useCoverCrossfade(resolvedCover);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -289,6 +299,10 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   }, [urn, resetDragStyles]);
 
   useEffect(() => {
+    if (incomingCover && urn) settleCoverRef.current = { urn, cover: incomingCover };
+  }, [incomingCover, urn]);
+
+  useEffect(() => {
     setMobilePlayerOpen(Boolean(open || rendered));
   }, [open, rendered]);
 
@@ -298,10 +312,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     if (!open) return;
     const urls = new Set<string>();
     for (const raw of [view?.cover_raw ?? null, nextCoverRaw, prevCoverRaw]) {
-      for (const size of ['t500x500', 't200x200'] as const) {
-        const url = imageProxyUrl(raw, size);
-        if (url) urls.add(url);
-      }
+      const url = imageProxyUrl(raw, 't500x500');
+      if (url) urls.add(url);
     }
     for (const url of urls) {
       const img = new Image();
@@ -577,7 +589,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
         <div className="mnp-body">
           <div className="mnp-art">
-            <DeckScene paused={dragging || Boolean(artSettle)} />
+            <DeckScene />
             <div
               ref={artStageRef}
               className={artSettle ? 'mnp-art-stage is-settling' : 'mnp-art-stage'}
@@ -588,7 +600,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
               }
             >
               <div
-                key={`${urn ?? 'none'}:${cover ?? ''}`}
+                key={`${urn ?? 'none'}:${resolvedCover ?? ''}`}
                 ref={currentArtRef}
                 className="mnp-art-frame"
                 style={
@@ -599,7 +611,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
                       : undefined
                 }
               >
-                <ArtImage cover={cover} />
+                <ArtImage cover={resolvedCover} />
               </div>
               {!artSettle && nextCover && (
                 <div
