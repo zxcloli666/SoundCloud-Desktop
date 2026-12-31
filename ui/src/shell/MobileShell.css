@@ -108,6 +108,22 @@ html[data-mobile] .npb-dock {
 html[data-mobile] .npb-glass {
   border-radius: inherit;
   border: 1px solid var(--shell-line-hi);
+  backdrop-filter: none;
+  background: var(--shell-side-solid);
+}
+
+html[data-mobile] .m-tabbar {
+  backdrop-filter: none;
+  background: var(--shell-side-solid);
+}
+
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root),
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::before,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::after,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::before,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::after {
+  animation-play-state: paused;
 }
 
 /* Pages: tighter horizontal rhythm on phone widths */

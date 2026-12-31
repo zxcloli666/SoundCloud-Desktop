@@ -54,8 +54,8 @@
 }
 
 html[data-mobile] .mnp-bg {
-  inset: -12%;
-  filter: blur(28px) saturate(1.2);
+  inset: -10%;
+  filter: blur(20px) saturate(1.15);
 }
 
 html[data-perf="medium"] .mnp-bg {

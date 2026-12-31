@@ -156,9 +156,9 @@
 }
 
 html[data-mobile] {
-  --glass-blur: 16px;
-  --glass-blur-strong: 22px;
-  --glass-blur-soft: 14px;
+  --glass-blur: 10px;
+  --glass-blur-strong: 14px;
+  --glass-blur-soft: 10px;
 }
 
 html[data-perf="medium"] {

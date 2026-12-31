@@ -105,6 +105,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const [rendered, setRendered] = useState(open);
   const [closing, setClosing] = useState(false);
   const [opening, setOpening] = useState(open);
+  const [sceneOn, setSceneOn] = useState(false);
   const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(urn);
   const settleCoverRef = useRef<{ urn: string | null; cover: string | null }>({
     urn: null,
@@ -303,10 +304,30 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   }, [incomingCover, urn]);
 
   useEffect(() => {
-    setMobilePlayerOpen(Boolean(open || rendered));
+    const active = Boolean(open || rendered);
+    setMobilePlayerOpen(active);
+    if (active) document.documentElement.dataset.mobilePlayer = '1';
+    else delete document.documentElement.dataset.mobilePlayer;
   }, [open, rendered]);
 
-  useEffect(() => () => setMobilePlayerOpen(false), []);
+  useEffect(
+    () => () => {
+      setMobilePlayerOpen(false);
+      delete document.documentElement.dataset.mobilePlayer;
+    },
+    [],
+  );
+
+  useEffect(() => {
+    if (!open || !rendered) {
+      setSceneOn(false);
+      return;
+    }
+    // WebGL shader creation is expensive; do not do it in the first frame of
+    // the slide-up animation (or while the pull gesture settles).
+    const timer = window.setTimeout(() => setSceneOn(true), opening ? 340 : 0);
+    return () => window.clearTimeout(timer);
+  }, [open, rendered, opening]);
 
   useEffect(() => {
     if (!open) return;
@@ -589,7 +610,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
         <div className="mnp-body">
           <div className="mnp-art">
-            <DeckScene />
+            {sceneOn && <DeckScene />}
             <div
               ref={artStageRef}
               className={artSettle ? 'mnp-art-stage is-settling' : 'mnp-art-stage'}
@@ -604,9 +625,9 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
                 ref={currentArtRef}
                 className="mnp-art-frame"
                 style={
-                  artSettle
+                  artSettle && artSettle.outgoingUrn === urn
                     ? { visibility: 'hidden' }
-                    : renderX !== 0
+                    : !artSettle && renderX !== 0
                       ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
                       : undefined
                 }
