@@ -224,7 +224,9 @@ fn apply_custom_font_name(app: &App, clean: String) {
 }
 
 pub(crate) fn register(app: &mut Builder) -> AppearanceSlices {
-    let caps = *app.state::<Capabilities>().unwrap_or(&Capabilities::desktop());
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let _meta = app.slice(UI_APPEARANCE_META_KEY, build_meta());
     let slices = AppearanceSlices {
         themes: app.slice(UI_APPEARANCE_THEMES_KEY, AppearanceThemesView::default()),

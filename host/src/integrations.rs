@@ -67,7 +67,9 @@ pub struct Registered {
 }
 
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartError> {
-    let caps = *app.state::<Capabilities>().unwrap_or(&Capabilities::desktop());
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let themes = scd_themes::register(
         app,
         wiring.themes,

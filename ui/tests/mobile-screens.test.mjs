@@ -346,7 +346,11 @@ test('mobile row menu opens as a bottom sheet', async () => {
       name: 'inline-portal',
       enforce: 'pre',
       transform(code, id) {
-        if (id.endsWith('/menu/TrackContextMenuHost.tsx')) {
+        if (
+          id.endsWith('/menu/TrackContextMenuHost.tsx') ||
+          id.endsWith('/menu/DesktopContextMenu.tsx') ||
+          id.endsWith('/ui/MobileSheet.tsx')
+        ) {
           return code.replaceAll('createPortal(', '((node) => node)(');
         }
         return null;
@@ -440,11 +444,17 @@ test('mobile rows carry an ellipsis menu button', async () => {
   const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
   await ensureLocale('en');
   const { MobileOfflineList } = await vite.ssrLoadModule('/src/offline/MobileOfflineList.tsx');
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
 
-  const offline = renderToStaticMarkup(createElement(MobileOfflineList));
+  mobile.setMobileUi(true);
+  let offline = '';
+  try {
+    offline = renderToStaticMarkup(createElement(MobileOfflineList));
+  } finally {
+    mobile.setMobileUi(false);
+  }
   assert.match(offline, /data-ui="row-menu"/);
 
-  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
   const { LibraryTrackRow } = await vite.ssrLoadModule('/src/library/LibraryTrackRow.tsx');
   const props = {
     item: {

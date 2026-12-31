@@ -219,7 +219,9 @@ impl VoiceUiController {
 }
 
 pub fn register(app: &mut Builder) -> VoiceUiSlices {
-    let caps = *app.state::<Capabilities>().unwrap_or(&Capabilities::desktop());
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let controller = VoiceUiController {
         voice_enabled: caps.voice,
         route_slice: app.slice(UI_ROUTE_KEY, UiRoute::default()),

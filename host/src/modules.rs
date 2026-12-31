@@ -57,7 +57,10 @@ pub fn register(
     } else {
         None
     };
-    if autostart.as_ref().is_some_and(|handle| handle.starts_hidden()) {
+    if autostart
+        .as_ref()
+        .is_some_and(|handle| handle.starts_hidden())
+    {
         app.window().set(sc_app::WindowState {
             visible: false,
             focused: false,
@@ -67,10 +70,8 @@ pub fn register(
     let badge = if capabilities.app_badge {
         scd_badge::register(app, setup.badge)
     } else {
-        let handle = scd_badge::BadgeHandle::new(
-            scd_badge::BadgeConfig::disabled(),
-            app.runtime().clone(),
-        );
+        let handle =
+            scd_badge::BadgeHandle::new(scd_badge::BadgeConfig::disabled(), app.runtime().clone());
         app.provide(handle.clone());
         handle
     };

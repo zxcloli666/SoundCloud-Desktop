@@ -3,7 +3,10 @@ use serde::Serialize;
 use serde_json::json;
 use ts_rs::TS;
 
-const IMAGES_UPSTREAMS: [&str; 2] = ["https://images.scnative.dev", "https://images.scnative.space"];
+const IMAGES_UPSTREAMS: [&str; 2] = [
+    "https://images.scnative.dev",
+    "https://images.scnative.space",
+];
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]

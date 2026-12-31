@@ -67,9 +67,14 @@ pub fn sha(bytes: &[u8]) -> String {
 
 pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>) {
     let webp_sha = sha(WEBP_BYTES);
+    let now = chrono::Utc::now();
+    let stamp = |hours_ago: i64| {
+        (now - chrono::Duration::hours(hours_ago))
+            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    };
     let index = json!({
         "schema": 1,
-        "generated": "2026-12-02T12:00:00Z",
+        "generated": stamp(0),
         "rev": REV,
         "items": [
             {
@@ -77,7 +82,7 @@ pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>
                 "rev": REV,
                 "hash": sha(b"chat-update-v1"),
                 "kind": "chat",
-                "publishedAt": "2026-12-01T10:00:00Z",
+                "publishedAt": stamp(3),
                 "priority": 0,
                 "style": { "accent": "sky", "tone": "feature" },
                 "text": {
@@ -103,7 +108,7 @@ pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>
                 "hash": sha(b"launch-hero-v1"),
                 "kind": "announce",
                 "alsoInChat": true,
-                "publishedAt": "2026-12-02T10:00:00Z",
+                "publishedAt": stamp(2),
                 "priority": 40,
                 "style": { "accent": "#7aa2ff", "tone": "promo", "dismissible": true },
                 "text": {
@@ -130,7 +135,7 @@ pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>
                 "hash": sha(b"outage-banner-v1"),
                 "kind": "banner",
                 "alsoInChat": false,
-                "publishedAt": "2026-12-02T11:00:00Z",
+                "publishedAt": stamp(1),
                 "priority": 80,
                 "style": { "accent": "amber", "tone": "warning", "dismissible": true },
                 "text": {

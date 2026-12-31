@@ -124,7 +124,11 @@ async fn track_and_playlist_context_menu_actions_drive_player_library_cache_and_
     f.rpc(&c, "ui.picker_close", json!(null)).await;
 
     track_act(&f, &c, t5, "save_offline", json!({})).await;
-    assert!(f.host.app().state::<Cache>().is_pinned(t5));
+    common::eventually("save_offline pins the track", || {
+        let cache = f.host.app().state::<Cache>().clone();
+        async move { cache.is_pinned(t5) }
+    })
+    .await;
 
     assert_eq!(
         track_act(&f, &c, t5, "open_track", json!({})).await["navigate"],

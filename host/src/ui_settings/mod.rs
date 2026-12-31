@@ -137,7 +137,9 @@ impl SettingsController {
 }
 
 pub fn register(app: &mut Builder) -> SettingsSlices {
-    let caps = *app.state::<Capabilities>().unwrap_or(&Capabilities::desktop());
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let slices = SettingsSlices {
         search: app.slice(UI_SETTINGS_SEARCH_KEY, SettingsSearchView::default()),
         storage: app.slice(UI_SETTINGS_STORAGE_KEY, SettingsStorageView::default()),

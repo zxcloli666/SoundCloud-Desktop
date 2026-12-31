@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use sc_app::{App, Change};
 use sc_cache::Cache;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::jni_bridge::JniBridge;
 

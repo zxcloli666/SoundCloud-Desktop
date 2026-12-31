@@ -1,7 +1,7 @@
+use crate::capabilities::Capabilities;
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
 use scd_boot::RenderModeSetArgs;
-use crate::capabilities::Capabilities;
 use scd_settings::{
     DesktopSettingsHandle, LayoutScope, move_entry, place_button, resolve_scope, toggle_entry,
 };
@@ -23,7 +23,9 @@ use super::types::{
 use super::wallpaper_search::WallpaperSearchAction;
 
 pub(crate) fn register_methods(app: &mut Builder) {
-    let caps = *app.state::<Capabilities>().unwrap_or(&Capabilities::desktop());
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     app.method("ui.appearance_open_theme", open_theme)
         .method("ui.appearance_close_theme", close_theme)
         .method("ui.appearance_pick_font", pick_font)

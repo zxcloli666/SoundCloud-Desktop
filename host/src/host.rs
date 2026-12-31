@@ -109,7 +109,9 @@ impl Host {
             handles.tasks.push(task);
         }
         if let Some(mobile_sync) = handles.mobile_sync {
-            handles.tasks.push(crate::mobile_sync::bind(&app, mobile_sync));
+            handles
+                .tasks
+                .push(crate::mobile_sync::bind(&app, mobile_sync));
         }
         handles.tasks.push(outputs::refresh_on_focus(&app));
         let ui = match dev_ui {

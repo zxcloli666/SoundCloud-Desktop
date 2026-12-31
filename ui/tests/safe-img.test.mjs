@@ -227,6 +227,252 @@ test('SafeImg switches to fallbackSrc when the primary source fails', async () =
   }
 });
 
+function safeImgHookPlugin(name) {
+  const virtual = `virtual:${name}-react`;
+  return {
+    name,
+    enforce: 'pre',
+    transform(code, id) {
+      if (!id.endsWith('/src/ui/SafeImg.tsx')) return null;
+      return code.replace("from 'react'", `from '${virtual}'`);
+    },
+    resolveId(source) {
+      if (source === virtual) return `\0${virtual}`;
+      return null;
+    },
+    load(id) {
+      if (id !== `\0${virtual}`) return null;
+      return `function runtime() { return globalThis.__safeImgHookRuntime; }
+        export function useState(initial) {
+          const rt = runtime();
+          const at = rt.index++;
+          if (rt.hooks.length <= at) {
+            rt.hooks[at] = {
+              state: typeof initial === 'function' ? initial() : initial,
+              deps: undefined,
+              cleanup: null,
+            };
+          }
+          const hook = rt.hooks[at];
+          return [hook.state, (next) => {
+            hook.state = typeof next === 'function' ? next(hook.state) : next;
+          }];
+        }
+        export function useEffect(effect, deps) {
+          const rt = runtime();
+          const at = rt.index++;
+          if (rt.hooks.length <= at) rt.hooks[at] = { deps: undefined, cleanup: null };
+          const hook = rt.hooks[at];
+          const changed = !deps || !hook.deps || deps.length !== hook.deps.length ||
+            deps.some((value, index) => !Object.is(value, hook.deps[index]));
+          if (changed) {
+            hook.deps = deps;
+            rt.pending.push({ hook, effect });
+          }
+        }`;
+    },
+  };
+}
+
+function installSafeImgHookRuntime() {
+  const timers = new Map();
+  let nextTimer = 1;
+  const realSetTimeout = globalThis.setTimeout;
+  const realClearTimeout = globalThis.clearTimeout;
+  globalThis.setTimeout = (fn, delay) => {
+    const id = nextTimer++;
+    timers.set(id, { delay, fn });
+    return id;
+  };
+  globalThis.clearTimeout = (id) => {
+    timers.delete(id);
+  };
+  const rt = {
+    hooks: [],
+    index: 0,
+    pending: [],
+    delays() {
+      return [...timers.values()].map((timer) => timer.delay);
+    },
+    fireNextTimer() {
+      const next = timers.entries().next().value;
+      assert.ok(next, 'expected a pending timer');
+      timers.delete(next[0]);
+      next[1].fn();
+    },
+    render(SafeImg, props) {
+      rt.index = 0;
+      rt.pending = [];
+      const out = SafeImg(props);
+      for (const item of rt.pending) {
+        if (typeof item.hook.cleanup === 'function') item.hook.cleanup();
+        const cleanup = item.effect();
+        item.hook.cleanup = typeof cleanup === 'function' ? cleanup : null;
+      }
+      rt.pending = [];
+      return out;
+    },
+    unmount() {
+      for (const hook of rt.hooks) {
+        if (typeof hook.cleanup === 'function') hook.cleanup();
+        hook.cleanup = null;
+      }
+    },
+    restore() {
+      rt.unmount();
+      globalThis.setTimeout = realSetTimeout;
+      globalThis.clearTimeout = realClearTimeout;
+    },
+  };
+  globalThis.__safeImgHookRuntime = rt;
+  return rt;
+}
+
+test('SafeImg retries a broken source with backoff and settles on fallback after all attempts', async () => {
+  const retryVite = await createUiVite([safeImgHookPlugin('hook-safe-img-retry')]);
+  let runtime;
+  try {
+    const { SafeImg } = await retryVite.ssrLoadModule('/src/ui/SafeImg.tsx');
+    runtime = installSafeImgHookRuntime();
+    const fallback = createElement('span', { className: 'fb' }, 'fallback');
+    const src = 'https://bad.example/retry.jpg';
+    let errorCalls = 0;
+    const props = {
+      src,
+      alt: '',
+      fallback,
+      onError: () => {
+        errorCalls += 1;
+      },
+    };
+
+    let out = runtime.render(SafeImg, props);
+    assert.equal(out.type, 'img');
+    assert.deepEqual(runtime.delays(), []);
+
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, props);
+    assert.equal(out.props.children, fallback);
+    assert.equal(errorCalls, 1);
+    assert.deepEqual(runtime.delays(), [400]);
+
+    for (const [index, delay] of [1200, 2500].entries()) {
+      runtime.fireNextTimer();
+      out = runtime.render(SafeImg, props);
+      assert.equal(out.type, 'img');
+      assert.equal(out.props.src, src);
+      assert.deepEqual(runtime.delays(), []);
+      out.props.onError({ type: 'error' });
+      out = runtime.render(SafeImg, props);
+      assert.equal(out.props.children, fallback);
+      assert.deepEqual(runtime.delays(), [delay]);
+      assert.equal(errorCalls, index + 2);
+    }
+
+    runtime.fireNextTimer();
+    out = runtime.render(SafeImg, props);
+    assert.equal(out.type, 'img');
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, props);
+    assert.equal(out.props.children, fallback);
+    assert.deepEqual(runtime.delays(), []);
+    assert.equal(errorCalls, 4);
+
+    out = runtime.render(SafeImg, props);
+    assert.equal(out.props.children, fallback, 'exhausted retries stay on fallback');
+  } finally {
+    runtime?.restore();
+    delete globalThis.__safeImgHookRuntime;
+    await retryVite.close();
+  }
+});
+
+test('SafeImg clears pending retry timers when src changes or the component unmounts', async () => {
+  const retryVite = await createUiVite([safeImgHookPlugin('hook-safe-img-retry-cleanup')]);
+  let runtime;
+  try {
+    const { SafeImg } = await retryVite.ssrLoadModule('/src/ui/SafeImg.tsx');
+    runtime = installSafeImgHookRuntime();
+    const fallback = createElement('span', { className: 'fb' }, 'fallback');
+    const base = { alt: '', fallback };
+
+    let out = runtime.render(SafeImg, { ...base, src: 'https://bad.example/one.jpg' });
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, { ...base, src: 'https://bad.example/one.jpg' });
+    assert.equal(out.props.children, fallback);
+    assert.deepEqual(runtime.delays(), [400]);
+
+    out = runtime.render(SafeImg, { ...base, src: 'https://good.example/two.jpg' });
+    assert.equal(out.type, 'img');
+    assert.equal(out.props.src, 'https://good.example/two.jpg');
+    assert.deepEqual(runtime.delays(), [], 'src change cancels the old retry timer');
+
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, { ...base, src: 'https://good.example/two.jpg' });
+    assert.equal(out.props.children, fallback);
+    assert.deepEqual(runtime.delays(), [400]);
+    runtime.unmount();
+    assert.deepEqual(runtime.delays(), [], 'unmount cancels the pending retry timer');
+  } finally {
+    runtime?.restore();
+    delete globalThis.__safeImgHookRuntime;
+    await retryVite.close();
+  }
+});
+
+test('SafeImg uses implicit x-target mirror fallback and retries explicit fallbackSrc', async () => {
+  const retryVite = await createUiVite([safeImgHookPlugin('hook-safe-img-fallbacks')]);
+  let runtime;
+  try {
+    const { SafeImg } = await retryVite.ssrLoadModule('/src/ui/SafeImg.tsx');
+    const media = await retryVite.ssrLoadModule('/src/ui/media.ts');
+    runtime = installSafeImgHookRuntime();
+    const fallback = createElement('span', { className: 'fb' }, 'fallback');
+
+    const proxied = `${media.IMAGE_UPSTREAM}/x-target/YXJ0`;
+    const expectedMirror = `${media.IMAGE_FALLBACK_UPSTREAM}/x-target/YXJ0`;
+    let out = runtime.render(SafeImg, { src: proxied, alt: '', fallback });
+    assert.equal(out.props.src, proxied);
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, { src: proxied, alt: '', fallback });
+    assert.equal(out.type, 'img');
+    assert.equal(out.props.src, expectedMirror);
+    assert.deepEqual(runtime.delays(), []);
+
+    out = runtime.render(SafeImg, {
+      src: '/m/img/primary',
+      fallbackSrc: '/m/img/secondary',
+      alt: '',
+      fallback,
+    });
+    assert.equal(out.props.src, '/m/img/primary');
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, {
+      src: '/m/img/primary',
+      fallbackSrc: '/m/img/secondary',
+      alt: '',
+      fallback,
+    });
+    assert.equal(out.type, 'img');
+    assert.equal(out.props.src, '/m/img/secondary');
+    assert.deepEqual(runtime.delays(), []);
+
+    out.props.onError({ type: 'error' });
+    out = runtime.render(SafeImg, {
+      src: '/m/img/primary',
+      fallbackSrc: '/m/img/secondary',
+      alt: '',
+      fallback,
+    });
+    assert.equal(out.props.children, fallback);
+    assert.deepEqual(runtime.delays(), [400]);
+  } finally {
+    runtime?.restore();
+    delete globalThis.__safeImgHookRuntime;
+    await retryVite.close();
+  }
+});
+
 test('mobile imageProxyUrl uses the direct mirror x-target path', async () => {
   const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
   const { imageProxyUrl } = await vite.ssrLoadModule('/src/ui/media.ts');
