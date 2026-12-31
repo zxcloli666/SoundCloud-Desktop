@@ -165,9 +165,11 @@ impl Auth {
         let was_premium = self.premium();
         let generation = {
             let mut state = self.state();
+            crate::stored::save_session(&self.0.doc, &token).map_err(|error| {
+                RpcError::new("keystore", format!("cannot store auth token: {error}"))
+            })?;
             state.restart();
             state.signed_in_at = unix_ms();
-            crate::stored::save_session(&self.0.doc, &token);
             self.0.api.set_session(Some(Session {
                 token: token.clone(),
                 premium: false,
@@ -187,23 +189,25 @@ impl Auth {
         Ok(())
     }
 
-    pub async fn logout(&self) {
-        self.sign_out(true).await;
+    pub async fn logout(&self) -> Result<(), RpcError> {
+        self.sign_out(true).await
     }
 
-    pub(crate) async fn clear_session(&self) {
-        self.sign_out(false).await;
+    pub(crate) async fn clear_session(&self) -> Result<(), RpcError> {
+        self.sign_out(false).await
     }
 
-    async fn sign_out(&self, revoke: bool) {
+    async fn sign_out(&self, revoke: bool) -> Result<(), RpcError> {
         let old = {
             let mut state = self.state();
             let old = Stored {
                 token: crate::stored::token(&self.0.doc),
                 premium: self.0.doc.read(|stored| stored.premium),
             };
+            crate::stored::clear_session(&self.0.doc).map_err(|error| {
+                RpcError::new("keystore", format!("cannot clear auth token: {error}"))
+            })?;
             state.restart();
-            crate::stored::clear_session(&self.0.doc);
             self.0.api.set_session(None);
             self.0.token.send_if_modified(|current| {
                 let had = current.is_some();
@@ -226,6 +230,7 @@ impl Auth {
         self.publish();
         self.publish_account(AccountView::default());
         self.flush().await;
+        Ok(())
     }
 
     fn revoke(&self, token: String) {

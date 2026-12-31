@@ -76,8 +76,7 @@ async fn set_session(app: App, args: SetSession) -> Result<(), RpcError> {
 }
 
 async fn logout(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<Auth>().logout().await;
-    Ok(())
+    app.state::<Auth>().logout().await
 }
 
 async fn refresh_premium(app: App, _: ()) -> Result<bool, RpcError> {

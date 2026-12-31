@@ -63,6 +63,10 @@ class AndroidKeyStoreVaultTest {
         assertNull(AndroidKeyStoreVault.load(name))
         assertNull(prefs.getString(name, null))
 
+        prefs.edit().putString(name, "@@@:@@@").commit()
+        assertNull(AndroidKeyStoreVault.load(name))
+        assertNull(prefs.getString(name, null))
+
         assertTrue(AndroidKeyStoreVault.save(name, "token-one"))
         val encoded = prefs.getString(name, null)!!
         val parts = encoded.split(":", limit = 2)

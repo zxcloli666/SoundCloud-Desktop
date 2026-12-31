@@ -13,8 +13,12 @@ impl AndroidVault {
 impl Vault for AndroidVault {
     fn load(&self, name: &str) -> ChatResult<Option<Zeroizing<Vec<u8>>>> {
         match scd_android_secret::load(name) {
-            Some(bytes) => Ok(Some(Zeroizing::new(bytes))),
-            None => Ok(None),
+            Ok(Some(bytes)) => Ok(Some(Zeroizing::new(bytes))),
+            Ok(None) => Ok(None),
+            Err(error) => {
+                tracing::warn!(key = name, %error, "Android Keystore load failed");
+                Err(ChatError::Keychain)
+            }
         }
     }
 

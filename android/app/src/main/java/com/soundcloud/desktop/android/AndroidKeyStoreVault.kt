@@ -6,8 +6,12 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
+import java.security.InvalidAlgorithmParameterException
 import java.security.KeyStore
+import javax.crypto.AEADBadTagException
+import javax.crypto.BadPaddingException
 import javax.crypto.Cipher
+import javax.crypto.IllegalBlockSizeException
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
@@ -34,21 +38,44 @@ object AndroidKeyStoreVault {
 
     @JvmStatic
     fun load(name: String): String? = synchronized(lock) {
-        val store = prefs ?: return null
+        val store = prefs ?: throw IllegalStateException("AndroidKeyStoreVault is not attached")
         val encoded = store.getString(name, null) ?: return null
         val parts = encoded.split(':', limit = 2)
-        if (parts.size != 2) return null
+        if (parts.size != 2) {
+            Log.w(TAG, "removing malformed secret $name")
+            store.edit().remove(name).apply()
+            return null
+        }
         return try {
             val iv = Base64.decode(parts[0], Base64.NO_WRAP)
             val cipherText = Base64.decode(parts[1], Base64.NO_WRAP)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
             String(cipher.doFinal(cipherText), Charsets.UTF_8)
+        } catch (error: AEADBadTagException) {
+            removeCorrupt(store, name, error)
+            null
+        } catch (error: BadPaddingException) {
+            removeCorrupt(store, name, error)
+            null
+        } catch (error: IllegalBlockSizeException) {
+            removeCorrupt(store, name, error)
+            null
+        } catch (error: InvalidAlgorithmParameterException) {
+            removeCorrupt(store, name, error)
+            null
+        } catch (error: IllegalArgumentException) {
+            removeCorrupt(store, name, error)
+            null
         } catch (error: Throwable) {
             Log.w(TAG, "cannot decrypt $name: ${error.message}")
-            store.edit().remove(name).apply()
-            null
+            throw error
         }
+    }
+
+    private fun removeCorrupt(store: SharedPreferences, name: String, error: Throwable) {
+        Log.w(TAG, "removing corrupt secret $name: ${error.message}")
+        store.edit().remove(name).apply()
     }
 
     @JvmStatic

@@ -2,18 +2,23 @@ use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 
 #[cfg(target_os = "android")]
-const VAULT_CLASS: &str = "com/soundcloud/desktop/android/AndroidKeyStoreVault";
+const VAULT_CLASS: &str = "com.soundcloud.desktop.android.AndroidKeyStoreVault";
 
-pub fn load(name: &str) -> Option<Vec<u8>> {
+pub fn load(name: &str) -> Result<Option<Vec<u8>>, String> {
     #[cfg(target_os = "android")]
     {
-        let encoded = android::load(name).ok().flatten()?;
-        BASE64.decode(encoded.trim()).ok()
+        let Some(encoded) = android::load(name)? else {
+            return Ok(None);
+        };
+        BASE64
+            .decode(encoded.trim())
+            .map(Some)
+            .map_err(|error| format!("Android Keystore secret is not base64: {error}"))
     }
     #[cfg(not(target_os = "android"))]
     {
         let _ = name;
-        None
+        Ok(None)
     }
 }
 

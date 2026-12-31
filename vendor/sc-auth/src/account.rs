@@ -220,7 +220,7 @@ impl Auth {
             .call::<IgnoredAny>(Call::delete("/me/account"))
             .await
             .map_err(|error| RpcError::new("account_delete_failed", error.to_string()))?;
-        self.clear_session().await;
+        self.clear_session().await?;
         Ok(())
     }
 }

@@ -5666,6 +5666,7 @@ dependencies = [
  "scd-android-secret",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "tracing",
  "ts-rs",

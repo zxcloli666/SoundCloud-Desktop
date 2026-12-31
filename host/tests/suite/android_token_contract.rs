@@ -31,12 +31,16 @@ fn android_keystore_java_bridge_matches_the_kotlin_vault_contract() {
     assert!(kotlin.contains("private const val PREFS = \"scd_keystore_vault\""));
     assert!(kotlin.contains("Cipher.getInstance(\"AES/GCM/NoPadding\")"));
     assert!(kotlin.contains("encoded.split(':', limit = 2)"));
-    assert!(kotlin.contains("store.edit().remove(name).apply()"));
     assert!(kotlin.contains("Base64.NO_WRAP"));
+    assert!(kotlin.contains("catch (error: AEADBadTagException)"));
+    assert!(kotlin.contains("catch (error: IllegalArgumentException)"));
+    assert!(kotlin.contains("throw error"));
+    assert!(kotlin.contains("store.edit().remove(name).commit()"));
 
     assert!(bridge.contains(
-        "const VAULT_CLASS: &str = \"com/soundcloud/desktop/android/AndroidKeyStoreVault\";"
+        "const VAULT_CLASS: &str = \"com.soundcloud.desktop.android.AndroidKeyStoreVault\";"
     ));
+    assert!(bridge.contains("pub fn load(name: &str) -> Result<Option<Vec<u8>>, String>"));
     assert!(bridge.contains("\"load\""));
     assert!(bridge.contains("\"(Ljava/lang/String;)Ljava/lang/String;\""));
     assert!(bridge.contains("\"save\""));
@@ -48,20 +52,16 @@ fn android_keystore_java_bridge_matches_the_kotlin_vault_contract() {
 }
 
 #[test]
-fn android_auth_token_migrates_from_the_doc_to_the_keystore_and_falls_back_safely() {
+fn android_auth_token_storage_has_no_plaintext_fallback() {
     let stored = read("vendor/sc-auth/src/stored.rs");
 
     assert!(stored.contains("const SECRET_NAME: &str = \"auth-session-token\";"));
-    assert!(stored.contains("let already_saved = load_android_secret().is_some();"));
-    assert!(stored.contains("if !already_saved && let Err(error) = scd_android_secret::save(SECRET_NAME, token.as_bytes())"));
-    assert!(stored.contains("if stored.token.is_some() && load_android_secret().is_some()"));
-    assert!(stored.contains("token: None,\n                premium: stored.premium,"));
-    assert!(stored.contains("scd_android_secret::delete(SECRET_NAME)"));
-    assert!(stored.contains("scd_android_secret::save(SECRET_NAME, token.as_bytes())"));
-    assert!(
-        stored.contains("stored.token = None;\n                        stored.premium = false;")
-    );
-    assert!(stored.contains("doc.set(Stored::signed_in(token.to_owned(), false));"));
+    assert!(stored.contains("vault.save(token)?"));
+    assert!(stored.contains("vault.delete()?"));
+    assert!(stored.contains("vault.load()?.is_some()"));
+    assert!(stored.contains("failed to move auth token to Android Keystore"));
+    assert!(stored.contains("stored.token = None;\n                    stored.premium = false;"));
+    assert!(!stored.contains("failed to store auth token in Android Keystore"));
 }
 
 #[test]
