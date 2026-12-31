@@ -116,6 +116,11 @@ do_apply() {
   mkdir -p .ci-deps
   local db=""
   db=$(find_cargo_git_db || true)
+  # cargo fetch --locked may only store the pinned commit in the git db; offline
+  # resolution of workspace branch dependencies still expects origin/main.
+  if [ -n "$db" ] && [ -n "$sha" ]; then
+    git --git-dir="$db" update-ref refs/remotes/origin/main "$sha" 2>/dev/null || true
+  fi
   if [ -d "$CORE_DIR/.git" ]; then
     if ! git -C "$CORE_DIR" cat-file -e "$sha^{commit}" 2>/dev/null; then
       if [ -n "$db" ]; then

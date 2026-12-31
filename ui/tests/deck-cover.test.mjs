@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
-import { act, createElement } from 'react';
 import test from 'node:test';
+import { act, createElement } from 'react';
 import { createUiVite } from './harness.mjs';
 import { findElement, installMiniDom, MiniEvent } from './mini-dom.mjs';
 

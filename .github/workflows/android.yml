@@ -123,14 +123,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          test -d "$sdk"
-          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
-          sdkmanager --sdk_root="$sdk" --install \
+          mkdir -p "$sdk/cmdline-tools"
+          sdkmanager=""
+          if [ -d "$sdk/cmdline-tools" ]; then
+            sdkmanager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -1 || true)"
+          fi
+          if [ -z "$sdkmanager" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/cmdline-tools.zip" \
+              https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            rm -rf "$sdk/cmdline-tools/latest"
+            mkdir -p "$sdk/cmdline-tools/latest"
+            unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$sdk/cmdline-tools/latest"
+            mv "$sdk/cmdline-tools/latest/cmdline-tools"/* "$sdk/cmdline-tools/latest/"
+            rmdir "$sdk/cmdline-tools/latest/cmdline-tools"
+            sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager"
+          yes | "$sdkmanager" --sdk_root="$sdk" --licenses >/dev/null || true
+          "$sdkmanager" --sdk_root="$sdk" --install \
             "platforms;android-${ANDROID_API}" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "platform-tools" \
@@ -211,14 +224,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          test -d "$sdk"
-          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
-          sdkmanager --sdk_root="$sdk" --install \
+          mkdir -p "$sdk/cmdline-tools"
+          sdkmanager=""
+          if [ -d "$sdk/cmdline-tools" ]; then
+            sdkmanager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -1 || true)"
+          fi
+          if [ -z "$sdkmanager" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/cmdline-tools.zip" \
+              https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            rm -rf "$sdk/cmdline-tools/latest"
+            mkdir -p "$sdk/cmdline-tools/latest"
+            unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$sdk/cmdline-tools/latest"
+            mv "$sdk/cmdline-tools/latest/cmdline-tools"/* "$sdk/cmdline-tools/latest/"
+            rmdir "$sdk/cmdline-tools/latest/cmdline-tools"
+            sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager"
+          yes | "$sdkmanager" --sdk_root="$sdk" --licenses >/dev/null || true
+          "$sdkmanager" --sdk_root="$sdk" --install \
             "platforms;android-${ANDROID_API}" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "platform-tools" \
@@ -304,14 +330,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          test -d "$sdk"
-          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
-          sdkmanager --sdk_root="$sdk" --install \
+          mkdir -p "$sdk/cmdline-tools"
+          sdkmanager=""
+          if [ -d "$sdk/cmdline-tools" ]; then
+            sdkmanager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -1 || true)"
+          fi
+          if [ -z "$sdkmanager" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/cmdline-tools.zip" \
+              https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            rm -rf "$sdk/cmdline-tools/latest"
+            mkdir -p "$sdk/cmdline-tools/latest"
+            unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$sdk/cmdline-tools/latest"
+            mv "$sdk/cmdline-tools/latest/cmdline-tools"/* "$sdk/cmdline-tools/latest/"
+            rmdir "$sdk/cmdline-tools/latest/cmdline-tools"
+            sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager"
+          yes | "$sdkmanager" --sdk_root="$sdk" --licenses >/dev/null || true
+          "$sdkmanager" --sdk_root="$sdk" --install \
             "platforms;android-${ANDROID_API}" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "platform-tools" \
@@ -393,14 +432,27 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Install Android SDK packages
         run: |
           sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
-          test -d "$sdk"
-          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
-          sdkmanager --sdk_root="$sdk" --install \
+          mkdir -p "$sdk/cmdline-tools"
+          sdkmanager=""
+          if [ -d "$sdk/cmdline-tools" ]; then
+            sdkmanager="$(find "$sdk/cmdline-tools" -type f -path '*/bin/sdkmanager' 2>/dev/null | sort -V | tail -1 || true)"
+          fi
+          if [ -z "$sdkmanager" ]; then
+            curl -fsSL -o "$RUNNER_TEMP/cmdline-tools.zip" \
+              https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+            rm -rf "$sdk/cmdline-tools/latest"
+            mkdir -p "$sdk/cmdline-tools/latest"
+            unzip -q "$RUNNER_TEMP/cmdline-tools.zip" -d "$sdk/cmdline-tools/latest"
+            mv "$sdk/cmdline-tools/latest/cmdline-tools"/* "$sdk/cmdline-tools/latest/"
+            rmdir "$sdk/cmdline-tools/latest/cmdline-tools"
+            sdkmanager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          fi
+          test -x "$sdkmanager"
+          yes | "$sdkmanager" --sdk_root="$sdk" --licenses >/dev/null || true
+          "$sdkmanager" --sdk_root="$sdk" --install \
             "platforms;android-${ANDROID_API}" \
             "build-tools;${ANDROID_BUILD_TOOLS}" \
             "platform-tools" \
