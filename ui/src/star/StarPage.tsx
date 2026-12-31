@@ -84,15 +84,17 @@ const StarMain = memo(function StarMain() {
     const step = c?.step ?? 'overview';
     return step === 'overview' || step === 'method' ? 'choose' : step;
   });
+  const orderIdle = useSlice('pay.order', (o) => (o?.phase ?? 'idle') === 'idle');
+  const shown = view === 'pay' && orderIdle ? 'choose' : view;
 
   return (
-    <div key={view} className="sp-main star-stagger">
-      {view === 'choose' && <ChooseView />}
-      {view === 'pay' && <PayStage />}
-      {view === 'success' && <SuccessView />}
-      {view === 'manage' && <ManageView />}
-      {view !== 'choose' && view !== 'pay' && view !== 'success' && view !== 'manage' && (
-        <DeepStep step={view} />
+    <div key={shown} className="sp-main star-stagger">
+      {shown === 'choose' && <ChooseView />}
+      {shown === 'pay' && <PayStage />}
+      {shown === 'success' && <SuccessView />}
+      {shown === 'manage' && <ManageView />}
+      {shown !== 'choose' && shown !== 'pay' && shown !== 'success' && shown !== 'manage' && (
+        <DeepStep step={shown} />
       )}
     </div>
   );

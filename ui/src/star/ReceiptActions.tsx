@@ -153,11 +153,12 @@ const GetStarButton = memo(function GetStarButton() {
 
 export const ReceiptActions = memo(function ReceiptActions() {
   const step = useSlice('pay.chooser', (c) => c?.step ?? 'overview');
+  const orderPhase = useSlice('pay.order', (o) => o?.phase ?? 'idle');
   const trialBlocked = useSlice('pay.chooser', (c) => c?.trial_blocked != null);
   const trialAvailable = useSlice('pay.subscription', (s) => s?.trial?.available ?? false);
   const trialMethod = useSlice('pay.chooser', (c) => c?.trial_method != null);
 
-  if (step === 'overview' || step === 'method') {
+  if (step === 'overview' || step === 'method' || (step === 'pay' && orderPhase === 'idle')) {
     return (
       <>
         <PayButton />

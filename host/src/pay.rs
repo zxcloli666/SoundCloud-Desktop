@@ -7,16 +7,18 @@ use chrono::Local;
 use sc_api::Api;
 use sc_app::Builder;
 use sc_auth::Auth;
+use sc_net::Net;
 #[cfg(target_os = "android")]
 use sc_net::{FetchRequest, Head};
-use sc_net::Net;
 use sc_notify::Notifier;
 use sc_pay::{DEFAULT_PAY_BASE, Pay, PayConfig, PayWindow};
 use tokio::task::AbortHandle;
 
 const TZ_CHECK: Duration = Duration::from_secs(60);
 #[cfg(target_os = "android")]
-const PROXY_TIMEOUT_MS: u64 = 60_000;
+const PROXY_TIMEOUT_MS: u64 = 28_000;
+#[cfg(target_os = "android")]
+const PROXY_HOP_TIMEOUT_MS: u64 = 10_000;
 #[cfg(target_os = "android")]
 static PROXY_REQUESTS: AtomicU32 = AtomicU32::new(0x2000_0000);
 
@@ -115,6 +117,29 @@ fn start_direct_proxy(net: Net, upstream: &str) -> Result<String, String> {
 }
 
 #[cfg(target_os = "android")]
+fn proxy_candidates(net: &Net, url: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut push = |candidate: String| {
+        if !out.contains(&candidate) {
+            out.push(candidate);
+        }
+    };
+    // The direct origin works on most networks and keeps the proxy fast.
+    push(url.to_owned());
+    let edge = net.edge();
+    // If the origin is slow or blocked, route the same request through the
+    // pro carry endpoints, then through the relays planned by sc-net.
+    for host in edge.pro_hosts() {
+        let route = sc_net::edge::pro_route(&format!("https://{host}"));
+        push(sc_net::edge::through_pro(&route, url));
+    }
+    for hop in edge.plan(url) {
+        push(hop.url);
+    }
+    out
+}
+
+#[cfg(target_os = "android")]
 async fn proxy_request(
     mut stream: tokio::net::TcpStream,
     net: Net,
@@ -142,7 +167,9 @@ async fn proxy_request(
     };
     let header = String::from_utf8_lossy(&raw[..header_end]);
     let mut lines = header.split("\r\n");
-    let request_line = lines.next().ok_or_else(|| "missing request line".to_owned())?;
+    let request_line = lines
+        .next()
+        .ok_or_else(|| "missing request line".to_owned())?;
     let mut words = request_line.split_whitespace();
     let method = words.next().unwrap_or("GET").to_ascii_uppercase();
     let target = words.next().unwrap_or("/");
@@ -185,34 +212,68 @@ async fn proxy_request(
         body.extend_from_slice(&chunk[..read]);
     }
     body.truncate(content_length);
-    let id = PROXY_REQUESTS.fetch_add(1, Ordering::Relaxed);
-    let response = net
-        .fetch_hop(FetchRequest {
-            id,
-            url: format!("{upstream}{target}"),
-            method,
-            headers,
-            body: (!body.is_empty()).then_some(body.into()),
-            timeout_ms: Some(PROXY_TIMEOUT_MS),
-            route: None,
-            long_poll: false,
-            trace: None,
-        })
-        .await;
-    let (status, status_text, headers, body) = match response.head {
-        Head::Answer {
-            status,
-            status_text,
-            headers,
-            ..
-        } => (status, status_text, headers, response.body),
-        Head::Failed { error } => (
+    let url = format!("{upstream}{target}");
+    let candidates = proxy_candidates(&net, &url);
+    let total = candidates.len();
+    let deadline = tokio::time::Instant::now() + Duration::from_millis(PROXY_TIMEOUT_MS);
+    let mut answer = None;
+    for (at, candidate) in candidates.into_iter().enumerate() {
+        let now = tokio::time::Instant::now();
+        if now >= deadline {
+            break;
+        }
+        let left = deadline.saturating_duration_since(now);
+        let budget = left.min(Duration::from_millis(PROXY_HOP_TIMEOUT_MS));
+        if budget.is_zero() {
+            break;
+        }
+        let id = PROXY_REQUESTS.fetch_add(1, Ordering::Relaxed);
+        let response = net
+            .fetch_hop(FetchRequest {
+                id,
+                url: candidate,
+                method: method.clone(),
+                headers: headers.clone(),
+                body: (!body.is_empty()).then(|| body.clone().into()),
+                timeout_ms: Some(budget.as_millis().max(1) as u64),
+                route: None,
+                long_poll: false,
+                trace: None,
+            })
+            .await;
+        match response.head {
+            Head::Answer {
+                status,
+                status_text,
+                headers,
+                ..
+            } => {
+                let fallback = (500..600).contains(&status) && at + 1 < total;
+                answer = Some((status, status_text, headers, response.body));
+                if !fallback {
+                    break;
+                }
+            }
+            Head::Failed { error } => {
+                answer = Some((
+                    502,
+                    "Bad Gateway".to_owned(),
+                    vec![("content-type".to_owned(), "application/json".to_owned())],
+                    serde_json::json!({ "message": error.message })
+                        .to_string()
+                        .into_bytes(),
+                ));
+            }
+        }
+    }
+    let (status, status_text, headers, body) = answer.unwrap_or_else(|| {
+        (
             502,
             "Bad Gateway".to_owned(),
             vec![("content-type".to_owned(), "application/json".to_owned())],
-            serde_json::json!({ "message": error.message }).to_string().into_bytes(),
-        ),
-    };
+            b"{\"message\":\"pay upstream unavailable\"}".to_vec(),
+        )
+    });
     let mut out = Vec::with_capacity(256 + body.len());
     out.extend_from_slice(format!("HTTP/1.1 {status} {status_text}\r\n").as_bytes());
     for (name, value) in headers {
@@ -226,7 +287,11 @@ async fn proxy_request(
         out.extend_from_slice(format!("{name}: {value}\r\n").as_bytes());
     }
     out.extend_from_slice(
-        format!("content-length: {}\r\nconnection: close\r\n\r\n", body.len()).as_bytes(),
+        format!(
+            "content-length: {}\r\nconnection: close\r\n\r\n",
+            body.len()
+        )
+        .as_bytes(),
     );
     out.extend_from_slice(&body);
     let _ = stream.write_all(&out).await;
