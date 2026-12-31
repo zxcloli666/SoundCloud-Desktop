@@ -43,15 +43,18 @@ export const WaveHideListenedToggle = memo(function WaveHideListenedToggle() {
 export type WaveFilterDraftProps = {
   value?: ReadonlyArray<string>;
   onChange?: (next: string[]) => void;
+  mode?: 'include' | 'exclude';
 };
 
 export const WaveGenreFilter = memo(function WaveGenreFilter({
   value,
   onChange,
+  mode = 'include',
 }: WaveFilterDraftProps = {}) {
   const t = useT();
   const stored = useSlice('settings.core', (s) => s?.soundwave_genres ?? EMPTY_STRINGS);
   const selected = onChange ? (value ?? EMPTY_STRINGS) : stored;
+  const exclude = mode === 'exclude';
   const [open, setOpen] = useState(false);
   const [genres, setGenres] = useState<ReadonlyArray<GenreChip>>([]);
   const btnRef = useRef<HTMLButtonElement | null>(null);
@@ -85,15 +88,24 @@ export const WaveGenreFilter = memo(function WaveGenreFilter({
   };
 
   const count = selected.length;
+  const heading = exclude ? t('waveExcludeGenres') : t('homeGenres');
+  const chipLabel = exclude
+    ? count === 0
+      ? t('waveExcludeGenres')
+      : `${t('waveExcludeGenres')} · ${count}`
+    : count === 0
+      ? t('homeAllGenres')
+      : String(count);
 
   return (
     <>
       <Chip
         ref={btnRef}
         icon={<DiscIcon size={12} />}
-        label={count === 0 ? t('homeAllGenres') : String(count)}
+        label={chipLabel}
         active={count > 0}
-        title={t('homeGenres')}
+        className={exclude ? 'wf-chip--exclude' : undefined}
+        title={heading}
         onClick={() => setOpen((v) => !v)}
       />
       <Menu
@@ -101,12 +113,12 @@ export const WaveGenreFilter = memo(function WaveGenreFilter({
         anchorRef={btnRef}
         align="end"
         width={256}
-        ariaLabel={t('homeGenres')}
+        ariaLabel={heading}
         onClose={() => setOpen(false)}
       >
-        <div className="wf-pop">
+        <div className={exclude ? 'wf-pop wf-pop--exclude' : 'wf-pop'}>
           <div className="wf-pop__head">
-            <span className="wf-pop__title">{t('homeGenres')}</span>
+            <span className="wf-pop__title">{heading}</span>
             {count > 0 && (
               <button type="button" className="wf-pop__clear" onClick={() => apply([])}>
                 {t('clear')}
@@ -124,7 +136,7 @@ export const WaveGenreFilter = memo(function WaveGenreFilter({
                   onClick={() => toggle(g.key)}
                   className={active ? 'wf-pill is-active' : 'wf-pill'}
                   style={
-                    active
+                    active && !exclude
                       ? { background: `color-mix(in srgb, ${g.color} 28%, transparent)` }
                       : undefined
                   }
@@ -144,10 +156,12 @@ export const WaveGenreFilter = memo(function WaveGenreFilter({
 export const WaveLanguageFilter = memo(function WaveLanguageFilter({
   value,
   onChange,
+  mode = 'include',
 }: WaveFilterDraftProps = {}) {
   const t = useT();
   const stored = useSlice('settings.core', (s) => s?.soundwave_languages ?? EMPTY_STRINGS);
   const selected = onChange ? (value ?? EMPTY_STRINGS) : stored;
+  const exclude = mode === 'exclude';
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const count = selected.length;
@@ -167,14 +181,24 @@ export const WaveLanguageFilter = memo(function WaveLanguageFilter({
     apply(next);
   };
 
+  const heading = exclude ? t('waveExcludeLanguages') : t('homeLanguages');
+  const chipLabel = exclude
+    ? count === 0
+      ? t('waveExcludeLanguages')
+      : `${t('waveExcludeLanguages')} · ${count}`
+    : count === 0
+      ? t('homeAllLanguages')
+      : `${count} ${t('homeLangShort')}`;
+
   return (
     <>
       <Chip
         ref={btnRef}
         icon={<GlobeIcon size={12} />}
-        label={count === 0 ? t('homeAllLanguages') : `${count} ${t('homeLangShort')}`}
+        label={chipLabel}
         active={count > 0}
-        title={t('homeLanguages')}
+        className={exclude ? 'wf-chip--exclude' : undefined}
+        title={heading}
         onClick={() => setOpen((v) => !v)}
       />
       <Menu
@@ -182,12 +206,12 @@ export const WaveLanguageFilter = memo(function WaveLanguageFilter({
         anchorRef={btnRef}
         align="end"
         width={236}
-        ariaLabel={t('homeLanguages')}
+        ariaLabel={heading}
         onClose={() => setOpen(false)}
       >
-        <div className="wf-pop">
+        <div className={exclude ? 'wf-pop wf-pop--exclude' : 'wf-pop'}>
           <div className="wf-pop__head">
-            <span className="wf-pop__title">{t('homeLanguages')}</span>
+            <span className="wf-pop__title">{heading}</span>
             {count > 0 && (
               <button type="button" className="wf-pop__clear" onClick={() => apply([])}>
                 {t('clear')}
