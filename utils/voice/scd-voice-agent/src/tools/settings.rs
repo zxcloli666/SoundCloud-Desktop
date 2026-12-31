@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 
 pub use super::settings_io::{apply_setting, read_settings};
 
-pub const SETTING_KEYS: [&str; 33] = [
+pub const SETTING_KEYS: [&str; 38] = [
     "keep_webview",
     "tray_left_click",
     "disable_local_hotkeys",
@@ -21,6 +21,11 @@ pub const SETTING_KEYS: [&str; 33] = [
     "wave_hide_liked",
     "wave_hide_listened",
     "wave_no_remixes",
+    "wave_discovery",
+    "wave_popularity",
+    "wave_versions",
+    "wave_anchor",
+    "wave_preset",
     "lyrics_highlight",
     "lyrics_visualizer",
     "lyrics_visualizer_style",
@@ -49,6 +54,9 @@ const TRAY_LEFT_CLICKS: [&str; 2] = ["mini_player", "show_window"];
 const LYRICS_VISUALIZER_STYLES: [&str; 2] = ["bars", "trap_nation"];
 const LYRICS_HIGHLIGHTS: [&str; 2] = ["word", "line"];
 const VOICE_MODES: [&str; 4] = ["server", "hybrid", "pc", "custom"];
+const WAVE_VERSIONS: [&str; 3] = ["all", "no_remixes", "originals"];
+const WAVE_ANCHORS: [&str; 3] = ["library", "recent", "custom"];
+const WAVE_PRESETS: [&str; 4] = ["default", "discover", "hits", "underground"];
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum SettingValue {
@@ -97,6 +105,19 @@ fn rule_of(key: &str) -> Option<Rule> {
         "autoplay" => Rule::Switch,
         "wave_hide_liked" => Rule::Switch,
         "wave_hide_listened" => Rule::Switch,
+        "wave_discovery" => Rule::Range {
+            min: 0.0,
+            max: 100.0,
+            step: 5.0,
+        },
+        "wave_popularity" => Rule::Range {
+            min: 0.0,
+            max: 100.0,
+            step: 5.0,
+        },
+        "wave_versions" => Rule::Choice(WAVE_VERSIONS.to_vec()),
+        "wave_anchor" => Rule::Choice(WAVE_ANCHORS.to_vec()),
+        "wave_preset" => Rule::Choice(WAVE_PRESETS.to_vec()),
         "lyrics_highlight" => Rule::Choice(LYRICS_HIGHLIGHTS.to_vec()),
         "lyrics_visualizer" => Rule::Switch,
         "lyrics_auto_sync" => Rule::Switch,
@@ -170,12 +191,23 @@ fn format_num(value: f64) -> String {
 }
 
 pub fn settings_hint() -> String {
-    SETTING_KEYS
-        .iter()
-        .filter(|key| !matches!(rule_of(key), Some(Rule::Switch)))
-        .map(|key| format!("{key}={}", allowed_values(key)))
-        .collect::<Vec<_>>()
-        .join(",")
+    [
+        "theme:dark|white|system",
+        "perf:light|medium|beauty",
+        "tray:mini_player|show_window",
+        "eq:id",
+        "crossfade:0-12",
+        "curve:equal_power|linear|smooth",
+        "quality:auto|sq|hq|uq",
+        "wave_discovery/popularity/cover:0-100",
+        "wave_versions:all|no_remixes|originals",
+        "wave_anchor:library|recent|custom",
+        "wave_preset:default|discover|hits|underground",
+        "lyrics:word|line,bars|trap_nation",
+        "voice_speed:0.8-1.3",
+        "voice_mode:server|hybrid|pc|custom",
+    ]
+    .join(";")
 }
 
 pub fn shown_value(value: &SettingValue) -> Value {

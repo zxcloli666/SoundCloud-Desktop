@@ -29,6 +29,11 @@ async fn get_settings_reads_all_keys_from_real_slices() {
     assert_eq!(settings["autoplay"], "on");
     assert_eq!(settings["wave_hide_liked"], "off");
     assert_eq!(settings["wave_hide_listened"], "on");
+    assert_eq!(settings["wave_discovery"], 50);
+    assert_eq!(settings["wave_popularity"], 50);
+    assert_eq!(settings["wave_versions"], "all");
+    assert_eq!(settings["wave_anchor"], "library");
+    assert_eq!(settings["wave_preset"], "default");
     assert_eq!(settings["lyrics_highlight"], "word");
     assert_eq!(settings["lyrics_visualizer"], "off");
     assert_eq!(settings["lyrics_auto_sync"], "on");
@@ -227,6 +232,47 @@ async fn set_setting_dispatches_exact_rpc_and_args_for_all_rules() {
             json!({ "soundwave_no_remixes": true }),
         ),
         (
+            "wave_discovery",
+            "82",
+            json!(80),
+            "settings.patch",
+            json!({ "soundwave_discovery": 0.8, "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_popularity",
+            "18",
+            json!(20),
+            "settings.patch",
+            json!({ "soundwave_popularity": 0.2, "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_versions",
+            "originals",
+            json!("originals"),
+            "settings.patch",
+            json!({ "soundwave_versions": "originals", "soundwave_no_remixes": true, "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_anchor",
+            "recent",
+            json!("recent"),
+            "settings.patch",
+            json!({ "soundwave_anchor": "recent", "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_preset",
+            "underground",
+            json!("underground"),
+            "settings.patch",
+            json!({
+                "soundwave_discovery": 0.75,
+                "soundwave_popularity": 0.15,
+                "soundwave_versions": "originals",
+                "soundwave_no_remixes": true,
+                "soundwave_active_preset": "underground"
+            }),
+        ),
+        (
             "lyrics_visualizer_style",
             "trap_nation",
             json!("trap_nation"),
@@ -348,4 +394,21 @@ fn setting_value_parser_handles_switches_choices_and_ranges() {
         Some(SettingValue::Choice("smooth".into()))
     );
     assert_eq!(parse_setting("crossfade_curve", "round"), None);
+    assert_eq!(
+        parse_setting("wave_discovery", "82"),
+        Some(SettingValue::Number(80.0))
+    );
+    assert_eq!(
+        parse_setting("wave_popularity", "18"),
+        Some(SettingValue::Number(20.0))
+    );
+    assert_eq!(
+        parse_setting("wave_versions", "Originals"),
+        Some(SettingValue::Choice("originals".into()))
+    );
+    assert_eq!(parse_setting("wave_versions", "bootlegs"), None);
+    assert_eq!(
+        parse_setting("wave_preset", "Hits"),
+        Some(SettingValue::Choice("hits".into()))
+    );
 }

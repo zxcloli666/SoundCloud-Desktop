@@ -4,9 +4,14 @@ import type { ClusterId } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
 import { useChipScroller } from '../ui/chipStrip';
-import { CloseIcon, RefreshIcon } from '../ui/Icons';
+import { CloseIcon, RefreshIcon, SlidersIcon } from '../ui/Icons';
+import {
+  isDraftDefault,
+  openWaveConstructor,
+  resolvePresetTitle,
+  useWaveSettingsSlice,
+} from './cosmos';
 import { StationList } from './StationList';
-import { DEFAULT_STATIONS, stationLabelKey } from './StationRow';
 import './WavePane.css';
 
 export { StationList };
@@ -51,8 +56,13 @@ export const WaveTabs = memo(function WaveTabs(props: WaveTabsProps) {
   const fetching = useSlice('ui.home_wave', (w) => Boolean(w?.fetching || w?.loading));
   const stationActive = props.value === 'wave' || props.stations.some((s) => s.id === props.value);
   const failed = useSlice('ui.home_wave', (w) => w?.trouble === 'error' && w.rows.length > 0);
+  const { draft, presets } = useWaveSettingsSlice();
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
   const t = useT();
+
+  const tuned = !isDraftDefault(draft);
+  const presetLabel = resolvePresetTitle(draft.active_preset, presets, t);
+  const tuneLabel = presetLabel ?? t('waveTune');
 
   useEffect(() => {
     if (fetching || !failed) setDismissedFor(null);
@@ -70,18 +80,32 @@ export const WaveTabs = memo(function WaveTabs(props: WaveTabsProps) {
       <div className="wv-heading">
         <StationTabs {...props} />
         {stationActive && (
-          <button
-            type="button"
-            className="wv-refresh"
-            disabled={fetching}
-            aria-busy={fetching}
-            title={t('homeRefresh')}
-            aria-label={t('homeRefresh')}
-            onClick={refresh}
-          >
-            <RefreshIcon size={14} />
-            <span>{t('homeRefresh')}</span>
-          </button>
+          <div className="wv-actions">
+            <button
+              type="button"
+              data-ui="wave-tune"
+              className={tuned ? 'wv-tune is-tuned' : 'wv-tune'}
+              title={t('waveTuneBtn')}
+              aria-label={t('waveTuneBtn')}
+              onClick={openWaveConstructor}
+            >
+              <SlidersIcon size={13} />
+              <span className="wv-tune__label">{tuneLabel}</span>
+              {tuned && <span className="wv-tune__dot" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="wv-refresh"
+              disabled={fetching}
+              aria-busy={fetching}
+              title={t('homeRefresh')}
+              aria-label={t('homeRefresh')}
+              onClick={refresh}
+            >
+              <RefreshIcon size={14} />
+              <span>{t('homeRefresh')}</span>
+            </button>
+          </div>
         )}
       </div>
       {stationActive && failed && !fetching && !dismissed && (
@@ -182,30 +206,28 @@ function StationTabs({ heads, stations, value, panelId }: WaveTabsProps) {
 export const WavePane = memo(function WavePane() {
   const t = useT();
   const panelId = useId();
-  const stations = useSlice('ui.home_wave', (w) => w?.stations ?? DEFAULT_STATIONS);
-  const active = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
+  const activeStation = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
 
-  const pick = useCallback((station: ClusterId) => {
-    void rpc('library.home_station', { station }).catch(() => {});
+  useEffect(() => {
+    if (activeStation !== 'wave') {
+      void rpc('library.home_station', { station: 'wave' }).catch(() => {});
+    }
+  }, [activeStation]);
+
+  const pickWave = useCallback(() => {
+    void rpc('library.home_station', { station: 'wave' }).catch(() => {});
   }, []);
 
   const waveTab: WaveTabSpec = {
     id: 'wave',
     label: t('homeWaveTitle'),
-    pick: () => pick('wave'),
+    pick: pickWave,
   };
-  const stationTabs: WaveTabSpec[] = stations
-    .filter((id) => id !== 'wave')
-    .map((id) => ({
-      id,
-      label: t(stationLabelKey(id)),
-      pick: () => pick(id),
-    }));
 
   return (
     <section data-ui="wave-pane" aria-label={t('homeWaveTitle')} className="wv-pane__box">
-      <WaveTabs heads={[waveTab]} stations={stationTabs} value={active} panelId={panelId} />
-      <div id={panelId} role={stationTabs.length > 0 ? 'tabpanel' : undefined}>
+      <WaveTabs heads={[waveTab]} stations={[]} value="wave" panelId={panelId} />
+      <div id={panelId}>
         <StationList />
       </div>
     </section>

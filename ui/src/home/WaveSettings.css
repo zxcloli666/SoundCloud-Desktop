@@ -1,17 +1,45 @@
 .ws-box {
   display: flex;
   flex-direction: column;
-  gap: 11px;
-  padding: 12px 13px;
+  gap: 9px;
+  padding: 10px 11px;
   border-radius: 14px;
   border: 1px solid rgb(var(--ink) / 0.09);
   background: rgb(var(--ink) / 0.025);
 }
 
-.ws-head {
+.ws-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ws-launch {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 9px;
+  padding: 3px 9px 3px 3px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(var(--ink) / 0.86);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease;
+}
+
+.ws-launch:hover {
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ws-launch.is-tuned {
+  border-color: rgb(var(--accent-rgb) / 0.28);
+  background: rgb(var(--accent-rgb) / 0.09);
 }
 
 .ws-round {
@@ -20,10 +48,16 @@
   border-radius: 999px;
   border: 1px solid rgb(var(--ink) / 0.1);
   background: rgb(var(--ink) / 0.04);
-  color: rgb(var(--ink) / 0.62);
+  color: rgb(var(--ink) / 0.72);
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
+}
+
+.ws-launch.is-tuned .ws-round {
+  border-color: rgb(var(--accent-rgb) / 0.35);
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--color-accent);
 }
 
 .ws-title {
@@ -31,135 +65,44 @@
   flex: 1;
   font-size: 12.5px;
   font-weight: 600;
-  color: rgb(var(--ink) / 0.82);
+  color: rgb(var(--ink) / 0.88);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.ws-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.ws-pop {
-  padding: 4px;
-}
-
-.ws-pop__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 6px 8px;
-}
-
-.ws-pop__title {
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ui-muted);
-}
-
-.ws-pop__clear {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  font: inherit;
-  font-size: 11px;
-  color: var(--ui-subtle);
-  cursor: pointer;
-}
-
-.ws-pop__clear:hover {
-  color: var(--ui-text);
-}
-
-.ws-pop__grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 4px 4px;
-}
-
-.ws-pill {
-  height: 28px;
-  padding: 0 10px;
-  border-radius: 999px;
-  border: 1px solid rgb(var(--ink) / 0.1);
-  background: transparent;
-  color: rgb(var(--ink) / 0.72);
-  font-family: inherit;
-  font-size: 12px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-}
-
-.ws-pill:hover {
-  background: rgb(var(--ink) / 0.06);
-  color: rgb(var(--ink));
-}
-
-.ws-pill.is-active {
-  border-color: transparent;
-  color: rgb(var(--ink));
-}
-
-.ws-pill__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
+.ws-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 8px rgb(var(--accent-rgb) / 0.75);
   flex-shrink: 0;
 }
 
-.ws-pop__list {
-  max-height: 240px;
-  overflow-y: auto;
+.ws-badges {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  flex-wrap: wrap;
+  gap: 5px;
 }
 
-.ws-lang {
-  width: 100%;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 9px;
-  background: transparent;
-  color: rgb(var(--ink) / 0.72);
-  font-family: inherit;
-  font-size: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.ws-badge {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.26);
+  background: rgb(var(--accent-rgb) / 0.1);
+  color: rgb(var(--ink) / 0.88);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 550;
   cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
 }
 
-.ws-lang:hover {
-  background: rgb(var(--ink) / 0.06);
-  color: rgb(var(--ink));
-}
-
-.ws-lang.is-active {
-  background: var(--color-accent-glow);
-  color: rgb(var(--ink));
-}
-
-.ws-lang__left {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ws-lang__code {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--ui-subtle);
-  width: 18px;
-  text-align: left;
+.ws-badge:hover {
+  border-color: rgb(var(--accent-rgb) / 0.44);
+  background: rgb(var(--accent-rgb) / 0.18);
 }

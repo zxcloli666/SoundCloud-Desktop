@@ -3,6 +3,7 @@ import { useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLayoutContextMenu } from '../player/LayoutContextMenu';
 import { PlayerZoneBoard } from '../player/PlayerZones';
+import { WaveConstructorModal } from './cosmos';
 import { DeckAside } from './DeckAside';
 import { DeckCover, DeckHeading, DeckIdle, DeckTitle } from './DeckCenter';
 import { DeckControls } from './DeckControls';
@@ -60,6 +61,7 @@ export const FlowDeck = memo(function FlowDeck() {
         )}
       </div>
       {layoutMenu.menu}
+      <WaveConstructorModal />
     </section>
   );
 });

@@ -1,0 +1,197 @@
+.wc-cosmos {
+  position: relative;
+  width: 100%;
+  height: 268px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+[data-scheme="white"] .wc-cosmos {
+  border-color: rgb(var(--ink) / 0.12);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85);
+}
+
+.wc-cosmos__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.wc-cosmos__canvas.is-pointer {
+  cursor: pointer;
+}
+
+.wc-cosmos__legend {
+  position: absolute;
+  left: 11px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: rgb(var(--paper) / 0.56);
+  backdrop-filter: blur(8px);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: rgb(var(--ink) / 0.78);
+  pointer-events: none;
+}
+
+.wc-cosmos__legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wc-cosmos__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.wc-cosmos__dot--fam {
+  background: var(--color-accent);
+  box-shadow: 0 0 6px rgb(var(--accent-rgb) / 0.7);
+}
+
+.wc-cosmos__dot--new {
+  background: #38bdf8;
+  box-shadow: 0 0 6px rgb(56 189 248 / 0.7);
+}
+
+[data-scheme="white"] .wc-cosmos__dot--new {
+  background: #0284c7;
+}
+
+.wc-cosmos__pulse {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: 0 0 10px var(--color-accent);
+  animation: wc-pulse 1s ease-in-out infinite;
+}
+
+@keyframes wc-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.wc-cosmos__tip {
+  position: absolute;
+  z-index: 4;
+  width: 204px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--ui-menu-border);
+  background: var(--ui-menu-solid);
+  box-shadow: var(--ui-menu-shadow);
+  pointer-events: none;
+}
+
+.wc-cosmos__tip-art {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: rgb(var(--ink) / 0.08);
+}
+
+.wc-cosmos__tip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.wc-cosmos__tip-body {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wc-cosmos__tip-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: rgb(var(--ink));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-cosmos__tip-sub {
+  font-size: 11px;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wc-cosmos__tip-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.wc-cosmos__tip-plays,
+.wc-cosmos__tip-hint {
+  font-size: 10px;
+  color: var(--ui-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.wc-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.wc-badge--fam {
+  background: rgb(var(--accent-rgb) / 0.16);
+  color: var(--color-accent);
+}
+
+.wc-badge--new {
+  background: rgb(56 189 248 / 0.16);
+  color: #38bdf8;
+}
+
+[data-scheme="white"] .wc-badge--new {
+  background: rgb(2 132 199 / 0.12);
+  color: #0369a1;
+}
+
+html[data-perf="light"] .wc-cosmos__legend {
+  backdrop-filter: none;
+  background: rgb(var(--paper) / 0.88);
+}
+
+html[data-perf="light"] .wc-cosmos__pulse {
+  animation: none;
+}
