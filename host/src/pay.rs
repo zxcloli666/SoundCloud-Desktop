@@ -20,7 +20,14 @@ const PROXY_TIMEOUT_MS: u64 = 28_000;
 #[cfg(target_os = "android")]
 const PROXY_HOP_TIMEOUT_MS: u64 = 10_000;
 #[cfg(target_os = "android")]
+const PROXY_IDLE_TIMEOUT: Duration = Duration::from_secs(15);
+#[cfg(target_os = "android")]
+const PROXY_CONNECTION_TIMEOUT: Duration = Duration::from_secs(60);
+#[cfg(target_os = "android")]
 static PROXY_REQUESTS: AtomicU32 = AtomicU32::new(0x2000_0000);
+
+#[cfg(not(target_os = "android"))]
+type DirectProxy = ();
 
 pub struct PaySetup {
     pub base: String,
@@ -48,7 +55,7 @@ pub struct Wiring {
 }
 
 pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
-    let base = pay_base(&wiring.net, wiring.setup.base);
+    let (base, proxy) = pay_base(&wiring.net, wiring.setup.base);
     let config = PayConfig {
         base,
         app_version: app.config().version.clone(),
@@ -62,32 +69,78 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> AbortHandle {
     };
     let pay = sc_pay::register(app, &wiring.net, &wiring.auth, &wiring.api, config);
     pay.set_recap_window(None);
-    follow_tz(app, pay)
+    bind_pay_tasks(app, pay, proxy)
 }
 
-fn pay_base(net: &Net, base: String) -> String {
+fn pay_base(net: &Net, base: String) -> (String, Option<DirectProxy>) {
     #[cfg(target_os = "android")]
     {
         match start_direct_proxy(net.clone(), &base) {
-            Ok(proxy_base) => {
+            Ok((proxy_base, proxy)) => {
                 tracing::info!(%proxy_base, upstream = %base, "pay API direct proxy started");
-                proxy_base
+                (proxy_base, Some(proxy))
             }
             Err(error) => {
                 tracing::warn!(%error, "pay API direct proxy failed");
-                base
+                (base, None)
             }
         }
     }
     #[cfg(not(target_os = "android"))]
     {
         let _ = net;
-        base
+        (base, None)
     }
 }
 
 #[cfg(target_os = "android")]
-fn start_direct_proxy(net: Net, upstream: &str) -> Result<String, String> {
+struct DirectProxy {
+    listener: tokio::net::TcpListener,
+    net: Net,
+    upstream: Arc<String>,
+}
+
+#[cfg(target_os = "android")]
+impl DirectProxy {
+    async fn run(self) {
+        let mut connections = tokio::task::JoinSet::new();
+        loop {
+            tokio::select! {
+                biased;
+                Some(_) = connections.join_next(), if !connections.is_empty() => {}
+                result = self.listener.accept() => match result {
+                    Ok((stream, _)) => {
+                        let net = self.net.clone();
+                        let upstream = Arc::clone(&self.upstream);
+                        connections.spawn(async move {
+                            match tokio::time::timeout(
+                                PROXY_CONNECTION_TIMEOUT,
+                                proxy_request(stream, net, upstream),
+                            )
+                            .await
+                            {
+                                Ok(Ok(())) => {}
+                                Ok(Err(error)) => {
+                                    tracing::debug!(%error, "pay proxy request failed");
+                                }
+                                Err(_) => {
+                                    tracing::debug!("pay proxy connection timed out");
+                                }
+                            }
+                        });
+                    }
+                    Err(error) => {
+                        tracing::warn!(%error, "pay proxy accept failed");
+                        tokio::time::sleep(Duration::from_millis(50)).await;
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[cfg(target_os = "android")]
+fn start_direct_proxy(net: Net, upstream: &str) -> Result<(String, DirectProxy), String> {
     let listener = std::net::TcpListener::bind(("127.0.0.1", 0))
         .map_err(|error| format!("bind pay proxy: {error}"))?;
     listener
@@ -99,21 +152,14 @@ fn start_direct_proxy(net: Net, upstream: &str) -> Result<String, String> {
     let listener = tokio::net::TcpListener::from_std(listener)
         .map_err(|error| format!("register pay proxy: {error}"))?;
     let upstream = Arc::new(upstream.trim_end_matches('/').to_owned());
-    tokio::spawn(async move {
-        loop {
-            let Ok((stream, _)) = listener.accept().await else {
-                break;
-            };
-            let net = net.clone();
-            let upstream = Arc::clone(&upstream);
-            tokio::spawn(async move {
-                if let Err(error) = proxy_request(stream, net, upstream).await {
-                    tracing::debug!(%error, "pay proxy request failed");
-                }
-            });
-        }
-    });
-    Ok(format!("http://{addr}"))
+    Ok((
+        format!("http://{addr}"),
+        DirectProxy {
+            listener,
+            net,
+            upstream,
+        },
+    ))
 }
 
 #[cfg(target_os = "android")]
@@ -140,12 +186,26 @@ fn proxy_candidates(net: &Net, url: &str) -> Vec<String> {
 }
 
 #[cfg(target_os = "android")]
+async fn read_proxy_chunk(
+    stream: &mut tokio::net::TcpStream,
+    buf: &mut [u8],
+) -> Result<usize, String> {
+    use tokio::io::AsyncReadExt;
+
+    match tokio::time::timeout(PROXY_IDLE_TIMEOUT, stream.read(buf)).await {
+        Ok(Ok(read)) => Ok(read),
+        Ok(Err(error)) => Err(format!("read pay proxy request: {error}")),
+        Err(_) => Err("pay proxy read timed out".to_owned()),
+    }
+}
+
+#[cfg(target_os = "android")]
 async fn proxy_request(
     mut stream: tokio::net::TcpStream,
     net: Net,
     upstream: Arc<String>,
 ) -> Result<(), String> {
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::io::AsyncWriteExt;
 
     let mut raw = Vec::with_capacity(4096);
     let mut chunk = [0u8; 4096];
@@ -156,10 +216,7 @@ async fn proxy_request(
         if raw.len() > 64 * 1024 {
             return Err("pay proxy headers too large".to_owned());
         }
-        let read = stream
-            .read(&mut chunk)
-            .await
-            .map_err(|error| format!("read pay proxy request: {error}"))?;
+        let read = read_proxy_chunk(&mut stream, &mut chunk).await?;
         if read == 0 {
             return Err("pay proxy closed before headers".to_owned());
         }
@@ -173,10 +230,22 @@ async fn proxy_request(
     let mut words = request_line.split_whitespace();
     let method = words.next().unwrap_or("GET").to_ascii_uppercase();
     let target = words.next().unwrap_or("/");
-    if !target.starts_with('/') || target.starts_with("//") {
+    if !matches!(method.as_str(), "GET" | "POST" | "PATCH") {
+        return Err("pay proxy method rejected".to_owned());
+    }
+    let target_lower = target.to_ascii_lowercase();
+    if !target.starts_with("/api/")
+        || target.contains("//")
+        || target_lower.contains("%2e%2e")
+        || target_lower.contains("..")
+        || target
+            .bytes()
+            .any(|byte| byte <= 0x20 || byte == 0x7f || byte == b'\\')
+    {
         return Err("invalid pay proxy target".to_owned());
     }
     let mut headers = Vec::new();
+    let mut host_header: Option<String> = None;
     let mut content_length = 0usize;
     for line in lines {
         let Some((name, value)) = line.split_once(':') else {
@@ -184,30 +253,52 @@ async fn proxy_request(
         };
         let name = name.trim();
         let value = value.trim();
-        if name.eq_ignore_ascii_case("content-length") {
-            content_length = value.parse().unwrap_or(0);
-            if content_length > 1024 * 1024 {
-                return Err("pay proxy body too large".to_owned());
+        let lower = name.to_ascii_lowercase();
+        match lower.as_str() {
+            "content-length" => {
+                content_length = value
+                    .parse()
+                    .map_err(|_| "invalid pay proxy content-length".to_owned())?;
+                if content_length > 1024 * 1024 {
+                    return Err("pay proxy body too large".to_owned());
+                }
             }
-            continue;
+            "host" => {
+                if host_header.is_some() {
+                    return Err("duplicate pay proxy host".to_owned());
+                }
+                host_header = Some(value.to_owned());
+            }
+            "origin" | "referer" => {
+                return Err("pay proxy cross-origin request rejected".to_owned());
+            }
+            "transfer-encoding" => {
+                return Err("pay proxy transfer-encoding rejected".to_owned());
+            }
+            "connection" | "accept-encoding" | "content-type" | "accept" | "x-app-version"
+            | "x-pay-caps" | "x-pay-source" | "x-session-id" => {
+                if lower != "connection" && lower != "accept-encoding" {
+                    headers.push((name.to_owned(), value.to_owned()));
+                }
+            }
+            _ => {}
         }
-        if name.eq_ignore_ascii_case("host")
-            || name.eq_ignore_ascii_case("connection")
-            || name.eq_ignore_ascii_case("transfer-encoding")
-            || name.eq_ignore_ascii_case("accept-encoding")
-        {
-            continue;
-        }
-        headers.push((name.to_owned(), value.to_owned()));
+    }
+    let host = host_header.ok_or_else(|| "missing pay proxy host".to_owned())?;
+    let host_lower = host.to_ascii_lowercase();
+    let hostname = if let Some(rest) = host_lower.strip_prefix('[') {
+        rest.split(']').next().unwrap_or("")
+    } else {
+        host_lower.split(':').next().unwrap_or("")
+    };
+    if !matches!(hostname, "127.0.0.1" | "localhost" | "::1") {
+        return Err("pay proxy host rejected".to_owned());
     }
     let mut body = raw[header_end + 4..].to_vec();
     while body.len() < content_length {
-        let read = stream
-            .read(&mut chunk)
-            .await
-            .map_err(|error| format!("read pay proxy body: {error}"))?;
+        let read = read_proxy_chunk(&mut stream, &mut chunk).await?;
         if read == 0 {
-            break;
+            return Err("pay proxy body truncated".to_owned());
         }
         body.extend_from_slice(&chunk[..read]);
     }
@@ -294,25 +385,65 @@ async fn proxy_request(
         .as_bytes(),
     );
     out.extend_from_slice(&body);
-    let _ = stream.write_all(&out).await;
-    let _ = stream.shutdown().await;
+    if tokio::time::timeout(PROXY_IDLE_TIMEOUT, stream.write_all(&out))
+        .await
+        .is_err()
+    {
+        return Err("pay proxy write timed out".to_owned());
+    }
+    let _ = tokio::time::timeout(PROXY_IDLE_TIMEOUT, stream.shutdown()).await;
     Ok(())
 }
 
-fn follow_tz(app: &Builder, pay: Pay) -> AbortHandle {
-    let mut drawing = app.watch_drawing();
+fn bind_pay_tasks(app: &Builder, pay: Pay, proxy: Option<DirectProxy>) -> AbortHandle {
+    let drawing = app.watch_drawing();
     app.runtime()
         .spawn(async move {
-            let mut last = tz_offset();
-            pay.set_tz_offset(last);
-            loop {
-                if !*drawing.borrow() {
-                    if drawing.changed().await.is_err() {
+            let mut tasks = tokio::task::JoinSet::new();
+            tasks.spawn(follow_tz_loop(drawing, pay));
+            #[cfg(target_os = "android")]
+            if let Some(proxy) = proxy {
+                tasks.spawn(proxy.run());
+            }
+            #[cfg(not(target_os = "android"))]
+            let _ = proxy;
+            while tasks.join_next().await.is_some() {}
+        })
+        .abort_handle()
+}
+
+async fn follow_tz_loop(mut drawing: tokio::sync::watch::Receiver<bool>, pay: Pay) {
+    let mut last = tz_offset();
+    pay.set_tz_offset(last);
+    loop {
+        if !*drawing.borrow() {
+            if drawing.changed().await.is_err() {
+                return;
+            }
+            if !*drawing.borrow_and_update() {
+                continue;
+            }
+            let now = tz_offset();
+            if now != last {
+                tracing::info!(minutes = now, "local utc offset changed");
+                last = now;
+                pay.set_tz_offset(now);
+            }
+        }
+        let mut ticks = tokio::time::interval(TZ_CHECK);
+        ticks.tick().await;
+        loop {
+            tokio::select! {
+                biased;
+                changed = drawing.changed() => {
+                    if changed.is_err() {
                         return;
                     }
                     if !*drawing.borrow_and_update() {
-                        continue;
+                        break;
                     }
+                }
+                _ = ticks.tick() => {
                     let now = tz_offset();
                     if now != last {
                         tracing::info!(minutes = now, "local utc offset changed");
@@ -320,32 +451,9 @@ fn follow_tz(app: &Builder, pay: Pay) -> AbortHandle {
                         pay.set_tz_offset(now);
                     }
                 }
-                let mut ticks = tokio::time::interval(TZ_CHECK);
-                ticks.tick().await;
-                loop {
-                    tokio::select! {
-                        biased;
-                        changed = drawing.changed() => {
-                            if changed.is_err() {
-                                return;
-                            }
-                            if !*drawing.borrow_and_update() {
-                                break;
-                            }
-                        }
-                        _ = ticks.tick() => {
-                            let now = tz_offset();
-                            if now != last {
-                                tracing::info!(minutes = now, "local utc offset changed");
-                                last = now;
-                                pay.set_tz_offset(now);
-                            }
-                        }
-                    }
-                }
             }
-        })
-        .abort_handle()
+        }
+    }
 }
 
 pub fn tz_offset() -> i32 {

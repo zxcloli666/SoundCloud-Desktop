@@ -10,6 +10,22 @@ pub(crate) enum PickOutcome {
     Error(String),
 }
 
+pub(crate) struct PickerGuard {
+    id: u32,
+}
+
+impl PickerGuard {
+    pub(crate) fn new(id: u32) -> Self {
+        Self { id }
+    }
+}
+
+impl Drop for PickerGuard {
+    fn drop(&mut self) {
+        PickerInbox::global().cancel(self.id);
+    }
+}
+
 pub(crate) struct PickerInbox {
     next_id: AtomicU32,
     waiters: Mutex<HashMap<u32, oneshot::Sender<PickOutcome>>>,

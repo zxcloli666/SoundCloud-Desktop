@@ -59,11 +59,16 @@ struct HostRuntime {
 
 #[cfg(feature = "full-host")]
 static HOST: Mutex<Option<HostRuntime>> = Mutex::new(None);
-#[cfg(feature = "full-host")]
 static STOPPING_HOSTS: Mutex<Vec<thread::JoinHandle<()>>> = Mutex::new(Vec::new());
 
 #[cfg(not(feature = "full-host"))]
-static RUNNING: Mutex<Option<mpsc::Sender<()>>> = Mutex::new(None);
+struct MinimalRuntime {
+    stop: mpsc::Sender<()>,
+    join: Option<thread::JoinHandle<()>>,
+}
+
+#[cfg(not(feature = "full-host"))]
+static RUNNING: Mutex<Option<MinimalRuntime>> = Mutex::new(None);
 
 #[cfg(not(feature = "full-host"))]
 struct AndroidWindow;
@@ -109,16 +114,44 @@ impl Opener for AndroidOpener {
     }
 }
 
+fn store_stopping_host(handle: thread::JoinHandle<()>) {
+    let mut guard = STOPPING_HOSTS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    guard.push(handle);
+    let mut at = 0;
+    while at < guard.len() {
+        if guard[at].is_finished() {
+            let finished = guard.remove(at);
+            let _ = finished.join();
+        } else {
+            at += 1;
+        }
+    }
+}
+
+fn reap_stopping_hosts() {
+    let mut guard = STOPPING_HOSTS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    let mut at = 0;
+    while at < guard.len() {
+        if guard[at].is_finished() {
+            let finished = guard.remove(at);
+            let _ = finished.join();
+        } else {
+            at += 1;
+        }
+    }
+}
+
 #[cfg(feature = "full-host")]
 fn stop_host() {
     let runtime = HOST.lock().unwrap_or_else(PoisonError::into_inner).take();
     if let Some(runtime) = runtime {
         let _ = runtime.commands.send(HostCommand::Stop);
         if let Some(join) = runtime.join {
-            STOPPING_HOSTS
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .push(join);
+            store_stopping_host(join);
         }
     }
     PickerInbox::global().fail_all("host stopped");
@@ -126,25 +159,15 @@ fn stop_host() {
 
 #[cfg(not(feature = "full-host"))]
 fn stop_host() {
-    let sender = RUNNING
+    let runtime = RUNNING
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .take();
-    if let Some(sender) = sender {
-        let _ = sender.send(());
-    }
-}
-
-#[cfg(feature = "full-host")]
-fn join_stopping_hosts() {
-    let handles = {
-        let mut guard = STOPPING_HOSTS
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner);
-        std::mem::take(&mut *guard)
-    };
-    for handle in handles {
-        let _ = handle.join();
+    if let Some(runtime) = runtime {
+        let _ = runtime.stop.send(());
+        if let Some(join) = runtime.join {
+            store_stopping_host(join);
+        }
     }
 }
 
@@ -158,7 +181,7 @@ fn start_host_full(
     version: String,
 ) -> Result<String, String> {
     stop_host();
-    join_stopping_hosts();
+    reap_stopping_hosts();
     let (result_tx, result_rx) = mpsc::channel::<Result<String, String>>();
     let (commands, command_rx) = mpsc::channel();
     let control = HostControl {
@@ -198,7 +221,7 @@ fn start_host_full(
         Ok(result) => result,
         Err(RecvTimeoutError::Timeout) => {
             let _ = commands.send(HostCommand::Stop);
-            let _ = join.join();
+            store_stopping_host(join);
             return Err("host did not start in time".to_owned());
         }
         Err(RecvTimeoutError::Disconnected) => {
@@ -364,9 +387,10 @@ fn start_host_minimal(
     log_dir: String,
 ) -> Result<String, String> {
     stop_host();
+    reap_stopping_hosts();
     let (result_tx, result_rx) = mpsc::channel::<Result<String, String>>();
     let (stop_tx, stop_rx) = mpsc::channel::<()>();
-    thread::Builder::new()
+    let join = thread::Builder::new()
         .name("scd-android-host".to_owned())
         .spawn(move || {
             let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -390,15 +414,29 @@ fn start_host_minimal(
     let result = match result_rx.recv_timeout(START_TIMEOUT) {
         Ok(result) => result,
         Err(RecvTimeoutError::Timeout) => {
-            stop_host();
+            let _ = stop_tx.send(());
+            store_stopping_host(join);
             return Err("host did not start in time".to_owned());
         }
         Err(RecvTimeoutError::Disconnected) => {
+            let _ = join.join();
             return Err("host thread exited before starting".to_owned());
         }
-    }?;
-    *RUNNING.lock().unwrap_or_else(PoisonError::into_inner) = Some(stop_tx);
-    Ok(result)
+    };
+    match result {
+        Ok(url) => {
+            *RUNNING.lock().unwrap_or_else(PoisonError::into_inner) = Some(MinimalRuntime {
+                stop: stop_tx,
+                join: Some(join),
+            });
+            Ok(url)
+        }
+        Err(error) => {
+            let _ = stop_tx.send(());
+            let _ = join.join();
+            Err(error)
+        }
+    }
 }
 
 #[cfg(not(feature = "full-host"))]
@@ -465,6 +503,26 @@ fn panic_text(payload: &(dyn std::any::Any + Send)) -> String {
     }
 }
 
+fn catch_panic<T>(name: &str, fallback: T, job: impl FnOnce() -> T) -> T {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(job)) {
+        Ok(value) => value,
+        Err(payload) => {
+            eprintln!(
+                "scd-android: panic in {name}: {}",
+                panic_text(payload.as_ref())
+            );
+            fallback
+        }
+    }
+}
+
+fn catch_panic_result<T>(name: &str, job: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    match std::panic::catch_unwind(std::panic::AssertUnwindSafe(job)) {
+        Ok(result) => result,
+        Err(payload) => Err(format!("{name} panicked: {}", panic_text(payload.as_ref()))),
+    }
+}
+
 fn read_string(env: &mut JNIEnv, value: &JString, name: &str) -> Result<String, String> {
     env.get_string(value)
         .map(Into::into)
@@ -491,7 +549,7 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_start(
     export_dir: JString,
     version: JString,
 ) -> jstring {
-    let result = (|| -> Result<String, String> {
+    let result = catch_panic_result("start", || -> Result<String, String> {
         let data_dir = read_string(&mut env, &data_dir, "data_dir")?;
         let cache_dir = read_string(&mut env, &cache_dir, "cache_dir")?;
         let log_dir = read_string(&mut env, &log_dir, "log_dir")?;
@@ -507,7 +565,7 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_start(
             let _ = (&class, &export_dir, &version);
             start_host_minimal(data_dir, cache_dir, log_dir)
         }
-    })();
+    });
     let payload = match result {
         Ok(url) => json!({ "ok": true, "url": url }).to_string(),
         Err(error) => json!({ "ok": false, "error": error }).to_string(),
@@ -520,7 +578,7 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_stop(
     _env: JNIEnv,
     _class: JClass,
 ) {
-    stop_host();
+    catch_panic("stop", (), stop_host);
 }
 
 #[unsafe(no_mangle)]
@@ -528,7 +586,7 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_issueUrl(
     mut env: JNIEnv,
     _class: JClass,
 ) -> jstring {
-    let payload = match issue_host_url() {
+    let payload = match catch_panic_result("issueUrl", issue_host_url) {
         Ok(url) => json!({ "ok": true, "url": url }).to_string(),
         Err(error) => json!({ "ok": false, "error": error }).to_string(),
     };
@@ -541,9 +599,11 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_openUrl(
     _class: JClass,
     url: JString,
 ) -> jboolean {
-    let opened = read_string(&mut env, &url, "url")
-        .map(open_host_url)
-        .unwrap_or(false);
+    let opened = catch_panic("openUrl", false, || {
+        read_string(&mut env, &url, "url")
+            .map(open_host_url)
+            .unwrap_or(false)
+    });
     if opened { 1 } else { 0 }
 }
 
@@ -554,7 +614,9 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_setActive(
     visible: jboolean,
     focused: jboolean,
 ) {
-    set_host_active(visible != 0, focused != 0);
+    catch_panic("setActive", (), || {
+        set_host_active(visible != 0, focused != 0);
+    });
 }
 
 #[unsafe(no_mangle)]
@@ -563,23 +625,25 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_notificati
     _class: JClass,
     id: JString,
 ) {
-    #[cfg(feature = "full-host")]
-    {
-        if let Ok(id) = read_string(&mut env, &id, "notification id") {
-            let commands = HOST
-                .lock()
-                .unwrap_or_else(PoisonError::into_inner)
-                .as_ref()
-                .map(|runtime| runtime.commands.clone());
-            if let Some(commands) = commands {
-                let _ = commands.send(HostCommand::NotificationClick(id));
+    catch_panic("notificationClick", (), || {
+        #[cfg(feature = "full-host")]
+        {
+            if let Ok(id) = read_string(&mut env, &id, "notification id") {
+                let commands = HOST
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .as_ref()
+                    .map(|runtime| runtime.commands.clone());
+                if let Some(commands) = commands {
+                    let _ = commands.send(HostCommand::NotificationClick(id));
+                }
             }
         }
-    }
-    #[cfg(not(feature = "full-host"))]
-    {
-        let _ = (&mut env, &id);
-    }
+        #[cfg(not(feature = "full-host"))]
+        {
+            let _ = (&mut env, &id);
+        }
+    });
 }
 
 #[unsafe(no_mangle)]
@@ -589,18 +653,20 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payAllows(
     id: jlong,
     url: JString,
 ) -> jboolean {
-    #[cfg(feature = "full-host")]
-    {
-        let allowed = read_string(&mut env, &url, "pay url")
-            .map(|url| pay::allows(id as u64, &url))
-            .unwrap_or(false);
-        if allowed { 1 } else { 0 }
-    }
-    #[cfg(not(feature = "full-host"))]
-    {
-        let _ = (&mut env, id, &url);
-        0
-    }
+    let allowed = catch_panic("payAllows", false, || {
+        #[cfg(feature = "full-host")]
+        {
+            read_string(&mut env, &url, "pay url")
+                .map(|url| pay::allows(id as u64, &url))
+                .unwrap_or(false)
+        }
+        #[cfg(not(feature = "full-host"))]
+        {
+            let _ = (&mut env, id, &url);
+            false
+        }
+    });
+    if allowed { 1 } else { 0 }
 }
 
 #[unsafe(no_mangle)]
@@ -610,16 +676,18 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payPageLoa
     id: jlong,
     url: JString,
 ) {
-    #[cfg(feature = "full-host")]
-    {
-        if let Ok(url) = read_string(&mut env, &url, "pay url") {
-            pay::loaded(id as u64, url);
+    catch_panic("payPageLoaded", (), || {
+        #[cfg(feature = "full-host")]
+        {
+            if let Ok(url) = read_string(&mut env, &url, "pay url") {
+                pay::loaded(id as u64, url);
+            }
         }
-    }
-    #[cfg(not(feature = "full-host"))]
-    {
-        let _ = (&mut env, id, &url);
-    }
+        #[cfg(not(feature = "full-host"))]
+        {
+            let _ = (&mut env, id, &url);
+        }
+    });
 }
 
 #[unsafe(no_mangle)]
@@ -628,10 +696,12 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payClosed(
     _class: JClass,
     id: jlong,
 ) {
-    #[cfg(feature = "full-host")]
-    pay::closed(id as u64);
-    #[cfg(not(feature = "full-host"))]
-    let _ = id;
+    catch_panic("payClosed", (), || {
+        #[cfg(feature = "full-host")]
+        pay::closed(id as u64);
+        #[cfg(not(feature = "full-host"))]
+        let _ = id;
+    });
 }
 
 #[unsafe(no_mangle)]
@@ -640,42 +710,60 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_payFailed(
     _class: JClass,
     id: jlong,
 ) {
-    #[cfg(feature = "full-host")]
-    pay::failed(id as u64);
-    #[cfg(not(feature = "full-host"))]
-    let _ = id;
+    catch_panic("payFailed", (), || {
+        #[cfg(feature = "full-host")]
+        pay::failed(id as u64);
+        #[cfg(not(feature = "full-host"))]
+        let _ = id;
+    });
 }
 
-static ANDROID_CONTEXT: std::sync::Once = std::sync::Once::new();
+static ANDROID_CONTEXT: Mutex<bool> = Mutex::new(false);
+
+fn initialize_android_context(env: &mut JNIEnv, context: &JObject) -> Result<(), String> {
+    let mut initialized = ANDROID_CONTEXT
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    if *initialized {
+        return Ok(());
+    }
+    let vm = env
+        .get_java_vm()
+        .map_err(|error| format!("android context vm failed: {error}"))?;
+    let global = env
+        .new_global_ref(context)
+        .map_err(|error| format!("android context ref failed: {error}"))?;
+    let vm_ptr = vm.get_java_vm_pointer().cast();
+    let context_ptr = global.as_obj().as_raw() as *mut std::ffi::c_void;
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe {
+        ndk_context::initialize_android_context(vm_ptr, context_ptr);
+    }));
+    match outcome {
+        Ok(()) => {
+            // The Application context lives for the whole process, so the global ref is kept.
+            std::mem::forget(global);
+            *initialized = true;
+            Ok(())
+        }
+        Err(payload) => Err(format!(
+            "android context init panicked: {}",
+            panic_text(payload.as_ref())
+        )),
+    }
+}
 
 #[unsafe(no_mangle)]
 pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_setAndroidContext(
-    env: JNIEnv,
+    mut env: JNIEnv,
     _class: JClass,
     context: JObject,
 ) {
-    ANDROID_CONTEXT.call_once(|| {
-        let vm = match env.get_java_vm() {
-            Ok(vm) => vm,
-            Err(error) => {
-                eprintln!("scd-android: android context vm failed: {error}");
-                return;
-            }
-        };
-        let global = match env.new_global_ref(&context) {
-            Ok(global) => global,
-            Err(error) => {
-                eprintln!("scd-android: android context ref failed: {error}");
-                return;
-            }
-        };
-        let context_ptr = global.as_obj().as_raw() as *mut std::ffi::c_void;
-        // The Application context lives for the whole process, so the global ref is kept.
-        std::mem::forget(global);
-        unsafe {
-            ndk_context::initialize_android_context(vm.get_java_vm_pointer().cast(), context_ptr);
-        }
+    let result = catch_panic_result("setAndroidContext", || {
+        initialize_android_context(&mut env, &context)
     });
+    if let Err(error) = result {
+        eprintln!("scd-android: {error}");
+    }
 }
 
 #[unsafe(no_mangle)]
@@ -684,16 +772,18 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_mediaEvent
     _class: JClass,
     event: JString,
 ) {
-    #[cfg(feature = "full-host")]
-    {
-        if let Ok(name) = read_string(&mut env, &event, "media event") {
-            media::dispatch_event(&name);
+    catch_panic("mediaEvent", (), || {
+        #[cfg(feature = "full-host")]
+        {
+            if let Ok(name) = read_string(&mut env, &event, "media event") {
+                media::dispatch_event(&name);
+            }
         }
-    }
-    #[cfg(not(feature = "full-host"))]
-    {
-        let _ = (&mut env, &event);
-    }
+        #[cfg(not(feature = "full-host"))]
+        {
+            let _ = (&mut env, &event);
+        }
+    });
 }
 
 #[unsafe(no_mangle)]
@@ -704,22 +794,24 @@ pub extern "system" fn Java_com_soundcloud_desktop_android_HostBridge_onPickResu
     paths: JString,
     error: JString,
 ) {
-    #[cfg(feature = "full-host")]
-    {
-        let paths = read_string(&mut env, &paths, "paths").unwrap_or_default();
-        let error = read_string(&mut env, &error, "error").unwrap_or_default();
-        let outcome = if error.is_empty() {
-            match serde_json::from_str::<Vec<String>>(&paths) {
-                Ok(paths) => PickOutcome::Paths(paths.into_iter().map(PathBuf::from).collect()),
-                Err(error) => PickOutcome::Error(format!("invalid picker result: {error}")),
-            }
-        } else {
-            PickOutcome::Error(error)
-        };
-        PickerInbox::global().complete(request_id as u32, outcome);
-    }
-    #[cfg(not(feature = "full-host"))]
-    {
-        let _ = (&mut env, request_id, paths, error);
-    }
+    catch_panic("onPickResult", (), || {
+        #[cfg(feature = "full-host")]
+        {
+            let paths = read_string(&mut env, &paths, "paths").unwrap_or_default();
+            let error = read_string(&mut env, &error, "error").unwrap_or_default();
+            let outcome = if error.is_empty() {
+                match serde_json::from_str::<Vec<String>>(&paths) {
+                    Ok(paths) => PickOutcome::Paths(paths.into_iter().map(PathBuf::from).collect()),
+                    Err(error) => PickOutcome::Error(format!("invalid picker result: {error}")),
+                }
+            } else {
+                PickOutcome::Error(error)
+            };
+            PickerInbox::global().complete(request_id as u32, outcome);
+        }
+        #[cfg(not(feature = "full-host"))]
+        {
+            let _ = (&mut env, request_id, paths, error);
+        }
+    });
 }

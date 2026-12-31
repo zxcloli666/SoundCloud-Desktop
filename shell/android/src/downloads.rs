@@ -1,17 +1,21 @@
 use std::collections::{HashMap, HashSet};
+use std::pin::Pin;
 use std::sync::Arc;
 use std::time::Duration;
 
 use sc_app::{App, Change};
 use sc_cache::Cache;
 use serde_json::{Value, json};
+use tokio::time::Sleep;
 
 use crate::jni_bridge::JniBridge;
 
 const DOWNLOAD_PREFIX: &str = "download:";
 const SAVED_KEY: &str = "cache.saved";
+const FINISH_DELAY: Duration = Duration::from_millis(300);
 
 fn read_saved(snapshot: &[sc_rpc::SliceMsg], out: &mut HashSet<String>) {
+    out.clear();
     for slice in snapshot {
         if slice.key.as_ref() == SAVED_KEY
             && let Some(urns) = slice.value.get("urns").and_then(Value::as_array)
@@ -22,6 +26,12 @@ fn read_saved(snapshot: &[sc_rpc::SliceMsg], out: &mut HashSet<String>) {
                 }
             }
         }
+    }
+}
+
+fn clear_tracked(tracked: &mut HashSet<String>) {
+    for urn in tracked.drain() {
+        scd_host::clear_offline_download_intent(&urn);
     }
 }
 
@@ -36,16 +46,47 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
         read_saved(&store.snapshot(&[SAVED_KEY.to_owned()]).slices, &mut saved);
         let mut was_active = false;
         let mut last_payload = String::new();
+        let mut finish_timer: Option<Pin<Box<Sleep>>> = None;
         sync_media_store(&app, &bridge);
         loop {
-            let change = match rx.recv().await {
-                Ok(change) => change,
-                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
-                    active.clear();
+            let change = if let Some(timer) = finish_timer.as_mut() {
+                tokio::select! {
+                    biased;
+                    result = rx.recv() => Some(result),
+                    _ = timer.as_mut() => None,
+                }
+            } else {
+                Some(rx.recv().await)
+            };
+            let change = match change {
+                Some(change) => change,
+                None => {
+                    finish_timer = None;
+                    read_saved(&store.snapshot(&[SAVED_KEY.to_owned()]).slices, &mut saved);
+                    let done = tracked.iter().filter(|urn| saved.contains(*urn)).count();
+                    clear_tracked(&mut tracked);
+                    let payload = json!({ "kind": "done", "count": done }).to_string();
+                    let _ = bridge.download_status(&payload);
+                    last_payload.clear();
                     was_active = false;
                     continue;
                 }
-                Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
+            };
+            let change = match change {
+                Ok(change) => change,
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+                    finish_timer = None;
+                    active.clear();
+                    was_active = false;
+                    last_payload.clear();
+                    clear_tracked(&mut tracked);
+                    read_saved(&store.snapshot(&[SAVED_KEY.to_owned()]).slices, &mut saved);
+                    continue;
+                }
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => {
+                    clear_tracked(&mut tracked);
+                    return;
+                }
             };
             let slice = match change {
                 Change::Slice(slice) => slice,
@@ -94,6 +135,7 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                 sync_media_store(&app, &bridge);
             }
             if !active.is_empty() {
+                finish_timer = None;
                 was_active = true;
                 let count = active.len();
                 let total: f64 = active.values().map(|(progress, _)| *progress).sum();
@@ -110,20 +152,8 @@ pub(crate) fn start(app: App, bridge: Arc<JniBridge>) {
                     last_payload = payload.clone();
                     let _ = bridge.download_status(&payload);
                 }
-            } else if was_active {
-                was_active = false;
-                // Give cache.saved a moment to include the just-finished track(s).
-                tokio::time::sleep(Duration::from_millis(300)).await;
-                read_saved(&store.snapshot(&[SAVED_KEY.to_owned()]).slices, &mut saved);
-                let done = tracked.iter().filter(|urn| saved.contains(*urn)).count();
-                for urn in &tracked {
-                    scd_host::clear_offline_download_intent(urn);
-                }
-                tracked.clear();
-                let payload = json!({ "kind": "done", "count": done }).to_string();
-                last_payload = payload.clone();
-                let _ = bridge.download_status(&payload);
-                last_payload.clear();
+            } else if was_active && finish_timer.is_none() {
+                finish_timer = Some(Box::pin(tokio::time::sleep(FINISH_DELAY)));
             }
         }
     });

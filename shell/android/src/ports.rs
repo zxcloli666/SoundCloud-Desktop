@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc;
+use std::time::Duration;
 
 use sc_app::{PickError, PortError, Window, WindowState};
 use scd_dialogs::{DialogFuture, DialogMode, DialogRunner, DialogSpec};
@@ -9,7 +10,9 @@ use scd_opener::{OpenAction, OpenerError, Runner};
 
 use crate::HostCommand;
 use crate::jni_bridge::JniBridge;
-use crate::picker::{PickOutcome, PickerInbox};
+use crate::picker::{PickOutcome, PickerGuard, PickerInbox};
+
+const PICK_TIMEOUT: Duration = Duration::from_secs(120);
 
 pub(crate) struct HostPaths {
     pub data_dir: PathBuf,
@@ -137,6 +140,7 @@ pub(crate) fn dialog_runner(control: HostControl, export_dir: PathBuf) -> Dialog
 
 fn open_files(bridge: Arc<JniBridge>, spec: DialogSpec) -> DialogFuture {
     let (id, rx) = PickerInbox::global().register();
+    let guard = PickerGuard::new(id);
     let mode = match spec.mode {
         DialogMode::Files => "files",
         DialogMode::Folder => "folder",
@@ -150,16 +154,20 @@ fn open_files(bridge: Arc<JniBridge>, spec: DialogSpec) -> DialogFuture {
         .unwrap_or_default();
     match bridge.request_pick(id, mode, &title, &extensions) {
         Ok(true) => Box::pin(async move {
-            match rx.await {
-                Ok(PickOutcome::Paths(paths)) => Ok(paths),
-                Ok(PickOutcome::Error(error)) => Err(PickError::Unavailable(error)),
-                Err(_) => Err(PickError::Unavailable(
+            let _guard = guard;
+            match tokio::time::timeout(PICK_TIMEOUT, rx).await {
+                Ok(Ok(PickOutcome::Paths(paths))) => Ok(paths),
+                Ok(Ok(PickOutcome::Error(error))) => Err(PickError::Unavailable(error)),
+                Ok(Err(_)) => Err(PickError::Unavailable(
                     "file picker was closed before returning a result".into(),
+                )),
+                Err(_) => Err(PickError::Unavailable(
+                    "file picker timed out waiting for a result".into(),
                 )),
             }
         }),
         Ok(false) => {
-            PickerInbox::global().cancel(id);
+            drop(guard);
             Box::pin(async {
                 Err(PickError::Unavailable(
                     "file picker is not available in the background".into(),
@@ -167,7 +175,7 @@ fn open_files(bridge: Arc<JniBridge>, spec: DialogSpec) -> DialogFuture {
             })
         }
         Err(error) => {
-            PickerInbox::global().cancel(id);
+            drop(guard);
             Box::pin(async move { Err(PickError::Unavailable(error)) })
         }
     }
