@@ -383,6 +383,119 @@ async fn crossfade_keeps_the_new_track_as_the_current_one() {
 }
 
 #[tokio::test]
+async fn crossfade_isolates_outgoing_speed_pitch_and_eq_from_incoming_track() {
+    let engine = engine();
+    engine.set_rate(1.25);
+    engine.set_pitch(1.1);
+    engine.set_eq(true, &[4.0; 10], Some(-2.0));
+    engine
+        .load(bytes(10.0), LoadOptions::default())
+        .await
+        .unwrap();
+    assert!(until(|| engine.position() > 0.2).await);
+
+    let outgoing_sound = engine.core.sound.lock().unwrap().clone();
+    let outgoing_speed = engine
+        .core
+        .player
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .speed_bits
+        .clone();
+
+    engine.prepare_crossfade();
+    engine.set_rate(0.8);
+    engine.set_pitch(0.9);
+    engine.set_eq(false, &[0.0; 10], None);
+
+    assert_eq!(f64::from_bits(outgoing_speed.load(Ordering::Relaxed)), 1.25);
+    assert!((f32::from_bits(outgoing_sound.pitch.load(Ordering::Relaxed)) - 1.1).abs() < 1e-5);
+    assert!(outgoing_sound.eq.read().unwrap().enabled);
+    assert!((engine.playback_rate() - 0.8).abs() < 1e-6);
+    assert!((engine.pitch_ratio() - 0.9).abs() < 1e-5);
+
+    let options = LoadOptions {
+        crossfade: Some(Crossfade {
+            ms: 400,
+            curve: Curve::EqualPower,
+        }),
+        ..LoadOptions::default()
+    };
+    engine.load(bytes(6.0), options).await.unwrap();
+
+    let incoming_sound = engine.core.sound.lock().unwrap().clone();
+    let incoming_speed = engine
+        .core
+        .player
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .speed_bits
+        .clone();
+
+    assert_eq!(f64::from_bits(outgoing_speed.load(Ordering::Relaxed)), 1.25);
+    assert!((f32::from_bits(outgoing_sound.pitch.load(Ordering::Relaxed)) - 1.1).abs() < 1e-5);
+    assert!(outgoing_sound.eq.read().unwrap().enabled);
+
+    assert_eq!(f64::from_bits(incoming_speed.load(Ordering::Relaxed)), 0.8);
+    assert!((f32::from_bits(incoming_sound.pitch.load(Ordering::Relaxed)) - 0.9).abs() < 1e-5);
+    assert!(!incoming_sound.eq.read().unwrap().enabled);
+
+    engine.set_rate(1.5);
+    assert_eq!(f64::from_bits(outgoing_speed.load(Ordering::Relaxed)), 1.25);
+    assert_eq!(f64::from_bits(incoming_speed.load(Ordering::Relaxed)), 1.5);
+}
+
+#[tokio::test]
+async fn failed_crossfade_load_clears_staged_and_restores_current_track_controls() {
+    let engine = engine();
+    engine.set_rate(1.0);
+    engine.set_pitch(1.0);
+    engine
+        .load(bytes(10.0), LoadOptions::default())
+        .await
+        .unwrap();
+    assert!(until(|| engine.position() > 0.2).await);
+
+    let current_sound = engine.core.sound.lock().unwrap().clone();
+    let current_speed = engine
+        .core
+        .player
+        .lock()
+        .unwrap()
+        .as_ref()
+        .unwrap()
+        .speed_bits
+        .clone();
+
+    engine.prepare_crossfade();
+    engine.set_rate(1.3);
+    engine.set_pitch(1.15);
+
+    let options = LoadOptions {
+        crossfade: Some(Crossfade {
+            ms: 400,
+            curve: Curve::EqualPower,
+        }),
+        ..LoadOptions::default()
+    };
+    let bad = Input::Bytes(vec![9u8; 2048].into());
+    assert!(matches!(
+        engine.load(bad, options).await,
+        Err(Error::Decode(_))
+    ));
+    assert!(engine.core.staged_crossfade.lock().unwrap().is_none());
+
+    engine.set_rate(0.75);
+    engine.set_pitch(0.95);
+    assert_eq!(f64::from_bits(current_speed.load(Ordering::Relaxed)), 0.75);
+    assert!((f32::from_bits(current_sound.pitch.load(Ordering::Relaxed)) - 0.95).abs() < 1e-5);
+}
+
+#[tokio::test]
 async fn leading_silence_is_skipped_when_asked() {
     let engine = engine();
     let mut events = engine.subscribe();

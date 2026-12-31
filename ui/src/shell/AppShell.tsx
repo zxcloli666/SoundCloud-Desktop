@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
 import { bindScrollSync, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
+import { PromoShowcase } from '../promo-showcase';
 import { usePathname } from '../router';
 import { TrackColumnsSync } from '../ui';
 import { AppVideoBackground } from './AppVideoBackground';
@@ -12,6 +13,7 @@ import { MobileTabBar } from './MobileTabBar';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { ShellRuntime } from './ShellRuntime';
 import { Sidebar } from './Sidebar';
+import { StarsBackdrop } from './StarsBackdrop';
 import { ThemeRuntime } from './ThemeRuntime';
 import { Titlebar } from './Titlebar';
 import { ToastHost } from './ToastHost';
@@ -191,6 +193,7 @@ export const AppShell = memo(function AppShell() {
             <CoverTint />
             <PageGlow />
             <AmbientGlow />
+            <StarsBackdrop />
 
             {mobile ? (
               <MobileHeader />
@@ -235,6 +238,10 @@ export const AppShell = memo(function AppShell() {
               <MobileTabBar />
             </ProfileScope>
           )}
+
+          <ProfileScope id="promo-showcase">
+            <PromoShowcase dockHidden={hideNowPlaying} />
+          </ProfileScope>
         </>
       )}
 

@@ -1,40 +1,53 @@
+#[cfg(not(target_os = "android"))]
 pub mod align;
+#[cfg(not(target_os = "android"))]
 mod audio;
+#[cfg(not(target_os = "android"))]
 mod auto;
+#[cfg(not(target_os = "android"))]
 pub mod load_probe;
+#[cfg(not(target_os = "android"))]
 pub mod manifest;
+#[cfg(not(target_os = "android"))]
 mod models;
+#[cfg(not(target_os = "android"))]
 pub mod ort_bridge;
+#[cfg(not(target_os = "android"))]
 mod priority;
+#[cfg(not(target_os = "android"))]
 mod queue;
+#[cfg(not(target_os = "android"))]
 mod rpc;
+#[cfg(not(target_os = "android"))]
 pub mod tokenize;
 pub mod types;
+#[cfg(not(target_os = "android"))]
 pub mod viterbi;
+#[cfg(not(target_os = "android"))]
 mod word_format;
 
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "android")))]
 mod viterbi_tests;
-#[cfg(test)]
+#[cfg(all(test, not(target_os = "android")))]
 mod word_format_tests;
 
 use std::path::PathBuf;
+#[cfg(not(target_os = "android"))]
 use std::sync::Arc;
 
-use sc_app::{Builder, Change};
+use sc_app::Builder;
+#[cfg(not(target_os = "android"))]
+use sc_app::Change;
 use sc_auth::Auth;
 use sc_cache::Cache;
 use sc_local::Local;
 use sc_lyrics::Lyrics;
 use sc_net::Net;
 use scd_settings::DesktopSettingsHandle;
-use tokio::sync::broadcast::error::RecvError;
 use tokio::task::AbortHandle;
 
-use crate::manifest::active_spec;
-use crate::models::ModelManager;
-use crate::ort_bridge::SessionCache;
-use crate::queue::Coordinator;
+#[cfg(not(target_os = "android"))]
+use tokio::sync::broadcast::error::RecvError;
 
 pub use types::{
     JOBS_KEY, LyricsAlignActiveJob, LyricsAlignAutoPausedReason, LyricsAlignCancelArgs,
@@ -44,6 +57,7 @@ pub use types::{
     LyricsAlignUrnArgs, MODEL_KEY, NOTICE_EVENT,
 };
 
+#[cfg(not(target_os = "android"))]
 const MODELS_DIR: &str = "lyrics-models";
 
 pub struct Deps {
@@ -57,49 +71,112 @@ pub struct Deps {
     pub models_root: Option<PathBuf>,
 }
 
-#[derive(Clone)]
+#[cfg(not(target_os = "android"))]
+struct Inner {
+    models: Arc<crate::models::ModelManager>,
+    coordinator: Arc<crate::queue::Coordinator>,
+}
+
+/// The handle exists on every platform, but a disabled or Android build keeps
+/// it without an aligned engine so no local ONNX model code is started.
+#[derive(Clone, Default)]
 pub struct LyricsAlignHandle {
-    models: Arc<ModelManager>,
-    coordinator: Arc<Coordinator>,
+    #[cfg(not(target_os = "android"))]
+    inner: Option<Arc<Inner>>,
 }
 
 impl LyricsAlignHandle {
     pub fn model_download(&self, auto_start_urn: Option<String>) -> Result<(), String> {
-        self.models.start_download(auto_start_urn)
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            return inner.models.start_download(auto_start_urn);
+        }
+        let _ = auto_start_urn;
+        Err("local lyrics alignment is unavailable".to_owned())
     }
 
     pub fn model_cancel(&self) {
-        self.models.cancel_download();
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            inner.models.cancel_download();
+        }
     }
 
     pub fn model_delete(&self) -> Result<(), String> {
-        self.coordinator.cancel(None);
-        self.models.delete_model()
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            inner.coordinator.cancel(None);
+            return inner.models.delete_model();
+        }
+        Err("local lyrics alignment is unavailable".to_owned())
     }
 
     pub fn start(&self, urn: String) {
-        self.coordinator.enqueue_manual(urn);
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            inner.coordinator.enqueue_manual(urn);
+        } else {
+            let _ = urn;
+        }
+        #[cfg(target_os = "android")]
+        let _ = urn;
     }
 
     pub fn cancel(&self, urn: Option<String>) {
-        self.coordinator.cancel(urn);
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            inner.coordinator.cancel(urn);
+        } else {
+            let _ = urn;
+        }
+        #[cfg(target_os = "android")]
+        let _ = urn;
     }
 
     pub fn observe(&self, urn: Option<String>) {
-        self.coordinator.observe(urn);
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            inner.coordinator.observe(urn);
+        } else {
+            let _ = urn;
+        }
+        #[cfg(target_os = "android")]
+        let _ = urn;
     }
 
     pub fn pending_auto_start_urn(&self) -> Option<String> {
-        self.models.pending_auto_start_urn()
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            return inner.models.pending_auto_start_urn();
+        }
+        None
     }
 
     pub fn shutdown(&self) {
-        self.models.cancel_download();
-        self.coordinator.shutdown();
+        #[cfg(not(target_os = "android"))]
+        if let Some(inner) = &self.inner {
+            inner.models.cancel_download();
+            inner.coordinator.shutdown();
+        }
     }
 }
 
+pub fn register_disabled(app: &mut Builder) -> (LyricsAlignHandle, Vec<AbortHandle>) {
+    let _ = app.slice(MODEL_KEY, LyricsAlignModelView::default());
+    let _ = app.slice(JOBS_KEY, LyricsAlignJobsView::default());
+    let handle = LyricsAlignHandle::default();
+    app.provide(handle.clone());
+    (handle, Vec::new())
+}
+
+#[cfg(not(target_os = "android"))]
 pub fn register(app: &mut Builder, deps: Deps) -> (LyricsAlignHandle, Vec<AbortHandle>) {
+    use crate::manifest::active_spec;
+    use crate::models::ModelManager;
+    use crate::ort_bridge::SessionCache;
+    use crate::queue::Coordinator;
+    use std::sync::Arc;
+
     let model_slice = app.slice(MODEL_KEY, LyricsAlignModelView::default());
     let jobs_slice = app.slice(JOBS_KEY, LyricsAlignJobsView::default());
     let notice = app.event(NOTICE_EVENT);
@@ -136,8 +213,10 @@ pub fn register(app: &mut Builder, deps: Deps) -> (LyricsAlignHandle, Vec<AbortH
     }));
 
     let handle = LyricsAlignHandle {
-        models,
-        coordinator: coordinator.clone(),
+        inner: Some(Arc::new(Inner {
+            models,
+            coordinator: coordinator.clone(),
+        })),
     };
     app.provide(handle.clone());
     rpc::register_methods(app);
@@ -162,6 +241,7 @@ pub fn register(app: &mut Builder, deps: Deps) -> (LyricsAlignHandle, Vec<AbortH
     (handle, vec![worker, watcher])
 }
 
+#[cfg(not(target_os = "android"))]
 fn is_watch_key(key: &str) -> bool {
     matches!(
         key,
@@ -172,4 +252,9 @@ fn is_watch_key(key: &str) -> bool {
             | sc_auth::SLICE_KEY
             | MODEL_KEY
     ) || key.starts_with(sc_lyrics::FAMILY)
+}
+
+#[cfg(target_os = "android")]
+pub fn register(app: &mut Builder, _deps: Deps) -> (LyricsAlignHandle, Vec<AbortHandle>) {
+    register_disabled(app)
 }

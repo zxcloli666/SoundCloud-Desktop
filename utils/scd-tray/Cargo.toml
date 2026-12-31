@@ -11,6 +11,7 @@ crossbeam-channel = "0.5"
 png = "0.18"
 sc-app.workspace = true
 sc-i18n.workspace = true
+sc-local.workspace = true
 sc-rpc.workspace = true
 sc-settings.workspace = true
 scd-native-ui = { path = "../scd-native-ui" }

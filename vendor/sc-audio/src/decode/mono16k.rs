@@ -147,6 +147,55 @@ pub fn decode_mono_16k_bytes(
     Ok(out)
 }
 
+pub fn decode_mono_16k_head(
+    path: &Path,
+    max_samples: usize,
+    cancel: Option<&AtomicBool>,
+) -> Result<Vec<f32>, DecodeMonoError> {
+    if cancel.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+        return Err(DecodeMonoError::Cancelled);
+    }
+    let bytes = fs::read(path).map_err(|error| DecodeMonoError::Read {
+        path: path.display().to_string(),
+        message: error.to_string(),
+    })?;
+    decode_mono_16k_head_bytes(Arc::from(bytes), max_samples, cancel)
+}
+
+pub fn decode_mono_16k_head_bytes(
+    bytes: Arc<[u8]>,
+    max_samples: usize,
+    cancel: Option<&AtomicBool>,
+) -> Result<Vec<f32>, DecodeMonoError> {
+    if cancel.is_some_and(|flag| flag.load(Ordering::Relaxed)) {
+        return Err(DecodeMonoError::Cancelled);
+    }
+    let source = open_source(&bytes).map_err(|error| DecodeMonoError::Decode(error.to_string()))?;
+    let mono = MonoMix::new(source);
+    let format = OutputFormat {
+        sample_rate: MONO_16K_RATE,
+        channels: 1,
+    };
+    let speed = Arc::new(AtomicU64::new(1.0f64.to_bits()));
+    let resampled = ResampleSource::new(mono, format, speed, None);
+    let initial = max_samples.min(16 * 60 * MONO_16K_RATE as usize);
+    let mut out = Vec::with_capacity(initial);
+    for (idx, sample) in resampled.enumerate() {
+        if idx % CANCEL_CHECK_STRIDE == 0 && cancel.is_some_and(|flag| flag.load(Ordering::Relaxed))
+        {
+            return Err(DecodeMonoError::Cancelled);
+        }
+        if out.len() >= max_samples {
+            break;
+        }
+        out.push(if sample.is_finite() { sample } else { 0.0 });
+    }
+    if out.is_empty() {
+        return Err(DecodeMonoError::Decode("no audio samples decoded".into()));
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 #[path = "mono16k_tests.rs"]
 mod tests;

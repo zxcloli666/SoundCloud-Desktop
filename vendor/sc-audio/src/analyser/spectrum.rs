@@ -4,8 +4,8 @@ use std::time::Duration;
 
 use tokio::sync::broadcast;
 
-use super::bands::{Bands, NUM_BINS};
 use super::{AnalyserBuffer, FFT_SIZE};
+use sc_dsp::analyser::{Bands, NUM_BINS};
 
 const FRAME_INTERVAL: Duration = Duration::from_millis(33);
 const SILENT_POLLS_BEFORE_ZEROS: u32 = 4;

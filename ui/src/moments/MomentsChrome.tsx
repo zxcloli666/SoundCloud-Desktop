@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { useSlice } from '../core';
 import { useT } from '../i18n';
 import { WaveGenreFilter, WaveHideListenedToggle, WaveLanguageFilter } from '../ui';
+import { MomentsVolume } from './MomentsVolume';
 
 const LiveDot = memo(function LiveDot() {
   const live = useSlice('player.preview', (p) => p?.kind === 'moment' && p.phase === 'playing');
@@ -14,6 +15,7 @@ export const MomentsFilters = memo(function MomentsFilters() {
       <WaveHideListenedToggle />
       <WaveGenreFilter />
       <WaveLanguageFilter />
+      <MomentsVolume />
     </>
   );
 });

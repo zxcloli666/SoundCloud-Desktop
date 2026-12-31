@@ -14,8 +14,8 @@ use crate::ui_voice::UI_ROUTE_KEY;
 
 pub(crate) use self::lists::read_track_entity;
 pub use self::types::{
-    GLOBAL_SELECTION_LIST, SelectionBarView, SelectionClickArgs, SelectionListView, SelectionMode,
-    UI_SELECTION_FAMILY, UI_SELECTION_KEY, selection_slice_key,
+    GLOBAL_SELECTION_LIST, SelectionBarView, SelectionClickArgs, SelectionExportArgs,
+    SelectionListView, SelectionMode, UI_SELECTION_FAMILY, UI_SELECTION_KEY, selection_slice_key,
 };
 
 #[derive(Clone)]
@@ -165,12 +165,15 @@ impl SelectionController {
             anchor: guard.anchor.clone(),
         };
         let count = guard.order.len();
+        let can_add_playlist = guard.order.iter().any(|u| !sc_local::is_local_urn(u));
         let bar_view = if count > 0 {
             SelectionBarView {
                 active_key: Some(selection_slice_key(list_id)),
                 count,
                 can_shuffle: true,
                 can_queue: true,
+                can_add_playlist,
+                can_export: true,
             }
         } else {
             SelectionBarView::default()
@@ -190,6 +193,14 @@ impl SelectionController {
             slices.bar.set_if_changed(bar_view);
         }
         true
+    }
+
+    pub(crate) fn peek_urns(&self) -> Vec<String> {
+        self.inner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .order
+            .clone()
     }
 
     pub(crate) fn take_urns(&self) -> Vec<String> {
@@ -237,6 +248,8 @@ pub(crate) fn register(app: &mut Builder) -> SelectionSlices {
     app.method("ui.selection_shuffle", actions::selection_shuffle);
     app.method("ui.selection_queue_next", actions::selection_queue_next);
     app.method("ui.selection_queue_end", actions::selection_queue_end);
+    app.method("ui.selection_open_picker", actions::selection_open_picker);
+    app.method("ui.selection_export", actions::selection_export);
     slices
 }
 

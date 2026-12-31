@@ -62,12 +62,16 @@ impl MonitorRect {
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 struct StoredPositions {
     #[serde(default)]
+    positions: BTreeMap<String, Point>,
+    #[serde(default)]
+    last_monitor: Option<String>,
+    #[serde(default, skip_serializing)]
     normal: BTreeMap<String, Point>,
-    #[serde(default)]
+    #[serde(default, skip_serializing)]
     game: BTreeMap<String, Point>,
-    #[serde(default)]
+    #[serde(default, skip_serializing)]
     last_monitor_normal: Option<String>,
-    #[serde(default)]
+    #[serde(default, skip_serializing)]
     last_monitor_game: Option<String>,
 }
 
@@ -96,7 +100,7 @@ impl PositionStore {
 
     pub fn place_for_show(
         &mut self,
-        mode: MiniPlayerMode,
+        _mode: MiniPlayerMode,
         size: (f64, f64),
         anchor: &TrayAnchor,
         monitors: &[MonitorRect],
@@ -104,7 +108,8 @@ impl PositionStore {
         let screens: Vec<Screen> = monitors.iter().map(|m| m.screen).collect();
         let primary = monitors.iter().position(|m| m.is_primary);
         let chosen = self
-            .saved_for_mode(mode, monitors)
+            .placed
+            .or_else(|| self.saved_position(monitors))
             .and_then(|pt| fit_or_pull_back(pt, size, &screens, primary))
             .or_else(|| {
                 let spec = PopoverSpec {
@@ -118,20 +123,19 @@ impl PositionStore {
         Some(chosen)
     }
 
-    pub fn record_move(&mut self, mode: MiniPlayerMode, point: Point, monitors: &[MonitorRect]) {
+    pub fn record_move(&mut self, _mode: MiniPlayerMode, point: Point, monitors: &[MonitorRect]) {
         if self.placed.is_some_and(|p| near(p, point)) {
             return;
         }
         let monitor_id = monitor_id_for_point(point, monitors);
-        let (map, last_slot) = self.mode_slots_mut(mode);
-        let unchanged = map.get(&monitor_id) == Some(&point)
-            && last_slot.as_deref() == Some(monitor_id.as_str());
+        let unchanged = self.data.positions.get(&monitor_id) == Some(&point)
+            && self.data.last_monitor.as_deref() == Some(monitor_id.as_str());
         if unchanged {
             self.placed = Some(point);
             return;
         }
-        map.insert(monitor_id.clone(), point);
-        *last_slot = Some(monitor_id);
+        self.data.positions.insert(monitor_id.clone(), point);
+        self.data.last_monitor = Some(monitor_id);
         self.placed = Some(point);
         self.dirty = true;
     }
@@ -169,12 +173,9 @@ impl PositionStore {
         }
     }
 
-    fn saved_for_mode(&self, mode: MiniPlayerMode, monitors: &[MonitorRect]) -> Option<Point> {
-        let (map, last_slot) = match mode {
-            MiniPlayerMode::Normal => (&self.data.normal, &self.data.last_monitor_normal),
-            MiniPlayerMode::Game => (&self.data.game, &self.data.last_monitor_game),
-        };
-        if let Some(last_id) = last_slot
+    fn saved_position(&self, monitors: &[MonitorRect]) -> Option<Point> {
+        let map = &self.data.positions;
+        if let Some(last_id) = &self.data.last_monitor
             && monitors.iter().any(|m| &m.id == last_id)
             && let Some(&pt) = map.get(last_id)
         {
@@ -185,22 +186,12 @@ impl PositionStore {
                 return Some(pt);
             }
         }
-        if let Some(last_id) = last_slot
+        if let Some(last_id) = &self.data.last_monitor
             && let Some(&pt) = map.get(last_id)
         {
             return Some(pt);
         }
         map.values().next().copied()
-    }
-
-    fn mode_slots_mut(
-        &mut self,
-        mode: MiniPlayerMode,
-    ) -> (&mut BTreeMap<String, Point>, &mut Option<String>) {
-        match mode {
-            MiniPlayerMode::Normal => (&mut self.data.normal, &mut self.data.last_monitor_normal),
-            MiniPlayerMode::Game => (&mut self.data.game, &mut self.data.last_monitor_game),
-        }
     }
 }
 
@@ -219,10 +210,10 @@ pub fn fit_or_pull_back(
     let w = size.0 * fallback.scale;
     let h = size.1 * fallback.scale;
     let margin = POPOVER_MARGIN * fallback.scale;
-    let min_x = fallback.x + margin;
     let max_x = (fallback.x + fallback.width - w - margin).max(fallback.x);
-    let min_y = fallback.y + margin;
+    let min_x = (fallback.x + margin).min(max_x);
     let max_y = (fallback.y + fallback.height - h - margin).max(fallback.y);
+    let min_y = (fallback.y + margin).min(max_y);
     Some(Point {
         x: (f64::from(point.x)).clamp(min_x, max_x).round() as i32,
         y: (f64::from(point.y)).clamp(min_y, max_y).round() as i32,
@@ -249,19 +240,31 @@ fn monitor_id_for_point(point: Point, monitors: &[MonitorRect]) -> String {
 }
 
 fn parse_stored(bytes: &[u8]) -> Option<StoredPositions> {
-    if let Ok(parsed) = serde_json::from_slice::<StoredPositions>(bytes)
-        && (!parsed.normal.is_empty() || !parsed.game.is_empty())
-    {
-        return Some(parsed);
+    if let Ok(mut parsed) = serde_json::from_slice::<StoredPositions>(bytes) {
+        if !parsed.positions.is_empty() {
+            return Some(parsed);
+        }
+        if !parsed.normal.is_empty() || !parsed.game.is_empty() {
+            for (k, v) in std::mem::take(&mut parsed.game) {
+                parsed.positions.insert(k, v);
+            }
+            for (k, v) in std::mem::take(&mut parsed.normal) {
+                parsed.positions.insert(k, v);
+            }
+            parsed.last_monitor = parsed
+                .last_monitor_normal
+                .take()
+                .or_else(|| parsed.last_monitor_game.take());
+            return Some(parsed);
+        }
     }
     let legacy = serde_json::from_slice::<Point>(bytes).ok()?;
-    let mut normal = BTreeMap::new();
-    normal.insert("legacy".to_owned(), legacy);
+    let mut positions = BTreeMap::new();
+    positions.insert("legacy".to_owned(), legacy);
     Some(StoredPositions {
-        normal,
-        game: BTreeMap::new(),
-        last_monitor_normal: Some("legacy".to_owned()),
-        last_monitor_game: None,
+        positions,
+        last_monitor: Some("legacy".to_owned()),
+        ..StoredPositions::default()
     })
 }
 

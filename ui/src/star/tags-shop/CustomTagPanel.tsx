@@ -9,6 +9,7 @@ import type {
 import { type MessageKey, useT } from '../../i18n';
 import { StyledNick } from '../../nick/StyledNick';
 import {
+  resolveTagGradientColors,
   TAG_GRADIENT_PRESET_IDS,
   TAG_GRADIENT_PRESETS,
   TAG_SPECIAL_STYLE_IDS,
@@ -16,6 +17,7 @@ import {
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { Avatar, CrownIcon, PlusIcon } from '../../ui';
 import { formatCatalogPrice, isReservedRoleLabel } from './format';
+import { DiscordRolePill, StarBonusPill } from './TagPerksBadges';
 import './tags-shop-studio.css';
 import './tags-shop-submissions.css';
 
@@ -43,9 +45,7 @@ const SubmissionStudio = memo(function SubmissionStudio({
     : submission.gradient?.startsWith('custom:')
       ? 'custom'
       : 'preset';
-  const initialColors = submission.gradient?.startsWith('custom:')
-    ? submission.gradient.slice('custom:'.length).split(',')
-    : ['#38bdf8', '#a855f7'];
+  const [firstColor, secondColor] = resolveTagGradientColors(submission.gradient);
 
   const [label, setLabel] = useState(submission.label ?? '');
   const [mode, setMode] = useState<LookMode>(initialMode);
@@ -54,8 +54,8 @@ const SubmissionStudio = memo(function SubmissionStudio({
       ? 'aurora'
       : submission.gradient,
   );
-  const [color1, setColor1] = useState(initialColors[0] ?? '#38bdf8');
-  const [color2, setColor2] = useState(initialColors[1] ?? '#a855f7');
+  const [color1, setColor1] = useState(firstColor);
+  const [color2, setColor2] = useState(secondColor);
   const [special, setSpecial] = useState<string>(submission.style ?? 'legendary_gold');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -241,10 +241,14 @@ export const CustomTagPanel = memo(function CustomTagPanel({
   return (
     <section className="ts-block" data-ui="tag-shop-custom">
       <div className="ts-block__head">
-        <h2 className="ts-block__title">
-          <CrownIcon size={15} />
-          <span>{t('shopCustomTitle')}</span>
-        </h2>
+        <div className="ts-block__left">
+          <h2 className="ts-block__title">
+            <CrownIcon size={15} />
+            <span>{t('shopCustomTitle')}</span>
+          </h2>
+          <StarBonusPill days={config.star_bonus_days ?? 0} />
+          <DiscordRolePill rarity="legendary" showName />
+        </div>
         {config.enabled && (
           <button type="button" className="ts-btn ts-btn--ghost" onClick={onBuySlot}>
             <PlusIcon size={12} />

@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type {
   LyricsHighlight,
+  LyricsVisualizerStyle,
   PlayerSink,
   SearchPlayback,
   SkipStuckAfterSec,
@@ -125,6 +126,7 @@ const LyricsCard = memo(function LyricsCard() {
   const t = useT();
   const highlight = useSlice('settings.core', (s) => s?.lyrics_highlight ?? 'word');
   const vis = useSlice('settings.core', (s) => s?.lyrics_visualizer ?? false);
+  const visStyle = useSlice('settings.desktop', (s) => s?.lyrics_visualizer_style ?? 'bars');
   const comments = useSlice('settings.core', (s) => s?.floating_comments ?? true);
 
   return (
@@ -150,6 +152,20 @@ const LyricsCard = memo(function LyricsCard() {
           }
         />
       </SettingsRow>
+      {vis && (
+        <SettingsRow title={t('stLyricsVisStyle')} desc={t('stLyricsVisStyleDesc')}>
+          <SettingsSegmented<LyricsVisualizerStyle>
+            value={visStyle}
+            options={[
+              { id: 'bars', label: t('stLyricsVisBars') },
+              { id: 'trap_nation', label: t('stLyricsVisTrapNation') },
+            ]}
+            onChange={(next) =>
+              void rpc('settings.desktop_patch', { lyrics_visualizer_style: next }).catch(() => {})
+            }
+          />
+        </SettingsRow>
+      )}
       <SettingsRow title={t('stFloatingComments')} desc={t('stFloatingCommentsDesc')}>
         <Switch
           checked={comments}

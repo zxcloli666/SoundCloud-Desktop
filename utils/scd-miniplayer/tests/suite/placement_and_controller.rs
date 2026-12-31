@@ -22,6 +22,7 @@ fn sample_model() -> MiniPlayerModel {
         game_look: MiniPlayerGameLook::Compact,
         game_animations: false,
         click_through: false,
+        hide_click_through_border: false,
         click_through_hotkey: "Control+Alt+Shift+K".into(),
         on_top_available: true,
         on_top_unavailable_reason: None,
@@ -29,6 +30,9 @@ fn sample_model() -> MiniPlayerModel {
         shuffle: false,
         repeat: RepeatMode::All,
         volume: 78,
+        volume_boost_200: false,
+        karaoke_enabled: false,
+        lyric_line: None,
         track: Some(MiniTrack {
             urn: "soundcloud:tracks:42".into(),
             title: "Nightcall".into(),
@@ -53,7 +57,9 @@ fn sample_model() -> MiniPlayerModel {
             artist: "HOME".into(),
             cover_url: None,
             is_loop: false,
+            queue_index: Some(1),
         }),
+        up_next_count: 1,
         aura_color: None,
         aura_secondary: None,
         opacity: None,
@@ -192,25 +198,38 @@ fn position_store_remembers_per_mode_and_monitor_and_pulls_back() {
     assert!(first.x >= 0 && first.y >= 0);
 
     store.record_move(MiniPlayerMode::Normal, Point { x: 2200, y: 120 }, &two);
+    assert_eq!(
+        store.place_for_show(MiniPlayerMode::Game, (300.0, 100.0), &anchor, &two),
+        Some(Point { x: 2200, y: 120 })
+    );
     store.record_move(MiniPlayerMode::Game, Point { x: 40, y: 40 }, &two);
+    assert_eq!(
+        store.place_for_show(MiniPlayerMode::Normal, (368.0, 250.0), &anchor, &two),
+        Some(Point { x: 40, y: 40 })
+    );
     store.persist();
 
     let mut reloaded = PositionStore::load(dir.path());
     assert_eq!(
         reloaded.place_for_show(MiniPlayerMode::Normal, (368.0, 250.0), &anchor, &two),
-        Some(Point { x: 2200, y: 120 })
+        Some(Point { x: 40, y: 40 })
     );
     assert_eq!(
         reloaded.place_for_show(MiniPlayerMode::Game, (332.0, 116.0), &anchor, &two),
         Some(Point { x: 40, y: 40 })
     );
 
+    reloaded.record_move(MiniPlayerMode::Normal, Point { x: 2200, y: 120 }, &two);
     let one = [primary];
     let pulled = reloaded
         .place_for_show(MiniPlayerMode::Normal, (368.0, 250.0), &anchor, &one)
         .expect("pulled back");
     assert!(pulled.x + 368 <= 1920 && pulled.x >= 0);
     assert!(pulled.y + 250 <= 1080 && pulled.y >= 0);
+    assert_eq!(
+        reloaded.pull_back_on_monitor_change(Point { x: 2300, y: 100 }, (1920.0, 1080.0), &one),
+        Some(Point { x: 0, y: 0 })
+    );
 }
 
 #[test]
@@ -240,4 +259,25 @@ fn required_slots_cannot_be_hidden_by_override() {
     assert_eq!(compact.size.width, GAME_COMPACT_WIDTH);
     assert_eq!(compact.size.height, GAME_COMPACT_HEIGHT);
     assert!(compact.slot(SlotId::GameBadge).is_some());
+}
+
+#[test]
+fn karaoke_line_and_hide_click_through_border_and_volume_boost_work() {
+    let mut model = sample_model();
+    model.karaoke_enabled = true;
+    model.lyric_line = Some("I'm giving you a night call".into());
+    model.mode = MiniPlayerMode::Game;
+    model.click_through = true;
+    model.hide_click_through_border = true;
+    model.volume_boost_200 = true;
+    model.volume = 180;
+    assert_eq!(model.max_volume(), 200);
+
+    let tokens = ThemeTokens::default_dark(ThemeMode::Translucent);
+    let (scene, _) = build_miniplayer_scene(&model, &tokens, &MiniPlayerBuildOptions::default());
+    assert!(!scene.layers.iter().any(|l| l.id.as_str() == "decor-ct-rim"));
+    assert!(scene.layers.iter().any(|l| {
+        l.id.as_str() == SlotId::Artist.as_str()
+            && matches!(&l.kind, scd_paint::LayerKind::Text(t) if t.text == "I'm giving you a night call")
+    }));
 }

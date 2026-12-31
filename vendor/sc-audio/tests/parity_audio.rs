@@ -282,3 +282,6 @@ async fn trailing_silence_emits_ended_with_silence_skipped_true() {
         engine.position()
     );
 }
+
+#[path = "parity_audio/moments.rs"]
+mod moments;

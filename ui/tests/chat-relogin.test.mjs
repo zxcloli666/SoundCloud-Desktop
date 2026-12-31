@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createUiVite, uiPath } from './harness.mjs';
 
-const LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk'];
+const LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk', 'zh'];
 const NEW_KEYS = [
   'chReloginConfirmWith',
   'chReloginStepWaitingWith',
@@ -83,7 +83,7 @@ test('all 10 chat extra locales define new relogin keys with zero em/en dashes',
   }
 });
 
-test('linkedReloginMethods filters by linked + enabled, dedupes, and has defensive fallback', async () => {
+test('linkedReloginMethods filters by linked + enabled, dedupes, and avoids SC fallback for native accounts', async () => {
   const { linkedReloginMethods } = await vite.ssrLoadModule('/src/chat/ReloginCard.tsx');
 
   assert.deepEqual(linkedReloginMethods(makeAccount({ loaded: false })), []);
@@ -138,8 +138,24 @@ test('linkedReloginMethods filters by linked + enabled, dedupes, and has defensi
 
   assert.deepEqual(
     linkedReloginMethods(makeAccount({ loaded: true, sc_connected: false, providers: [] })),
-    [{ id: 'soundcloud', handle: null }],
+    [],
   );
+});
+
+test('ReloginCard shows unavailable fallback instead of SoundCloud when native account has no enabled providers', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  const { ReloginCard } = await vite.ssrLoadModule('/src/chat/ReloginCard.tsx');
+
+  setSlice(
+    store,
+    'auth.account',
+    makeAccount({ loaded: true, sc_connected: false, providers: [] }),
+  );
+  setSlice(store, 'ui.chat_relogin', makeRelogin({ phase: 'idle' }));
+
+  const html = renderToStaticMarkup(createElement(ReloginCard, { reason: 'unbound' }));
+  assert.ok(!html.includes('Confirm with SoundCloud'));
+  assert.ok(html.includes('Try again'));
 });
 
 test('ReloginCard shows spinner while account is unloaded', async () => {

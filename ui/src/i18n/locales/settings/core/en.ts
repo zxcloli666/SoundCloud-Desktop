@@ -37,6 +37,8 @@ export const settingsCoreEn = {
   stCloseButton: 'Close button',
   stCloseTray: 'Hide to tray',
   stCloseQuit: 'Quit the app',
+  stKeepWebview: 'Keep interface in memory when minimized',
+  stKeepWebviewDesc: 'Opens faster from the tray, but uses more memory.',
   stNotifications: 'Notifications',
   stShowErrorToasts: 'Show error notifications',
   stShowErrorToastsDesc:

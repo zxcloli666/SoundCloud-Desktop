@@ -9,6 +9,46 @@ use scd_host::{
 use serde_json::{Value, json};
 
 #[tokio::test]
+async fn storage_refresh_waits_for_main_window_while_mini_is_visible() {
+    let fixture = common::start().await;
+    let app = fixture.host.app();
+    fixture.host.set_surface("mini", true);
+    let mut window = app.window().get();
+    window.visible = false;
+    fixture.host.set_window(window);
+    fixture.host.set_surface("main", false);
+    assert!(app.drawing());
+
+    let before = app.store().get(UI_SETTINGS_STORAGE_KEY).unwrap();
+    app.dispatch(
+        "ui.settings_mount",
+        json!({ "active": true, "page": "storage" }),
+    )
+    .await
+    .unwrap();
+    let cached = app
+        .dispatch("ui.settings_storage_refresh", Value::Null)
+        .await
+        .unwrap();
+    assert_eq!(cached, *before.value);
+    assert_eq!(
+        app.store().get(UI_SETTINGS_STORAGE_KEY).unwrap().version,
+        before.version
+    );
+
+    window.visible = true;
+    fixture.host.set_window(window);
+    fixture.host.set_surface("main", true);
+    common::wait_slice(
+        &fixture,
+        "storage refreshed",
+        UI_SETTINGS_STORAGE_KEY,
+        |v| v != before.value.as_ref(),
+    )
+    .await;
+}
+
+#[tokio::test]
 async fn settings_search_finds_entries_typos_layout_and_pointers() {
     let fixture = common::start().await;
     let app = fixture.host.app();
@@ -116,6 +156,7 @@ fn settings_catalog_and_phrases_are_complete() {
     assert!(cat.categories.len() >= 12);
     let en = settings_phrases_for(Language::En);
     let ru = settings_phrases_for(Language::Ru);
+    let zh = settings_phrases_for(Language::Zh);
     for entry in &cat.entries {
         assert!(
             en.get(&entry.id).map(|v| v.len()).unwrap_or(0) >= 5,
@@ -125,6 +166,11 @@ fn settings_catalog_and_phrases_are_complete() {
         assert!(
             ru.get(&entry.id).map(|v| v.len()).unwrap_or(0) >= 5,
             "missing ru phrases for {}",
+            entry.id
+        );
+        assert!(
+            zh.get(&entry.id).map(|v| v.len()).unwrap_or(0) >= 5,
+            "missing zh phrases for {}",
             entry.id
         );
     }
@@ -139,9 +185,33 @@ fn settings_catalog_and_phrases_are_complete() {
         Language::Uk,
         Language::De,
         Language::Ar,
+        Language::Zh,
     ] {
         let map = settings_phrases_for(lang);
-        assert!(map.len() >= 160, "too few phrases for {:?}", lang);
+        for id in [
+            "settings.keepWebview",
+            "hotkeys.actions.dislike",
+            "hotkeys.actions.addToPlaylist",
+            "settings.trayLeftClick",
+            "hotkeys.actions.equalizer",
+            "settings.disableLocalHotkeys",
+            "settings.volumeBoost200",
+            "settings.soundwaveNoRemixes",
+            "settings.miniPlayerKaraoke",
+            "settings.hideClickThroughBorder",
+            "settings.showStarsBackground",
+            "settings.hideFlowdeckSides",
+            "settings.queuePanelPinned",
+            "settings.lyricsVisualizerStyle",
+            "settings.searchTilesAlwaysShowLabels",
+        ] {
+            assert!(cat.entries.iter().any(|entry| entry.id == id));
+            assert!(
+                map.get(id).is_some_and(|phrases| phrases.len() >= 5),
+                "{lang:?}: {id}"
+            );
+        }
+        assert!(map.len() >= 190, "too few phrases for {:?}", lang);
     }
 }
 

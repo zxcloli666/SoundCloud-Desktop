@@ -6,8 +6,6 @@ export const starShopFr = {
   shopNoTag: 'Sans tag',
   shopPickerEmpty: 'Les tags achetés ou gagnés apparaîtront ici.',
   shopMyTagsTitle: 'Tes tags',
-  shopActivityBoostHint:
-    'Les tags rares et styles placent tes salons et titres plus haut dans "En écoute".',
   shopSubtitle:
     'Tags cosmétiques pour ton profil, tes chats et commentaires. Ouvert à tous, sans STAR.',
   shopLoading: 'Chargement de la boutique...',
@@ -73,6 +71,24 @@ export const starShopFr = {
   shopCaseDropChance: 'Chance : {pct}',
   shopCaseJackpotReady: 'Emplacement débloqué. Configure ton tag ci-dessous.',
   shopPurchaseDone: 'Tag ajouté à ta collection.',
+  shopStarBonus: '+{days} j STAR',
+  shopStarBonusGranted: '+{days} j de STAR ajoutés.',
+  shopPerkStarTitle: '+{range} j STAR',
+  shopPerkStarDesc: 'Avec les tags, coffres et slots perso. Prolonge ou active STAR.',
+  shopPerkDiscordTitle: 'Rôles Discord',
+  shopPerkDiscordDesc:
+    'Colorent ton pseudo au-dessus de ⭐ Star. Un tag du catalogue équipé donne son rôle.',
+  shopPerkDiscordLink: 'Associer',
+  shopPerkDiscordOpen: 'Serveur',
+  shopPerkBoostTitle: 'Plus haut dans "En écoute"',
+  shopPerkBoostDesc: 'Les tags rares et styles remontent tes salons et titres.',
+  shopDiscordRoleShort: 'Rôle Discord',
+  shopCheckoutIncludes: 'Inclus',
+  shopCheckoutStarInstant: '+{days} j de STAR juste après le paiement',
+  shopCheckoutDiscordCatalog:
+    'Rôle {role} + rôle dédié "{label}" sur Discord tant que le tag est équipé',
+  shopCheckoutDiscordCustom: 'Rôle ✦ Legendary sur Discord après validation du tag',
+  shopCheckoutDiscordCase: 'Rôle Discord pour les drops Epic et Legendary',
   shopClose: 'Fermer',
   shopCheckoutTitle: 'Paiement',
   shopChooseMethod: 'Choisis un moyen de paiement',

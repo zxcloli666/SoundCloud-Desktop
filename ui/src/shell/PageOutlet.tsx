@@ -1,5 +1,6 @@
 import { memo, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react';
 import { useCapabilities, useSlice } from '../core';
+import { observeScroll } from '../core/scrollFrame';
 import { useT } from '../i18n';
 import { navigate, type RouteMatch, startupPath, useRoute } from '../router';
 import { ArrowUpIcon } from '../ui';
@@ -151,12 +152,9 @@ export const BackToTop = memo(function BackToTop({
   useEffect(() => {
     const el = target.current;
     if (!el) return;
-    const onScroll = () => {
-      const next = el.scrollTop > el.clientHeight * 1.5;
-      setShown((prev) => (prev === next ? prev : next));
-    };
-    el.addEventListener('scroll', onScroll, { passive: true });
-    return () => el.removeEventListener('scroll', onScroll);
+    return observeScroll(el, ({ top, height }) => {
+      setShown(top > height * 1.5);
+    });
   }, [target]);
 
   return (

@@ -209,7 +209,16 @@ pub fn register(app: &mut Builder) -> AbortHandle {
                     }
                     msg = events.recv() => match msg {
                         Ok(event) => {
-                            if let Some(spec) = toast_from_event(&store, &event.name, &event.payload) {
+                            if event.name.as_ref() == crate::hotkeys::TOGGLE_EQUALIZER_EVENT {
+                                controller.update_shell(|s| {
+                                    if s.sound_open && s.sound_section == crate::ui_settings::SoundSection::Eq {
+                                        s.sound_open = false;
+                                    } else {
+                                        s.sound_open = true;
+                                        s.sound_section = crate::ui_settings::SoundSection::Eq;
+                                    }
+                                });
+                            } else if let Some(spec) = toast_from_event(&store, &event.name, &event.payload) {
                                 controller.push_toast(spec);
                             }
                         }

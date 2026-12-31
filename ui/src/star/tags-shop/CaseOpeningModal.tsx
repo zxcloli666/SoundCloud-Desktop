@@ -11,6 +11,7 @@ import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CheckIcon, CloseIcon, CrownIcon, SparklesIcon } from '../../ui';
 import { formatCatalogPrice, RARITY_ORDER, rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
+import { CheckoutPerksList, isDiscordRoleRarity, StarBonusPill } from './TagPerksBadges';
 import './tags-shop-modal.css';
 
 export const CaseOpeningModal = memo(function CaseOpeningModal({
@@ -27,6 +28,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
   const t = useT();
   const [paying, setPaying] = useState(false);
   const [drop, setDrop] = useState<ShopCaseOpeningView | null>(null);
+  const [bonusDays, setBonusDays] = useState(0);
 
   const { jackpotItem, tagItems } = useMemo(() => {
     const jackpot = tagCase.items.find((item) => item.reward_kind === 'custom_tag_slot') ?? null;
@@ -54,11 +56,22 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         compact
       />
     ));
+    const caseBonus = tagCase.star_bonus_days ?? 0;
+    const hasDiscordDrop =
+      jackpotItem !== null ||
+      tagItems.some((item) => !item.owned && isDiscordRoleRarity(item.rarity));
+    const checkoutSub =
+      caseBonus > 0
+        ? `${t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))} · ${t('shopStarBonus').replace('{days}', String(caseBonus))}`
+        : t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count));
     return (
       <ShopCheckoutModal
         title={tagCase.name}
-        subtitle={t('shopCaseRemaining').replace('{count}', String(tagCase.unowned_count))}
+        subtitle={checkoutSub}
         preview={showcase.length > 0 ? showcase : undefined}
+        perks={
+          <CheckoutPerksList starDays={caseBonus} discordKind={hasDiscordDrop ? 'case' : 'none'} />
+        }
         productKind="tag_case"
         productRef={tagCase.id}
         prices={tagCase}
@@ -67,6 +80,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
         onGranted={(order) => {
           setPaying(false);
           onOpened(order);
+          setBonusDays(order.shop_result?.bonus_star_days ?? 0);
           if (order.shop_result?.opening) {
             setDrop(order.shop_result.opening);
           } else {
@@ -97,6 +111,7 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
             ) : (
               <span className="ts-chip ts-chip--ok">{t('shopCaseCompleted')}</span>
             )}
+            <StarBonusPill days={tagCase.star_bonus_days ?? 0} />
           </div>
           <button
             type="button"
@@ -127,6 +142,11 @@ export const CaseOpeningModal = memo(function CaseOpeningModal({
             </div>
             {drop.rolled_rarity && (
               <span className="ts-chip">{t(rarityLabelKey(drop.rolled_rarity))}</span>
+            )}
+            {bonusDays > 0 && (
+              <div className="ts-drop-stage__bonus">
+                {t('shopStarBonusGranted').replace('{days}', String(bonusDays))}
+              </div>
             )}
             <div className="ts-drop-stage__note">
               {drop.reward_kind === 'custom_tag_slot'

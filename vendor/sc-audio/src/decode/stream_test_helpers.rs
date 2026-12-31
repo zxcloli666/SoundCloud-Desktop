@@ -1,10 +1,13 @@
-use std::io::{self, Cursor};
+use std::io;
+#[cfg(feature = "decode-opus")]
+use std::io::Cursor;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
 use std::time::Duration;
 
+#[cfg(feature = "decode-opus")]
 use ogg::writing::{PacketWriteEndInfo, PacketWriter};
 use tokio::sync::watch;
 
@@ -319,6 +322,7 @@ pub fn mp3_60s() -> Vec<u8> {
     .clone()
 }
 
+#[cfg(feature = "decode-opus")]
 pub fn opus_bytes(seconds: usize, amplitude: f32) -> Vec<u8> {
     const RATE: usize = 48_000;
     const PACKET_FRAMES: usize = 960;

@@ -2,6 +2,7 @@ use std::path::PathBuf;
 
 use sc_api::Api;
 use sc_app::Builder;
+use sc_audio::Engine;
 use sc_auth::Auth;
 use sc_cache::Cache;
 use sc_diag_app::{DiagConfig, DiagDeps, DiagHandle};
@@ -21,6 +22,7 @@ pub struct Wiring {
     pub settings: SettingsHandle,
     pub netcheck: NetCheck,
     pub cache: Cache,
+    pub audio: Engine,
 }
 
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<DiagHandle, StartError> {
@@ -44,6 +46,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<DiagHandle, StartEr
         },
     )
     .map_err(StartError::Diag)?;
+    diag.attach_audio(wiring.audio.stats(), wiring.audio.trace());
     scd_diag::register(app);
     Ok(diag)
 }

@@ -67,13 +67,30 @@ pub async fn play_artist(app: App, args: SearchPlayArtistArgs) -> Result<bool, R
 }
 
 pub async fn hover(app: App, args: SearchHoverArgs) -> Result<(), RpcError> {
-    if args.urn.is_some() {
+    let controller = app.state::<super::SearchController>();
+    if let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) {
         let search = read_search_state(app.store());
-        if search.prefs.view == SearchView::Moments {
-            return Ok(());
+        let revision = {
+            let mut state = controller.lock_state();
+            state.cancel_hover();
+            if !state.mounted
+                || search.prefs.view == SearchView::Moments
+                || search.typed.text.trim() != search.typed.settled.trim()
+            {
+                return Ok(());
+            }
+            state.hover_revision
+        };
+        let task = crate::ui_hover::schedule_hover(&app, urn, true);
+        let mut state = controller.lock_state();
+        if state.mounted && state.hover_revision == revision {
+            state.hover_task = task;
+        } else if let Some(task) = task {
+            task.cancel();
         }
+    } else if controller.is_mounted() {
+        controller.lock_state().cancel_hover();
     }
-    crate::ui_hover::handle_hover(&app, args.urn, true, false).await;
     Ok(())
 }
 

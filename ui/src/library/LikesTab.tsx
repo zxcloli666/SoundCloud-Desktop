@@ -1,13 +1,23 @@
 import { memo, useCallback } from 'react';
 import { rpc, useSlice } from '../core';
-import type { LibraryTrackItem, OrderTarget } from '../core/gen/rpc';
+import type { GenreCountItem, LibraryTrackItem, OrderTarget } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { Empty, HeartIcon, Skeleton, TrackRowColumns, useListReorder, VirtualList } from '../ui';
+import {
+  Empty,
+  GenreFilterBar,
+  HeartIcon,
+  Skeleton,
+  TrackRowColumns,
+  useListReorder,
+  VirtualList,
+} from '../ui';
 import { SyncNoticeCard } from './LibraryNotices';
 import { LibraryTrackRow } from './LibraryTrackRow';
 import './LikesTab.css';
 
 const EMPTY_TRACKS: LibraryTrackItem[] = [];
+const EMPTY_GENRES: string[] = [];
+const EMPTY_AVAILABLE_GENRES: GenreCountItem[] = [];
 
 export const TrackColumnsHeader = memo(function TrackColumnsHeader() {
   return <TrackRowColumns wideActs removable={false} reserveGrip />;
@@ -19,9 +29,18 @@ export const LikesTab = memo(function LikesTab() {
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
   const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
+  const genres = useSlice('ui.library_collection', (c) => c?.genres ?? EMPTY_GENRES);
+  const availableGenres = useSlice(
+    'ui.library_collection',
+    (c) => c?.available_genres ?? EMPTY_AVAILABLE_GENRES,
+  );
   const orderable = useSlice('ui.library_collection', (c) => c?.orderable ?? false);
   const selectionKey = useSlice('ui.library_collection', (c) => c?.selection_key ?? null);
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
+
+  const onGenresChange = useCallback((next: string[]) => {
+    void rpc('ui.library_set_genres', { genres: next }).catch(() => {});
+  }, []);
 
   const onNearEnd = useCallback(() => {
     if (!more) return;
@@ -92,8 +111,13 @@ export const LikesTab = memo(function LikesTab() {
   }
 
   if (tracks.length === 0) {
-    if (filter.trim()) {
-      return <Empty compact title={more ? `${t('libFilter')}...` : t('libNoMatches')} />;
+    if (filter.trim() || genres.length > 0) {
+      return (
+        <div className="lib-list-wrap">
+          <GenreFilterBar selected={genres} available={availableGenres} onChange={onGenresChange} />
+          <Empty compact title={more ? `${t('libFilter')}...` : t('libNoMatches')} />
+        </div>
+      );
     }
     if (notice) {
       return <SyncNoticeCard notice={notice} ownedByMe scope="likes" onRetry={onRetry} />;
@@ -103,6 +127,7 @@ export const LikesTab = memo(function LikesTab() {
 
   return (
     <div className="lib-list-wrap">
+      <GenreFilterBar selected={genres} available={availableGenres} onChange={onGenresChange} />
       <TrackColumnsHeader />
       <VirtualList
         items={tracks}

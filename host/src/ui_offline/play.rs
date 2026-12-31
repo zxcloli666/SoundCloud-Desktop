@@ -15,7 +15,8 @@ use crate::track_ask::track_ask;
 use crate::ui_shell::{ToastTone, push_toast};
 
 use super::args::{
-    OfflineClearArgs, OfflineLimitArgs, OfflinePlayArgs, OfflineReorderArgs, OfflineUrnArgs,
+    OfflineClearArgs, OfflineExportCachedArgs, OfflineLimitArgs, OfflinePlayArgs,
+    OfflineReorderArgs, OfflineUrnArgs,
 };
 use super::controller::OfflineController;
 use super::types::{OfflineErrorCode, OfflineSection};
@@ -246,6 +247,28 @@ pub(crate) async fn try_online(app: App, _: ()) -> Result<bool, RpcError> {
         api.set_offline_bypass(false);
     }
     Ok(online)
+}
+
+pub(crate) async fn export_cached(
+    app: App,
+    args: OfflineExportCachedArgs,
+) -> Result<bool, RpcError> {
+    match app
+        .state::<sc_library::Library>()
+        .export_cached_pick(
+            "Cached",
+            args.format,
+            args.effects,
+            args.dialog.unwrap_or_default(),
+        )
+        .await
+    {
+        Ok(started) => Ok(started),
+        Err(err) => {
+            push_toast(&app, ToastTone::Bad, "library.export_failed", None);
+            Err(err)
+        }
+    }
 }
 
 fn ask_of(track: Option<&Track>) -> Ask {

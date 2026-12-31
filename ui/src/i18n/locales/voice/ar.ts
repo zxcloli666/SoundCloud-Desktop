@@ -86,6 +86,7 @@ export const voiceAr = {
   vxToolSleepTimer: 'مؤقت النوم',
   vxToolEffect: 'مؤثر',
   vxToolSoundWindow: 'نافذة الصوت',
+  vxToolRefreshStation: 'تحديث المحطة',
   vxToolPlayStation: 'محطة الموجة',
   vxToolPlayerButtons: 'أزرار المشغل',
   vxToolPlayerButton: 'زر المشغل',

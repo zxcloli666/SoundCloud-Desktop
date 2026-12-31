@@ -4,10 +4,12 @@ use scd_keychain::ChatError;
 
 use crate::DesktopSettingsHandle;
 use crate::args::{
-    ArtistArgs, ColorArgs, HotkeyArgs, IdArgs, LayoutScopeArgs, PerfModeArgs, PinPlaylistArgs,
-    PresetArgs, RenamePlaylistArgs, ReorderArtistsArgs, ReorderPlaylistsArgs, ScaleStep,
-    ScaleStepArgs, SetLayoutArgs, TrackColumnArgs, UrnArgs,
+    ArtistArgs, ColorArgs, FolderAssignArgs, FolderCreateArgs, FolderRenameArgs, FolderReorderArgs,
+    HotkeyArgs, IdArgs, LayoutScopeArgs, PerfModeArgs, PinPlaylistArgs, PresetArgs,
+    RenamePlaylistArgs, ReorderArtistsArgs, ReorderPlaylistsArgs, ScaleStep, ScaleStepArgs,
+    SetLayoutArgs, TrackColumnArgs, UrnArgs,
 };
+use crate::folders;
 use crate::hotkeys::{self, GlobalHotkeys};
 use crate::normalize::{UI_SCALE_MAX, UI_SCALE_MIN, UI_SCALE_STEP};
 use crate::patch::{
@@ -54,7 +56,13 @@ pub(crate) fn register_methods_with_features(app: &mut Builder, features: Deskto
             )
             .method("settings.desktop_set_layout", set_layout)
             .method("settings.desktop_reset_layout", reset_layout)
-            .method("settings.desktop_step_scale", step_scale);
+            .method("settings.desktop_step_scale", step_scale)
+            .method("settings.desktop_folder_create", folder_create)
+            .method("settings.desktop_folder_rename", folder_rename)
+            .method("settings.desktop_folder_delete", folder_delete)
+            .method("settings.desktop_folder_assign", folder_assign)
+            .method("settings.desktop_folder_reorder", folder_reorder)
+            .method("settings.desktop_folder_toggle", folder_toggle);
     }
     if features.hotkeys {
         app.method("settings.desktop_set_global_hotkey", set_global_hotkey)
@@ -289,4 +297,47 @@ async fn step_scale(app: App, args: ScaleStepArgs) -> Result<DesktopSettings, Rp
     app.state::<DesktopSettingsHandle>()
         .emit_scale_notice(next.ui_scale);
     Ok(next)
+}
+
+async fn folder_create(app: App, args: FolderCreateArgs) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        folders::create_folder(&mut s.playlist_folders, &args.name)
+    })
+}
+
+async fn folder_rename(app: App, args: FolderRenameArgs) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        folders::rename_folder(&mut s.playlist_folders, &args.id, &args.name)
+    })
+}
+
+async fn folder_delete(app: App, args: IdArgs) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        folders::delete_folder(&mut s.playlist_folders, &args.id);
+        Ok(())
+    })
+}
+
+async fn folder_assign(app: App, args: FolderAssignArgs) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        folders::assign_playlist(
+            &mut s.playlist_folders,
+            args.folder_id.as_deref(),
+            &args.urn,
+        )
+    })
+}
+
+async fn folder_reorder(app: App, args: FolderReorderArgs) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        folders::reorder_folders(&mut s.playlist_folders, &args.ids);
+        Ok(())
+    })
+}
+
+async fn folder_toggle(app: App, args: IdArgs) -> Result<DesktopSettings, RpcError> {
+    edit(&app, |s| {
+        folders::toggle_folder(&mut s.playlist_folders, &args.id);
+        Ok(())
+    })
 }

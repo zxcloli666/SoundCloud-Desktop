@@ -1708,5 +1708,122 @@
     "quick login",
     "connected accounts",
     "social login"
+  ],
+  "settings.keepWebview": [
+    "keep interface loaded",
+    "keep webview",
+    "restore faster",
+    "background memory",
+    "prevent unloading"
+  ],
+  "hotkeys.actions.dislike": [
+    "Dislike",
+    "dislike shortcut",
+    "thumbs down",
+    "skip disliked track",
+    "dislike hotkey"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Add to playlist",
+    "playlist shortcut",
+    "save current track",
+    "choose playlist",
+    "playlist hotkey"
+  ],
+  "settings.trayLeftClick": [
+    "tray left click",
+    "click tray icon",
+    "tray opens mini player",
+    "tray opens main window",
+    "left click tray behavior",
+    "system tray click action"
+  ],
+  "hotkeys.actions.equalizer": [
+    "equalizer hotkey",
+    "eq shortcut",
+    "toggle eq keybind",
+    "global hotkey equalizer",
+    "turn equalizer on with key",
+    "equalizer key combination"
+  ],
+  "settings.disableLocalHotkeys": [
+    "disable local hotkeys",
+    "turn off app shortcuts",
+    "disable keyboard shortcuts in window",
+    "stop spacebar pausing",
+    "in-app keybinds off",
+    "local shortcuts interfere"
+  ],
+  "settings.volumeBoost200": [
+    "volume boost",
+    "200 percent volume",
+    "louder than 100%",
+    "max volume 200",
+    "quiet track booster",
+    "amplify sound double"
+  ],
+  "settings.soundwaveNoRemixes": [
+    "no remixes in wave",
+    "skip remixes",
+    "hide remixes my wave",
+    "original tracks only",
+    "exclude bootlegs and edits",
+    "wave filter remixes"
+  ],
+  "settings.miniPlayerKaraoke": [
+    "mini player lyrics",
+    "mini player karaoke",
+    "lyrics line in mini player",
+    "synced lyrics mini window",
+    "show song text in mini player",
+    "floating lyrics bar"
+  ],
+  "settings.hideClickThroughBorder": [
+    "hide click through border",
+    "remove click through outline",
+    "no frame in click through",
+    "mini player overlay border",
+    "invisible border game mode",
+    "dashed border click through"
+  ],
+  "settings.showStarsBackground": [
+    "stars background",
+    "starry sky",
+    "space particles background",
+    "animated stars",
+    "twinkling stars",
+    "night sky effect"
+  ],
+  "settings.hideFlowdeckSides": [
+    "hide flowdeck sides",
+    "flowdeck center cover only",
+    "remove side covers",
+    "hide neighboring tracks home",
+    "single cover flowdeck",
+    "clean flowdeck layout"
+  ],
+  "settings.queuePanelPinned": [
+    "pin queue",
+    "keep queue open",
+    "queue sidebar always visible",
+    "sticky queue panel",
+    "docked queue panel",
+    "do not auto close queue"
+  ],
+  "settings.lyricsVisualizerStyle": [
+    "visualizer style",
+    "trap nation visualizer",
+    "frequency bars lyrics",
+    "lyrics spectrum style",
+    "change lyrics animation",
+    "circular visualizer"
+  ],
+  "settings.searchTilesAlwaysShowLabels": [
+    "search tile labels",
+    "always show genre names",
+    "search cards text visible",
+    "no hover for tile titles",
+    "mood tile captions",
+    "show titles on explore tiles"
   ]
 }

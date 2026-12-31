@@ -37,6 +37,8 @@ export const settingsCoreDe = {
   stCloseButton: 'Schließen-Button',
   stCloseTray: 'In den Tray minimieren',
   stCloseQuit: 'App beenden',
+  stKeepWebview: 'Oberfläche beim Minimieren im Speicher behalten',
+  stKeepWebviewDesc: 'Das Fenster öffnet sich schneller, benötigt aber mehr Arbeitsspeicher.',
   stNotifications: 'Benachrichtigungen',
   stShowErrorToasts: 'Fehlermeldungen anzeigen',
   stShowErrorToastsDesc:

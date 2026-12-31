@@ -5,9 +5,9 @@ use std::time::Duration;
 use rodio::Source;
 use rodio::source::SeekError;
 
-use super::sinc::{CENTER_OFFSET, HALF_TAPS, SincTable, TAPS};
 use crate::clock::{AudioClock, OutputFormat};
 use crate::types::{ChannelCount, SampleRate};
+use sc_dsp::sinc::{CENTER_OFFSET, HALF_TAPS, SincTable, TAPS};
 
 const BUF_CAP: usize = 256;
 

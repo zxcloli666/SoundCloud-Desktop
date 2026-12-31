@@ -4,14 +4,22 @@ use std::sync::atomic::Ordering;
 use cpal::{FromSample, Sample};
 use rodio::Source;
 use rodio::mixer::MixerSource;
+use sc_dsp::limiter::LookaheadLimiter;
 
 use super::Master;
-use super::limiter::Limiter;
 use super::ring::Ring;
 
 const DUCK_GLIDE_SECS: f32 = 0.04;
 const SNAP: f32 = 1e-4;
 const TAP_CHUNK: usize = 256;
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FillMetrics {
+    pub peak_l: f32,
+    pub peak_r: f32,
+    pub limiter_gr_db: f32,
+    pub clips: u64,
+}
 
 pub struct Render {
     master: Arc<Master>,
@@ -22,7 +30,7 @@ pub struct Render {
     gain: f32,
     glide: f32,
     speaking: bool,
-    limiter: Limiter,
+    limiter: LookaheadLimiter,
     tap: Tap,
 }
 
@@ -47,7 +55,7 @@ impl Render {
             channels,
             channel: 0,
             speaking: false,
-            limiter: Limiter::new(channels, rate),
+            limiter: LookaheadLimiter::new(channels, rate),
             tap: Tap {
                 channels: channels as f32,
                 sum: 0.0,
@@ -62,14 +70,57 @@ impl Render {
     }
 
     pub fn fill<T: Sample + FromSample<f32>>(&mut self, data: &mut [T]) {
+        let _ = self.fill_measured(data, None);
+    }
+
+    pub fn fill_measured<T: Sample + FromSample<f32>>(
+        &mut self,
+        data: &mut [T],
+        wav_tap: Option<&sc_audio_diag::WavTap>,
+    ) -> FillMetrics {
         let master = self.master.clone();
         let target = master.duck_level();
         let reference = master.reference();
+        let record_wav = wav_tap.is_some_and(sc_audio_diag::WavTap::is_enabled);
+        let mut wav_buf = if record_wav {
+            Vec::with_capacity(data.len())
+        } else {
+            Vec::new()
+        };
+        let mut peak_l = 0.0f32;
+        let mut peak_r = 0.0f32;
+        let mut clips = 0u64;
         for out in data.iter_mut() {
-            *out = T::from_sample(self.next_sample(target, reference));
+            let ch = self.channel;
+            let sample = self.next_sample(target, reference);
+            let abs = sample.abs();
+            if ch == 0 {
+                peak_l = peak_l.max(abs);
+            } else if ch == 1 {
+                peak_r = peak_r.max(abs);
+            }
+            if abs > 1.001 {
+                clips += 1;
+            }
+            if record_wav {
+                wav_buf.push(sample);
+            }
+            *out = T::from_sample(sample);
+        }
+        if self.channels == 1 {
+            peak_r = peak_l;
         }
         if let Some(ring) = reference {
             self.tap.flush(ring);
+        }
+        if record_wav && let Some(tap) = wav_tap {
+            tap.write_samples(&wav_buf);
+        }
+        FillMetrics {
+            peak_l,
+            peak_r,
+            limiter_gr_db: self.limiter.gain_reduction_db(),
+            clips,
         }
     }
 

@@ -86,6 +86,7 @@ export const voiceKo = {
   vxToolSleepTimer: '수면 타이머',
   vxToolEffect: '효과',
   vxToolSoundWindow: '사운드 창',
+  vxToolRefreshStation: '스테이션 새로고침',
   vxToolPlayStation: '웨이브 스테이션',
   vxToolPlayerButtons: '플레이어 버튼',
   vxToolPlayerButton: '버튼 배치',

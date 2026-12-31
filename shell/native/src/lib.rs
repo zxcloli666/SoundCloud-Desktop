@@ -25,6 +25,10 @@ mod pay_page;
 mod pay_visit;
 mod shell_state;
 mod snapshot;
+#[cfg(target_os = "windows")]
+mod taskbar_icons_windows;
+#[cfg(target_os = "windows")]
+mod taskbar_windows;
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 mod tray_menu;
 #[cfg(target_os = "linux")]
@@ -227,6 +231,11 @@ pub fn run(mut setup: Setup, options: RunOptions) -> Result<(), String> {
                 UserEvent::ApplyZoom => {
                     if let Some(main_win) = &windows.main {
                         main_win.apply_zoom(&host);
+                    }
+                }
+                UserEvent::SyncKeepWebview => {
+                    if let Some(main_win) = &mut windows.main {
+                        main_win.on_keep_webview_changed(&proxy, &rt_handle);
                     }
                 }
                 UserEvent::MainPageLoaded => {

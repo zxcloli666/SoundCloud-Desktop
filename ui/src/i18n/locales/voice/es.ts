@@ -86,6 +86,7 @@ export const voiceEs = {
   vxToolSleepTimer: 'Temporizador',
   vxToolEffect: 'Efecto',
   vxToolSoundWindow: 'Ventana de sonido',
+  vxToolRefreshStation: 'Actualizar emisora',
   vxToolPlayStation: 'Emisora de Wave',
   vxToolPlayerButtons: 'Botones del reproductor',
   vxToolPlayerButton: 'Botón del reproductor',

@@ -1,12 +1,15 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::columns::TrackColumns;
 use crate::enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
-    MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, PlayerSeekStyle, Scheme, StartupPage,
-    ThemePreset, WallpaperRotationOrder,
+    LyricsVisualizerStyle, MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, PlayerSeekStyle,
+    Scheme, StartupPage, ThemePreset, TrayLeftClick, WallpaperRotationOrder,
 };
+use crate::folders::PlaylistFolder;
 use crate::hotkeys::GlobalHotkeys;
 use crate::layouts::Layouts;
 use crate::pins::{PinnedArtist, PinnedPlaylist};
@@ -72,6 +75,7 @@ pub struct DesktopSettings {
     pub startup_page: StartupPage,
     #[serde(alias = "closeAction")]
     pub close_action: CloseAction,
+    pub keep_webview: bool,
     #[serde(alias = "uiScale")]
     pub ui_scale: u16,
     #[serde(alias = "miniPlayerOpacity")]
@@ -149,6 +153,19 @@ pub struct DesktopSettings {
     pub obs_txt_path: String,
     #[serde(alias = "obsTemplate")]
     pub obs_template: String,
+    pub tray_left_click: TrayLeftClick,
+    pub disable_local_hotkeys: bool,
+    pub local_hotkeys: BTreeMap<String, String>,
+    pub volume_boost_200: bool,
+    pub playlist_folders: Vec<PlaylistFolder>,
+    pub mini_player_karaoke: bool,
+    pub show_stars_background: bool,
+    pub hide_flowdeck_sides: bool,
+    pub queue_panel_pinned: bool,
+    pub hide_click_through_border: bool,
+    pub lyrics_visualizer_style: LyricsVisualizerStyle,
+    pub search_tiles_always_show_labels: bool,
+    pub skipped_update_version: Option<String>,
 }
 
 impl Default for DesktopSettings {
@@ -178,6 +195,7 @@ impl Default for DesktopSettings {
             sidebar_collapsed: false,
             startup_page: StartupPage::Home,
             close_action: CloseAction::Tray,
+            keep_webview: false,
             ui_scale: DEFAULT_UI_SCALE,
             mini_player_opacity: None,
             mini_player_solid: false,
@@ -217,6 +235,19 @@ impl Default for DesktopSettings {
             obs_txt: false,
             obs_txt_path: String::new(),
             obs_template: OBS_TEMPLATE.to_owned(),
+            tray_left_click: TrayLeftClick::MiniPlayer,
+            disable_local_hotkeys: false,
+            local_hotkeys: BTreeMap::new(),
+            volume_boost_200: false,
+            playlist_folders: Vec::new(),
+            mini_player_karaoke: false,
+            show_stars_background: true,
+            hide_flowdeck_sides: false,
+            queue_panel_pinned: false,
+            hide_click_through_border: false,
+            lyrics_visualizer_style: LyricsVisualizerStyle::Bars,
+            search_tiles_always_show_labels: true,
+            skipped_update_version: None,
         }
     }
 }

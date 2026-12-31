@@ -1,10 +1,11 @@
-import { memo, type ReactNode, useCallback, useEffect, useRef } from 'react';
+import { memo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LyricsPanelTab, LyricsPanelView } from '../core/gen/rpc';
 import { usePerfGates, VideoSlot } from '../ui';
 import { LyricsBackdrop } from './LyricsBackdrop';
 import { LyricsHeader } from './LyricsHeader';
 import { LyricsVisualizer } from './LyricsVisualizer';
+import { QuoteCardModal } from './QuoteCardModal';
 
 export const LyricsPanelFrame = memo(function LyricsPanelFrame({
   panel,
@@ -19,6 +20,7 @@ export const LyricsPanelFrame = memo(function LyricsPanelFrame({
   const hasVideo = useSlice('ui.player_track', (t) => t?.has_video ?? false);
   const visualizerEnabled = useSlice('settings.core', (s) => s?.lyrics_visualizer ?? false);
   const videoBehind = useSlice('settings.core', (s) => s?.video_place === 'background');
+  const [quoteOpen, setQuoteOpen] = useState(false);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -63,9 +65,16 @@ export const LyricsPanelFrame = memo(function LyricsPanelFrame({
         hasVideo={hasVideo}
         tab={panel.tab}
         rightPanelOpen={panel.right_panel_open}
+        visualizerEnabled={visualizerEnabled}
+        onOpenQuote={() => setQuoteOpen(true)}
         onSelectTab={onSelectTab}
         onTogglePanel={onTogglePanel}
         onClose={onClose}
+      />
+      <QuoteCardModal
+        open={quoteOpen}
+        lyricsKey={panel.lyrics_key}
+        onClose={() => setQuoteOpen(false)}
       />
 
       {children}

@@ -38,6 +38,9 @@ export const settingsCoreFr = {
   stCloseButton: 'Bouton de fermeture',
   stCloseTray: 'Réduire dans la zone de notification',
   stCloseQuit: "Quitter l'appli",
+  stKeepWebview: "Garder l'interface en mémoire en arrière-plan",
+  stKeepWebviewDesc:
+    'Ouverture plus rapide depuis la zone de notification, mais utilise plus de mémoire.',
   stNotifications: 'Notifications',
   stShowErrorToasts: "Afficher les notifications d'erreur",
   stShowErrorToastsDesc:

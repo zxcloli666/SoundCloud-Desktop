@@ -19,6 +19,7 @@ export type SeekPaintTargets = {
 export type SeekPaintCache = {
   lastPct: string;
   lastRatio: number;
+  lastPlayheadPx: number;
   lastRoundedPos: number;
   lastPlayedIdx: number;
   lastPreviewLow: number;
@@ -34,6 +35,7 @@ export function createSeekPaintCache(): SeekPaintCache {
   return {
     lastPct: '',
     lastRatio: -1,
+    lastPlayheadPx: -1,
     lastRoundedPos: -1,
     lastPlayedIdx: -1,
     lastPreviewLow: -1,
@@ -86,12 +88,18 @@ export function paintSeek(
   const pct = `${(ratio * 100).toFixed(3)}%`;
   const roundedPos = Math.round(activePos);
 
-  if (!cache || cache.lastPct !== pct) {
-    if (targets.playheadEl) targets.playheadEl.style.left = pct;
+  const barsWidth = targets.barsEl?.clientWidth ?? 0;
+  const playheadPx = barsWidth > 0 ? Math.round(ratio * Math.max(0, barsWidth - 2)) : -1;
+
+  if (!cache || cache.lastPct !== pct || cache.lastPlayheadPx !== playheadPx) {
+    if (targets.playheadEl && playheadPx >= 0) {
+      targets.playheadEl.style.transform = `translate3d(${playheadPx}px, 0, 0)`;
+    }
     if (targets.fillEl) targets.fillEl.style.transform = `scaleX(${ratio.toFixed(5)})`;
     if (cache) {
       cache.lastPct = pct;
       cache.lastRatio = ratio;
+      cache.lastPlayheadPx = playheadPx;
     }
   }
   if (targets.trackEl && (!cache || cache.lastRoundedPos !== roundedPos)) {
@@ -190,8 +198,8 @@ export function paintSeek(
       const hoverTime = state.hoverRatio * dur;
       const hoverRawPct = `${(state.hoverRatio * 100).toFixed(3)}%`;
       const hoverPct = Math.max(8, Math.min(92, state.hoverRatio * 100));
-      targets.needleEl.hidden = false;
-      targets.tipEl.hidden = false;
+      if (targets.needleEl.hidden !== false) targets.needleEl.hidden = false;
+      if (targets.tipEl.hidden !== false) targets.tipEl.hidden = false;
       if (!cache || cache.lastHoverPct !== hoverRawPct) {
         targets.needleEl.style.left = hoverRawPct;
         targets.tipEl.style.left = `${hoverPct.toFixed(2)}%`;
@@ -208,8 +216,8 @@ export function paintSeek(
         }
       }
     } else {
-      targets.needleEl.hidden = true;
-      targets.tipEl.hidden = true;
+      if (targets.needleEl.hidden !== true) targets.needleEl.hidden = true;
+      if (targets.tipEl.hidden !== true) targets.tipEl.hidden = true;
       if (cache) cache.lastHoverPct = '';
     }
   }
@@ -245,5 +253,37 @@ export function abLoopStyle(abLoop: AbLoop | null, durationSec: number): CSSProp
       2,
       Math.min(100, (((abLoop.b ?? durationSec) - abLoop.a) / durationSec) * 100),
     )}%`,
+  };
+}
+
+export function createSeekRefs() {
+  return {
+    root: null as HTMLDivElement | null,
+    track: null as HTMLDivElement | null,
+    bars: null as HTMLDivElement | null,
+    playhead: null as HTMLDivElement | null,
+    fill: null as HTMLDivElement | null,
+    cur: null as HTMLSpanElement | null,
+    dur: null as HTMLButtonElement | null,
+    needle: null as HTMLDivElement | null,
+    tip: null as HTMLDivElement | null,
+    tipTime: null as HTMLSpanElement | null,
+    tipDelta: null as HTMLSpanElement | null,
+  };
+}
+
+export function seekTargets(r: ReturnType<typeof createSeekRefs>): SeekPaintTargets {
+  return {
+    rootEl: r.root,
+    trackEl: r.track,
+    barsEl: r.bars,
+    playheadEl: r.playhead,
+    fillEl: r.fill,
+    curEl: r.cur,
+    durEl: r.dur,
+    needleEl: r.needle,
+    tipEl: r.tip,
+    tipTimeEl: r.tipTime,
+    tipDeltaEl: r.tipDelta,
   };
 }

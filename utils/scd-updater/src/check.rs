@@ -119,8 +119,12 @@ impl UpdaterHandle {
                         url: platform.url.clone(),
                         signature: platform.signature.clone(),
                     });
-                let silenced = !manual && state.dismissed.as_deref() == Some(&release.version);
-                status.prompt = status.prompt || !silenced;
+                let skipped =
+                    !release.force && state.skipped.as_deref() == Some(release.version.as_str());
+                let dismissed =
+                    !release.force && state.dismissed.as_deref() == Some(release.version.as_str());
+                let silenced = !manual && (dismissed || skipped);
+                status.prompt = release.force || status.prompt || !silenced;
                 status.phase = waiting(state.update.is_some());
                 status.release = Some(release);
             }

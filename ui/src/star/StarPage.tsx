@@ -6,6 +6,7 @@ import { useT } from '../i18n';
 import { navigate, useSearch } from '../router';
 import { CardPane } from './CardPane';
 import { GiftsStep } from './GiftsStep';
+import { GiftBoxView } from './gift-box/GiftBoxView';
 import { InviteStep } from './InviteStep';
 import { ManageView } from './ManageView';
 import { MethodPanel } from './MethodPanel';
@@ -13,6 +14,7 @@ import { consumePendingOpen, type StarTab } from './openStar';
 import { PassSummary } from './PassSummary';
 import { PayStage } from './PayStage';
 import { PerkChips } from './PerkChips';
+import { PromoBanner } from './PromoBanner';
 import { ProfileStyleView } from './profile-style/ProfileStyleView';
 import { Receipt } from './Receipt';
 import { RedeemStep } from './RedeemStep';
@@ -38,11 +40,15 @@ import './star-shared.css';
 import './star-cards.css';
 import './star-pass.css';
 import './star-partner.css';
+import './star-promo.css';
 
 const ChooseView = memo(function ChooseView() {
   const t = useT();
   return (
     <>
+      <ProfileScope id="star-promo">
+        <PromoBanner />
+      </ProfileScope>
       <ProfileScope id="star-who">
         <WhoPanel />
       </ProfileScope>
@@ -110,10 +116,19 @@ export const StarPage = memo(function StarPage() {
   const payments = useCapabilities().payments;
   const search = useSearch();
   const rawTab = new URLSearchParams(search).get('tab');
-  const tab: StarTab = rawTab === 'tags' ? 'tags' : rawTab === 'style' ? 'style' : 'star';
+  const tab: StarTab =
+    rawTab === 'tags' ? 'tags' : rawTab === 'style' ? 'style' : rawTab === 'gift' ? 'gift' : 'star';
 
   const onTabChange = useCallback((next: StarTab) => {
-    navigate(next === 'tags' ? '/star?tab=tags' : next === 'style' ? '/star?tab=style' : '/star');
+    navigate(
+      next === 'tags'
+        ? '/star?tab=tags'
+        : next === 'style'
+          ? '/star?tab=style'
+          : next === 'gift'
+            ? '/star?tab=gift'
+            : '/star',
+    );
   }, []);
 
   useEffect(() => {
@@ -141,6 +156,8 @@ export const StarPage = memo(function StarPage() {
             <ProfileStyleView onOpenShop={() => onTabChange('tags')} />
           ) : tab === 'tags' ? (
             <TagShopView onOpenStyle={() => onTabChange('style')} />
+          ) : tab === 'gift' ? (
+            <GiftBoxView />
           ) : (
             <div className="sp-layout">
               <StarMain />

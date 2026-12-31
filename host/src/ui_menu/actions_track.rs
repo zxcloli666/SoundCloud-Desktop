@@ -35,6 +35,9 @@ pub(crate) async fn run_track_action(
     };
 
     match id {
+        "similar_wave" => {
+            app.state::<Library>().play_similar_wave(urn).await;
+        }
         "play_next" => {
             let player = app.state::<Player>();
             if player.now().track.is_none() {
@@ -132,7 +135,11 @@ pub(crate) async fn run_track_action(
                     title: Some("Save track".to_owned()),
                     label: Some("Audio".to_owned()),
                 };
-                if let Ok(Some(_)) = app.state::<Library>().save_track_pick(urn, text).await {
+                if let Ok(Some(_)) = app
+                    .state::<Library>()
+                    .save_track_pick(urn, None, text)
+                    .await
+                {
                     push_toast(app, ToastTone::Ok, "menu.downloaded", None);
                 }
             }
@@ -249,11 +256,7 @@ pub(crate) async fn run_track_action(
         }
         "toggle_dislike" => {
             let library = app.state::<Library>();
-            if library.reaction(urn).disliked {
-                library.set_disliked(urn, false).await;
-            } else {
-                library.dislike(urn).await;
-            }
+            crate::actions::toggle_dislike(library, urn).await;
         }
         other if other.starts_with("toggle_block:") => {
             run_block_toggle(app, &track, other).await;

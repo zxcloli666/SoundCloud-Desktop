@@ -4,7 +4,7 @@ use std::sync::atomic::AtomicBool;
 
 use tokio::task;
 
-use super::{ByteStream, Bytes};
+use super::{ByteStream, Bytes, FileByteStream};
 use crate::error::Error;
 
 #[derive(Clone)]
@@ -12,6 +12,17 @@ pub enum Input {
     Path(PathBuf),
     Bytes(Bytes),
     Stream(Arc<dyn ByteStream>),
+}
+
+impl Input {
+    pub fn file_stream(path: impl Into<PathBuf>) -> Result<Self, Error> {
+        let path = path.into();
+        let stream = FileByteStream::open(&path).map_err(|error| Error::Read {
+            path: path.display().to_string(),
+            message: error.to_string(),
+        })?;
+        Ok(Self::Stream(Arc::new(stream)))
+    }
 }
 
 #[derive(Clone)]

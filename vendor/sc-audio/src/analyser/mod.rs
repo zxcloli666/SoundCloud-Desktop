@@ -8,13 +8,10 @@ use rodio::source::SeekError;
 
 use crate::types::{ChannelCount, SampleRate};
 
-mod bands;
 mod spectrum;
 
-pub use bands::NUM_BINS;
+pub use sc_dsp::analyser::{FFT_SIZE, NUM_BINS};
 pub use spectrum::{Frame, Spectrum};
-
-pub const FFT_SIZE: usize = 1024;
 const RING_CAPACITY: usize = 4096;
 
 pub struct AnalyserBuffer {

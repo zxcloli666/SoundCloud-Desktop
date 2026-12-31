@@ -1,32 +1,52 @@
+mod projection;
 mod rpc;
 mod types;
 
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, PoisonError};
 
-use sc_app::{App, Builder, Change, Slice};
+use sc_app::{App, Builder, Slice};
 use sc_library::{Library, ListKey, search_key};
 use sc_settings::{PlaylistPlace as SettingsPlace, Settings};
 use serde_json::Value;
-use tokio::sync::broadcast::error::RecvError;
-use tokio::task::AbortHandle;
 
 pub use self::types::{
     PickerCreateArgs, PickerPlaceArgs, PickerPlaylistItem, PickerQueryArgs, PickerToggleArgs,
     PlaylistPickerView, UI_PLAYLIST_PICKER_KEY,
 };
-use crate::tray::OPEN_PLAYLIST_PICKER_EVENT;
 use crate::ui_collection::helpers::{non_empty, set_if_changed};
 use crate::ui_library::display::read_playlist_item;
 use crate::ui_library::layout::{read_list, read_slice};
+pub use projection::bind;
 
 #[derive(Default)]
 pub(crate) struct State {
-    pub(crate) track_urn: Option<String>,
+    session: u64,
+    pub(crate) track_urns: Vec<String>,
     pub(crate) query: String,
     pub(crate) busy: HashSet<String>,
     pub(crate) creating: bool,
     pub(crate) opened: HashSet<ListKey>,
+}
+
+impl State {
+    fn reset(&mut self, urns: Vec<String>) {
+        self.session = self.session.wrapping_add(1);
+        self.track_urns = urns;
+        self.query.clear();
+        self.busy.clear();
+        self.creating = false;
+    }
+
+    fn finish(&mut self, session: u64, playlist: Option<&str>) -> bool {
+        if self.session != session {
+            return false;
+        }
+        match playlist {
+            Some(id) => self.busy.remove(id),
+            None => std::mem::take(&mut self.creating),
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -37,12 +57,13 @@ pub(crate) struct PickerController {
 
 impl PickerController {
     pub(crate) fn open(&self, app: &App, urn: String) {
+        self.open_many(app, vec![urn]);
+    }
+
+    pub(crate) fn open_many(&self, app: &App, urns: Vec<String>) {
         {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.track_urn = Some(urn);
-            g.query.clear();
-            g.busy.clear();
-            g.creating = false;
+            g.reset(urns);
         }
         self.sync(app);
     }
@@ -50,28 +71,39 @@ impl PickerController {
     pub(crate) fn close(&self, app: &App) {
         {
             let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-            g.track_urn = None;
-            g.query.clear();
-            g.busy.clear();
-            g.creating = false;
+            g.reset(Vec::new());
         }
         self.sync(app);
+    }
+
+    fn finish(&self, app: &App, session: u64, playlist: Option<&str>) {
+        let changed = self
+            .state
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .finish(session, playlist);
+        if changed {
+            self.sync(app);
+        }
     }
 
     pub(crate) fn sync(&self, app: &App) {
         let library = app.state::<Library>();
         let store = app.store();
         let mut g = self.state.lock().unwrap_or_else(PoisonError::into_inner);
-        let (track_urn, query, busy, creating) = (
-            g.track_urn.clone(),
+        let (track_urns, query, busy, creating) = (
+            g.track_urns.clone(),
             g.query.clone(),
             g.busy.clone(),
             g.creating,
         );
+        let single_urn = (track_urns.len() == 1).then(|| track_urns[0].clone());
         let mut desired = HashSet::new();
-        if let Some(urn) = &track_urn {
+        if !track_urns.is_empty() {
             desired.insert(ListKey::MyPlaylists);
-            desired.insert(ListKey::PlaylistsWith { urn: urn.clone() });
+            if let Some(urn) = &single_urn {
+                desired.insert(ListKey::PlaylistsWith { urn: urn.clone() });
+            }
         }
         for key in desired.difference(&g.opened) {
             library.open(key.clone());
@@ -80,15 +112,21 @@ impl PickerController {
             library.close(key);
         }
         g.opened = desired;
+        if !app.drawing() {
+            return;
+        }
 
-        let Some(urn) = track_urn else {
+        if track_urns.is_empty() {
             set_if_changed(&self.slice, PlaylistPickerView::default());
             return;
-        };
+        }
 
         let mine = read_list(store, &ListKey::MyPlaylists);
-        let with = read_list(store, &ListKey::PlaylistsWith { urn: urn.clone() });
-        let holders: HashSet<&str> = with.items.iter().map(String::as_str).collect();
+        let holders_list = single_urn
+            .as_ref()
+            .map(|urn| read_list(store, &ListKey::PlaylistsWith { urn: urn.clone() }).items)
+            .unwrap_or_default();
+        let holders: HashSet<&str> = holders_list.iter().map(String::as_str).collect();
         let trimmed = query.trim();
         let urns = if trimmed.is_empty() {
             mine.items.clone()
@@ -116,8 +154,9 @@ impl PickerController {
             });
         }
 
+        let first_urn = track_urns[0].clone();
         let (track_title, track_artist, track_cover) = store
-            .get(&format!("track:{urn}"))
+            .get(&format!("track:{first_urn}"))
             .map(|s| {
                 let v = &s.value;
                 let title = non_empty(v.pointer("/display/title").and_then(Value::as_str))
@@ -137,11 +176,14 @@ impl PickerController {
             SettingsPlace::Start => "start",
             SettingsPlace::End => "end",
         };
+        let track_count = track_urns.len();
         set_if_changed(
             &self.slice,
             PlaylistPickerView {
                 open: true,
-                track_urn: Some(urn),
+                track_urn: Some(first_urn),
+                track_urns,
+                track_count,
                 track_title,
                 track_artist,
                 track_cover,
@@ -171,97 +213,22 @@ pub fn register(app: &mut Builder) {
     app.method("ui.picker_set_place", rpc::set_place);
 }
 
-pub fn bind(app: &App) -> AbortHandle {
-    let app = app.clone();
-    let rt = app.runtime().clone();
-    let controller = app.state::<PickerController>().clone();
-    let mut drawing = app.watch_drawing();
-    let mut events = app.store().bus().subscribe_events();
+#[cfg(test)]
+mod tests {
+    use super::State;
 
-    rt.spawn(async move {
-        let mut bus = (*drawing.borrow()).then(|| app.store().bus().subscribe());
-        let mut dirty = bus.is_none();
-        loop {
-            if let Some(rx) = bus.as_mut() {
-                tokio::select! {
-                    biased;
-                    changed = drawing.changed() => {
-                        if changed.is_err() {
-                            return;
-                        }
-                        if !*drawing.borrow_and_update() {
-                            bus = None;
-                            dirty = true;
-                        }
-                    }
-                    ev = events.recv() => match ev {
-                        Ok(ev) if ev.name.as_ref() == OPEN_PLAYLIST_PICKER_EVENT => {
-                            if let Some(urn) = ev.payload.get("urn").and_then(Value::as_str) {
-                                controller.open(&app, urn.to_owned());
-                            }
-                        }
-                        Ok(_) | Err(RecvError::Lagged(_)) => {}
-                        Err(RecvError::Closed) => return,
-                    },
-                    msg = rx.recv() => match msg {
-                        Ok(Change::Slice(changed)) => {
-                            let is_open = controller
-                                .state
-                                .lock()
-                                .unwrap_or_else(PoisonError::into_inner)
-                                .track_urn
-                                .is_some();
-                            if is_open {
-                                let k = changed.key.as_ref();
-                                if k == "list:my_playlists"
-                                    || k.starts_with("list:playlists_with:")
-                                    || k.starts_with("playlist:")
-                                    || k == sc_settings::SLICE_KEY
-                                {
-                                    controller.sync(&app);
-                                }
-                            }
-                        }
-                        Ok(Change::Event(_)) => {}
-                        Err(RecvError::Closed) => return,
-                        Err(RecvError::Lagged(_)) => controller.sync(&app),
-                    },
-                }
-            } else {
-                tokio::select! {
-                    biased;
-                    changed = drawing.changed() => {
-                        if changed.is_err() {
-                            return;
-                        }
-                        if *drawing.borrow_and_update() {
-                            bus = Some(app.store().bus().subscribe());
-                            if dirty {
-                                dirty = false;
-                                let is_open = controller
-                                    .state
-                                    .lock()
-                                    .unwrap_or_else(PoisonError::into_inner)
-                                    .track_urn
-                                    .is_some();
-                                if is_open {
-                                    controller.sync(&app);
-                                }
-                            }
-                        }
-                    }
-                    ev = events.recv() => match ev {
-                        Ok(ev) if ev.name.as_ref() == OPEN_PLAYLIST_PICKER_EVENT => {
-                            if let Some(urn) = ev.payload.get("urn").and_then(Value::as_str) {
-                                controller.open(&app, urn.to_owned());
-                            }
-                        }
-                        Ok(_) | Err(RecvError::Lagged(_)) => {}
-                        Err(RecvError::Closed) => return,
-                    },
-                }
-            }
-        }
-    })
-    .abort_handle()
+    #[test]
+    fn old_requests_cannot_unlock_a_reopened_picker() {
+        let mut state = State::default();
+        state.reset(vec!["track".into()]);
+        let old = state.session;
+        state.reset(Vec::new());
+        state.reset(vec!["track".into()]);
+        state.busy.insert("playlist".into());
+        state.creating = true;
+        assert!(!state.finish(old, Some("playlist")));
+        assert!(!state.finish(old, None));
+        assert!(state.finish(state.session, Some("playlist")));
+        assert!(state.finish(state.session, None));
+    }
 }

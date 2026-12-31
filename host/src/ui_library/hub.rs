@@ -3,8 +3,8 @@ use sc_library::{Library, ListKey, StatsPeriod, genre_color, top_genres};
 use serde::Deserialize;
 
 use super::display::{
-    deduped_continue_tracks, read_local_item, read_playlist_item, read_track_genre,
-    read_track_item, read_user_item, split_playlist_items,
+    deduped_continue_tracks, read_liked_catalog_albums, read_local_item, read_playlist_item,
+    read_track_genre, read_track_item, read_user_item, split_playlist_items,
 };
 use super::layout::{
     AuthSnap, CountsSnap, ListSnap, LocalLibSnap, read_list, read_slice, utc_offset_minutes,
@@ -101,6 +101,9 @@ pub fn build_hub_view(
         genre_val,
     );
     let (mut liked_playlists, mut liked_albums) = split_playlist_items(store, &liked_pl_urns);
+    if genre_val.is_none() {
+        liked_albums.extend(read_liked_catalog_albums(store, library, ""));
+    }
     liked_playlists.truncate(PREVIEW_LIMIT);
     liked_albums.truncate(PREVIEW_LIMIT);
     let local_tracks = local

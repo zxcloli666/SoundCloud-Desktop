@@ -1,11 +1,10 @@
 import { memo, useCallback, useId } from 'react';
 import { rpc, useSlice } from '../core';
-import type { ClusterId, HomeUpNextItem } from '../core/gen/rpc';
+import type { HomeUpNextItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import { formatTime, imageProxyUrl, TrackRating, TrackRow, VirtualList } from '../ui';
-import { DEFAULT_STATIONS, stationLabelKey } from './StationRow';
 import { StationList, type WaveTabSpec, WaveTabs } from './WavePane';
 
 const EMPTY_ITEMS: HomeUpNextItem[] = [];
@@ -53,13 +52,11 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
   const t = useT();
   const panelId = useId();
   const items = useSlice('ui.home_up_next', (u) => u?.items ?? EMPTY_ITEMS);
-  const stations = useSlice('ui.home_wave', (w) => w?.stations ?? DEFAULT_STATIONS);
-  const active = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
   const savedAside = useSlice('settings.desktop', (s) => s?.home_aside ?? 'next');
 
-  const pickStation = useCallback((station: ClusterId) => {
+  const pickWave = useCallback(() => {
     void rpc('settings.desktop_patch', { home_aside: 'wave' }).catch(() => {});
-    void rpc('library.home_station', { station }).catch(() => {});
+    void rpc('library.home_station', { station: 'wave' }).catch(() => {});
   }, []);
 
   const queued = !idle && items.length > 0;
@@ -73,15 +70,8 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
   const waveTab: WaveTabSpec = {
     id: 'wave',
     label: t('homeWaveTitle'),
-    pick: () => pickStation('wave'),
+    pick: pickWave,
   };
-  const stationTabs: WaveTabSpec[] = stations
-    .filter((id) => id !== 'wave')
-    .map((id) => ({
-      id,
-      label: t(stationLabelKey(id)),
-      pick: () => pickStation(id),
-    }));
 
   const getKey = useCallback((item: HomeUpNextItem) => `${item.queue_index}:${item.urn}`, []);
   const renderRow = useCallback(
@@ -94,8 +84,8 @@ export const DeckAside = memo(function DeckAside({ idle }: { idle: boolean }) {
       <div className="dk-narrow-only">
         <WaveTabs
           heads={queued ? [nextTab, waveTab] : [waveTab]}
-          stations={stationTabs}
-          value={onNext ? 'next' : active}
+          stations={[]}
+          value={onNext ? 'next' : 'wave'}
           panelId={panelId}
         />
       </div>

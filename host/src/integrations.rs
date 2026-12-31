@@ -132,7 +132,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         Some(scd_obs::register(
             app,
             wiring.obs,
-            wiring.net,
+            wiring.net.clone(),
             wiring.player.clone(),
             wiring.settings.clone(),
             wiring.desktop.clone(),
@@ -163,6 +163,7 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartEr
         wiring
             .media_keys
             .with_local_covers(Arc::new(move |urn| local.cover_path(urn)))
+            .with_remote_covers(wiring.net, app.config().cache_dir.join("media-keys-covers"))
             .on_shell(move |event| {
                 if let Some(tray) = &tray_for_media {
                     match event {

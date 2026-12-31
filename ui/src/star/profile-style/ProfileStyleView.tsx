@@ -15,8 +15,10 @@ import { TagPicker } from '../../tags/TagPicker';
 import { ArrowRightIcon, CloseIcon, SparklesIcon } from '../../ui';
 import { CustomTagPanel } from '../tags-shop/CustomTagPanel';
 import { ShopCheckoutModal } from '../tags-shop/ShopCheckoutModal';
+import { CheckoutPerksList } from '../tags-shop/TagPerksBadges';
 import '../tags-shop/tags-shop.css';
 import '../tags-shop/tags-shop-ui.css';
+import '../tags-shop/tags-shop-perks.css';
 import { StylePreviewStage } from './StylePreviewStage';
 import './profile-style.css';
 
@@ -102,8 +104,11 @@ export const ProfileStyleView = memo(function ProfileStyleView({
     (order: PayOrderSummary) => {
       setBuyingCustom(false);
       setRefreshKey((k) => k + 1);
+      const bonus = order.shop_result?.bonus_star_days ?? 0;
+      const bonusSuffix =
+        bonus > 0 ? ` ${t('shopStarBonusGranted').replace('{days}', String(bonus))}` : '';
       if (order.shop_result?.submission) {
-        setNotice(t('shopCaseJackpotReady'));
+        setNotice(`${t('shopCaseJackpotReady')}${bonusSuffix}`);
       }
       void loadShop();
     },
@@ -173,6 +178,18 @@ export const ProfileStyleView = memo(function ProfileStyleView({
       {buyingCustom && payload && (
         <ShopCheckoutModal
           title={t('shopCustomTitle')}
+          subtitle={
+            (payload.custom_tag.star_bonus_days ?? 0) > 0
+              ? t('shopStarBonus').replace('{days}', String(payload.custom_tag.star_bonus_days))
+              : undefined
+          }
+          perks={
+            <CheckoutPerksList
+              starDays={payload.custom_tag.star_bonus_days ?? 0}
+              discordKind="custom"
+              rarity="legendary"
+            />
+          }
           productKind="custom_tag_slot"
           productRef={null}
           prices={payload.custom_tag}

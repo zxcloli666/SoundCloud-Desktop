@@ -1,30 +1,19 @@
 use std::io::{self, Read, Seek, SeekFrom};
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
 
 use rodio::{Decoder, Source};
-use tokio::sync::watch;
 
+use super::is_ogg_opus;
 use super::mp4_stream::FaststartMp4Source;
 use super::mpeg::{audio_start, is_mpeg_audio};
-use super::opus::{OpusSource, is_ogg_opus};
+#[cfg(feature = "decode-opus")]
+use super::opus::OpusSource;
 use crate::error::Error;
 
-const SNIFF_LEN: usize = 64;
+pub use sc_byte_stream::ByteStream;
 
-pub trait ByteStream: Send + Sync + 'static {
-    fn total_len(&self) -> Option<u64>;
-    fn supports_range(&self) -> bool;
-    fn read_at(&self, offset: u64, buf: &mut [u8], cancel: &AtomicBool) -> io::Result<usize>;
-    fn expected_duration(&self) -> Option<Duration> {
-        None
-    }
-    fn on_complete(&self) -> Option<watch::Receiver<Option<Result<PathBuf, String>>>> {
-        None
-    }
-}
+const SNIFF_LEN: usize = 64;
 
 pub(super) struct SeekableStream {
     stream: Arc<dyn ByteStream>,
@@ -220,12 +209,19 @@ pub(super) fn open_stream_source(
     }
 
     if is_ogg_opus(&head) {
-        let reader = SeekableStream::with_head(stream.clone(), cancel, error_slot, head);
-        let can_seek_end = stream.total_len().is_some() && stream.supports_range();
-        let source =
-            OpusSource::from_reader_streaming(reader, stream.expected_duration(), can_seek_end)
-                .map_err(Error::Decode)?;
-        return Ok(Box::new(source));
+        #[cfg(feature = "decode-opus")]
+        {
+            let reader = SeekableStream::with_head(stream.clone(), cancel, error_slot, head);
+            let can_seek_end = stream.total_len().is_some() && stream.supports_range();
+            let source =
+                OpusSource::from_reader_streaming(reader, stream.expected_duration(), can_seek_end)
+                    .map_err(Error::Decode)?;
+            return Ok(Box::new(source));
+        }
+        #[cfg(not(feature = "decode-opus"))]
+        {
+            return Err(Error::Decode("ogg opus decoder feature is disabled".into()));
+        }
     }
 
     let total_len = stream.total_len();

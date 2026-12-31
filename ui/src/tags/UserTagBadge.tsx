@@ -1,5 +1,5 @@
 import { type CSSProperties, memo, type ReactNode, useEffect } from 'react';
-import { rpc, startVisibleInterval, useSlice } from '../core';
+import { isPageVisible, rpc, startVisibleInterval, useSlice } from '../core';
 import type { UserTagView } from '../core/gen/rpc';
 import { CrownIcon, SparklesIcon } from '../ui';
 import { resolveTagGradientColors } from './tagStyles';
@@ -31,7 +31,7 @@ function queueFetch(id: string) {
     batchTimer = null;
     const urns = Array.from(pendingBatch);
     pendingBatch.clear();
-    dispatchBatches(urns);
+    if (isPageVisible()) dispatchBatches(urns.filter((id) => watchedCounts.has(id)));
   }, BATCH_DELAY_MS);
 }
 
@@ -197,7 +197,8 @@ export const CustomTagPill = memo(function CustomTagPill({
   compact?: boolean;
 }) {
   const iconSize = compact ? 9 : 11;
-  const special = style ? SPECIAL_TAG_STYLES[style] : undefined;
+  const special =
+    style && Object.hasOwn(SPECIAL_TAG_STYLES, style) ? SPECIAL_TAG_STYLES[style] : undefined;
   if (special) {
     return (
       <span

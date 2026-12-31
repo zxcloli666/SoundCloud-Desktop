@@ -4,6 +4,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,6 +12,8 @@ import {
 import { createPortal } from 'react-dom';
 
 const CloseContext = createContext<() => void>(() => {});
+
+const OwnerPath = createContext('');
 
 export function useRoomPopoverClose(): () => void {
   return useContext(CloseContext);
@@ -41,6 +44,9 @@ export function RoomPopover({
     maxH: 420,
   });
   const closeParent = useContext(CloseContext);
+  const parentPath = useContext(OwnerPath);
+  const id = useId();
+  const path = parentPath ? `${parentPath} ${id}` : id;
 
   const closeAll = useCallback(() => {
     onOpenChange(false);
@@ -69,11 +75,15 @@ export function RoomPopover({
     const onDown = (event: PointerEvent) => {
       const target = event.target as Node | null;
       if (!target) return;
-      if (anchorRef.current?.contains(target) || popRef.current?.contains(target)) return;
+      if (anchorRef.current?.contains(target)) return;
+      const owner = target instanceof Element ? target.closest('[data-room-popover]') : null;
+      if (owner?.getAttribute('data-room-popover')?.split(' ').includes(id)) return;
       onOpenChange(false);
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        const layers = portalRoot().querySelectorAll('[data-room-popover]');
+        if (layers[layers.length - 1] !== popRef.current) return;
         event.preventDefault();
         event.stopPropagation();
         onOpenChange(false);
@@ -85,7 +95,7 @@ export function RoomPopover({
       window.removeEventListener('pointerdown', onDown, true);
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [open, onOpenChange]);
+  }, [id, open, onOpenChange]);
 
   return (
     <div ref={anchorRef} className="ch-rm-pop-anchor">
@@ -94,10 +104,13 @@ export function RoomPopover({
         createPortal(
           <div
             ref={popRef}
+            data-room-popover={path}
             className="ch-rm-popover"
             style={{ width, top: pos.top, left: pos.left, maxHeight: pos.maxH }}
           >
-            <CloseContext.Provider value={closeAll}>{children}</CloseContext.Provider>
+            <OwnerPath.Provider value={path}>
+              <CloseContext.Provider value={closeAll}>{children}</CloseContext.Provider>
+            </OwnerPath.Provider>
           </div>,
           portalRoot(),
         )}

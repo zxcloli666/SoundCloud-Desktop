@@ -40,9 +40,18 @@ export const WaveHideListenedToggle = memo(function WaveHideListenedToggle() {
   );
 });
 
-export const WaveGenreFilter = memo(function WaveGenreFilter() {
+export type WaveFilterDraftProps = {
+  value?: ReadonlyArray<string>;
+  onChange?: (next: string[]) => void;
+};
+
+export const WaveGenreFilter = memo(function WaveGenreFilter({
+  value,
+  onChange,
+}: WaveFilterDraftProps = {}) {
   const t = useT();
-  const selected = useSlice('settings.core', (s) => s?.soundwave_genres ?? EMPTY_STRINGS);
+  const stored = useSlice('settings.core', (s) => s?.soundwave_genres ?? EMPTY_STRINGS);
+  const selected = onChange ? (value ?? EMPTY_STRINGS) : stored;
   const [open, setOpen] = useState(false);
   const [genres, setGenres] = useState<ReadonlyArray<GenreChip>>([]);
   const btnRef = useRef<HTMLButtonElement | null>(null);
@@ -60,11 +69,19 @@ export const WaveGenreFilter = memo(function WaveGenreFilter() {
     };
   }, [open, genres.length]);
 
+  const apply = (next: string[]) => {
+    if (onChange) {
+      onChange(next);
+      return;
+    }
+    void rpc('settings.patch', { soundwave_genres: next }).catch(() => {});
+  };
+
   const toggle = (key: string) => {
     const next = selected.includes(key)
       ? selected.filter((item) => item !== key)
       : [...selected, key];
-    void rpc('settings.patch', { soundwave_genres: next }).catch(() => {});
+    apply(next);
   };
 
   const count = selected.length;
@@ -91,11 +108,7 @@ export const WaveGenreFilter = memo(function WaveGenreFilter() {
           <div className="wf-pop__head">
             <span className="wf-pop__title">{t('homeGenres')}</span>
             {count > 0 && (
-              <button
-                type="button"
-                className="wf-pop__clear"
-                onClick={() => void rpc('settings.patch', { soundwave_genres: [] }).catch(() => {})}
-              >
+              <button type="button" className="wf-pop__clear" onClick={() => apply([])}>
                 {t('clear')}
               </button>
             )}
@@ -128,18 +141,30 @@ export const WaveGenreFilter = memo(function WaveGenreFilter() {
   );
 });
 
-export const WaveLanguageFilter = memo(function WaveLanguageFilter() {
+export const WaveLanguageFilter = memo(function WaveLanguageFilter({
+  value,
+  onChange,
+}: WaveFilterDraftProps = {}) {
   const t = useT();
-  const selected = useSlice('settings.core', (s) => s?.soundwave_languages ?? EMPTY_STRINGS);
+  const stored = useSlice('settings.core', (s) => s?.soundwave_languages ?? EMPTY_STRINGS);
+  const selected = onChange ? (value ?? EMPTY_STRINGS) : stored;
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement | null>(null);
   const count = selected.length;
+
+  const apply = (next: string[]) => {
+    if (onChange) {
+      onChange(next);
+      return;
+    }
+    void rpc('settings.patch', { soundwave_languages: next }).catch(() => {});
+  };
 
   const toggle = (code: string) => {
     const next = selected.includes(code)
       ? selected.filter((item) => item !== code)
       : [...selected, code];
-    void rpc('settings.patch', { soundwave_languages: next }).catch(() => {});
+    apply(next);
   };
 
   return (
@@ -164,13 +189,7 @@ export const WaveLanguageFilter = memo(function WaveLanguageFilter() {
           <div className="wf-pop__head">
             <span className="wf-pop__title">{t('homeLanguages')}</span>
             {count > 0 && (
-              <button
-                type="button"
-                className="wf-pop__clear"
-                onClick={() =>
-                  void rpc('settings.patch', { soundwave_languages: [] }).catch(() => {})
-                }
-              >
+              <button type="button" className="wf-pop__clear" onClick={() => apply([])}>
                 {t('clear')}
               </button>
             )}

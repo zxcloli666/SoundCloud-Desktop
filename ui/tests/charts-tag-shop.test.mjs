@@ -18,12 +18,12 @@ after(async () => {
   await vite.close();
 });
 
-test('all 10 star shop locales share identical keys, placeholders, and zero em/en dashes', async () => {
+test('all 11 star shop locales share identical keys, placeholders, and zero em/en dashes', async () => {
   const dir = uiPath('src/i18n/locales/star/shop');
   const files = readdirSync(dir)
     .filter((name) => name.endsWith('.ts'))
     .sort();
-  assert.equal(files.length, 10);
+  assert.equal(files.length, 11);
 
   const enMod = await vite.ssrLoadModule('/src/i18n/locales/star/shop/en.ts');
   const enObj = enMod.starShopEn;
@@ -145,6 +145,20 @@ test('all 7 special tag styles render distinct pills and CSS has no forbidden pr
     const css = readFileSync(join(uiPath(), rel), 'utf8');
     assert.ok(!css.includes('-webkit-backdrop-filter'), `forbidden prefix in ${rel}`);
   }
+});
+
+test('tag gradients fall back for unknown styles and malformed stored colors', async () => {
+  const { resolveTagGradientColors, DEFAULT_TAG_COLORS } =
+    await vite.ssrLoadModule('/src/tags/tagStyles.ts');
+  for (const gradient of [
+    'constructor',
+    '__proto__',
+    'custom:red,blue',
+    'custom:#112233,#445566,#778899',
+  ]) {
+    assert.deepEqual(resolveTagGradientColors(gradient), DEFAULT_TAG_COLORS);
+  }
+  assert.deepEqual(resolveTagGradientColors('custom: #112233, #ABCDEF '), ['#112233', '#ABCDEF']);
 });
 
 test('tag shop catalog defaults to legendary first, splits exclusives above regular, and filters cleanly', async () => {

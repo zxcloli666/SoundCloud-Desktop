@@ -12,8 +12,9 @@ use super::args::{
 };
 use super::build::{album_scope, partition_tracks, read_album};
 use super::controller::{AlbumController, AlbumDirty};
+use crate::ui_collection::bulk::schedule_hover;
 use crate::ui_collection::helpers::non_empty;
-use crate::ui_collection::save::{preload_hover_track, start_bulk_cache};
+use crate::ui_collection::save::start_bulk_cache;
 use crate::ui_library::layout::read_list;
 use crate::ui_shell::{ToastTone, push_toast};
 
@@ -72,30 +73,22 @@ pub async fn play_track(app: App, args: AlbumPlayTrackArgs) -> Result<bool, RpcE
 
 pub async fn hover(app: App, args: AlbumHoverArgs) -> Result<(), RpcError> {
     let controller = app.state::<AlbumController>().clone();
-    let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) else {
-        controller.set_hover_task(None);
-        return Ok(());
-    };
-    let app_bg = app.clone();
-    let task = app
-        .runtime()
-        .spawn(async move {
-            tokio::time::sleep(HOVER_DELAY).await;
-            preload_hover_track(app_bg.state::<Cache>(), app_bg.store(), &urn);
-        })
-        .abort_handle();
-    controller.set_hover_task(Some(task));
+    controller.set_hover_task(schedule_hover(&app, args.urn, HOVER_DELAY));
     Ok(())
 }
 
 pub async fn toggle_like(app: App, _: ()) -> Result<bool, RpcError> {
-    let (_, _, pl_urn) = app.state::<AlbumController>().tracked();
-    let Some(urn) = pl_urn else {
+    let (album_id, _, pl_urn) = app.state::<AlbumController>().tracked();
+    let library = app.state::<Library>();
+    if let Some(urn) = pl_urn {
+        let next = !library.reaction(&urn).liked;
+        return Ok(library.like_playlist(&urn, next).await);
+    }
+    let Some(id) = album_id else {
         return Ok(false);
     };
-    let library = app.state::<Library>();
-    let next = !library.reaction(&urn).liked;
-    Ok(library.like_playlist(&urn, next).await)
+    let next = !library.is_catalog_album_liked(&id);
+    Ok(library.like_catalog_album(&id, next))
 }
 
 pub async fn save_cache(app: App, _: ()) -> Result<usize, RpcError> {
@@ -143,6 +136,7 @@ pub async fn export(app: App, args: AlbumExportArgs) -> Result<bool, RpcError> {
             ListKey::Album { id },
             &album.title,
             args.format,
+            args.effects,
             args.dialog.unwrap_or_default(),
         )
         .await

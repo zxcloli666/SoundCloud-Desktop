@@ -127,4 +127,5 @@ export const offlineFr = {
   offNetCheck: 'Vérifier le réseau',
   offDownloadedTitle: 'Téléchargés',
   offDownloadedEmpty: 'Aucune piste téléchargée pour le moment.',
+  offExportCached: 'Exporter le cache',
 };

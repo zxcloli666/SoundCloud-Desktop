@@ -1,5 +1,5 @@
-import { memo, type ReactNode, useCallback, useLayoutEffect, useRef } from 'react';
-import { formatCount } from '../ui';
+import { memo, type ReactNode, useLayoutEffect, useRef } from 'react';
+import { formatCount, useChipScroller } from '../ui';
 import './TabDock.css';
 
 export type TabDescriptor<T extends string = string> = {
@@ -44,19 +44,14 @@ function TabDockImpl<T extends string>({ tabs, active, onChange }: TabDockProps<
     return () => ro.disconnect();
   }, [active]);
 
-  const onWheel = useCallback((e: React.WheelEvent<HTMLDivElement>) => {
-    const dock = dockRef.current;
-    if (!dock || dock.scrollWidth <= dock.clientWidth + 1) return;
-    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-    dock.scrollLeft += e.deltaY;
-  }, []);
+  useChipScroller(dockRef, tabs.length > 0);
 
   if (tabs.length === 0) return null;
 
   return (
     <div className="pp-dock-wrap">
       <div className="pp-dock-shell">
-        <div ref={dockRef} role="tablist" onWheel={onWheel} className="pp-dock">
+        <div ref={dockRef} role="tablist" className="pp-dock">
           <span ref={pillRef} className="pp-dock__pill" style={{ opacity: 0 }} aria-hidden="true" />
           {tabs.map((tab) => {
             const isActive = tab.id === active;

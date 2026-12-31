@@ -75,7 +75,7 @@ fn attach_player<S: Source<Item = f32> + Send + 'static>(
 ) -> BuiltPlayer {
     let buffering = stream.as_ref().map(StreamHandle::buffering_flag);
     let resampled = ResampleSource::with_buffering(chain, format, speed_bits, tracker, buffering);
-    let eq = EqSource::new(resampled, sound.eq);
+    let eq = EqSource::new(resampled, sound.eq, sound.eq_gen);
     let analysed = AnalyserSource::new(eq, analyser);
     let (player, output) = Player::new();
     let (seek_source, guarded, seek) = SeekSource::wrap(analysed, output);

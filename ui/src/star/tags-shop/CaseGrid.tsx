@@ -4,6 +4,7 @@ import { useLang, useT } from '../../i18n';
 import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CrownIcon, SparklesIcon } from '../../ui';
 import { formatCatalogPrice, formatTimeLeft, RARITY_ORDER } from './format';
+import { StarBonusPill } from './TagPerksBadges';
 import { useShopNow } from './useShopNow';
 import './tags-shop-catalog.css';
 
@@ -106,6 +107,7 @@ export const CaseGrid = memo(function CaseGrid({
               <div className="ts-crate__foot">
                 <div className="ts-crate__price-col">
                   <span className="ts-price">{priceLabel}</span>
+                  <StarBonusPill days={tagCase.star_bonus_days ?? 0} />
                   {metaParts.length > 0 && (
                     <span className="ts-meta-line">{metaParts.join(' · ')}</span>
                   )}

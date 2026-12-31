@@ -65,8 +65,14 @@ export const PlaylistPickerModal = memo(function PlaylistPickerModal() {
             />
           </span>
           <div className="pl-picker__track-meta">
-            <span className="pl-picker__track-title">{view.track_title}</span>
-            <span className="pl-picker__track-artist">{view.track_artist}</span>
+            <span className="pl-picker__track-title">
+              {view.track_count > 1
+                ? t('plTracksCount', { count: view.track_count })
+                : view.track_title}
+            </span>
+            <span className="pl-picker__track-artist">
+              {view.track_count > 1 ? view.track_title : view.track_artist}
+            </span>
           </div>
         </div>
 

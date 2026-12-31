@@ -4,12 +4,14 @@ import type { PayOrderSummary, ShopTagCase, ShopTagSku, TagShopPayload } from '.
 import { useT } from '../../i18n';
 import { TagPicker } from '../../tags/TagPicker';
 import { CustomTagPill } from '../../tags/UserTagBadge';
-import { ActivityIcon, CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
+import { CloseIcon, PaletteIcon, RefreshIcon } from '../../ui';
 import { CaseGrid } from './CaseGrid';
 import { CaseOpeningModal } from './CaseOpeningModal';
 import { rarityLabelKey } from './format';
 import { ShopCheckoutModal } from './ShopCheckoutModal';
 import { SkuCatalogGrid } from './SkuCatalogGrid';
+import { CheckoutPerksList, isDiscordRoleRarity } from './TagPerksBadges';
+import { TagPerksStrip } from './TagPerksStrip';
 import './tags-shop.css';
 import './tags-shop-ui.css';
 
@@ -48,10 +50,13 @@ export const TagShopView = memo(function TagShopView({
   const handleFulfilled = useCallback(
     (order: PayOrderSummary) => {
       setRefreshKey((k) => k + 1);
+      const bonus = order.shop_result?.bonus_star_days ?? 0;
+      const bonusSuffix =
+        bonus > 0 ? ` ${t('shopStarBonusGranted').replace('{days}', String(bonus))}` : '';
       if (order.shop_result?.grant) {
-        setNotice({ text: t('shopPurchaseDone') });
+        setNotice({ text: `${t('shopPurchaseDone')}${bonusSuffix}` });
       } else if (order.shop_result?.submission) {
-        setNotice({ text: t('shopCaseJackpotReady'), openStyle: true });
+        setNotice({ text: `${t('shopCaseJackpotReady')}${bonusSuffix}`, openStyle: true });
       }
       void loadShop();
     },
@@ -89,10 +94,7 @@ export const TagShopView = memo(function TagShopView({
         </div>
       </div>
 
-      <p className="ts-boost-note">
-        <ActivityIcon size={13} />
-        <span>{t('shopActivityBoostHint')}</span>
-      </p>
+      <TagPerksStrip payload={payload} />
 
       {notice && (
         <div className="ts-notice">
@@ -155,12 +157,24 @@ export const TagShopView = memo(function TagShopView({
           {buyingSku && (
             <ShopCheckoutModal
               title={buyingSku.label}
-              subtitle={t(rarityLabelKey(buyingSku.rarity))}
+              subtitle={
+                (buyingSku.star_bonus_days ?? 0) > 0
+                  ? `${t(rarityLabelKey(buyingSku.rarity))} · ${t('shopStarBonus').replace('{days}', String(buyingSku.star_bonus_days))}`
+                  : t(rarityLabelKey(buyingSku.rarity))
+              }
               preview={
                 <CustomTagPill
                   label={buyingSku.label}
                   gradient={buyingSku.gradient}
                   style={buyingSku.style}
+                />
+              }
+              perks={
+                <CheckoutPerksList
+                  starDays={buyingSku.star_bonus_days ?? 0}
+                  discordKind={isDiscordRoleRarity(buyingSku.rarity) ? 'catalog' : 'none'}
+                  rarity={isDiscordRoleRarity(buyingSku.rarity) ? buyingSku.rarity : undefined}
+                  tagLabel={buyingSku.label}
                 />
               }
               productKind="tag_sku"

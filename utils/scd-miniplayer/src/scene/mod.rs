@@ -86,6 +86,7 @@ pub struct MiniPlayerGeometry {
     pub seek_rect: Option<Rect>,
     pub volume_bay: Option<Rect>,
     pub volume_meter: Option<Rect>,
+    pub up_next_rect: Option<Rect>,
     pub focus_groups: Vec<FocusGroup>,
 }
 
@@ -156,6 +157,7 @@ pub fn build_miniplayer_scene(
         seek_rect,
         volume_bay: ctrl_out.volume_bay,
         volume_meter: ctrl_out.volume_meter,
+        up_next_rect: layout.slot(SlotId::UpNext).map(|s| s.rect),
         focus_groups: build_focus_groups(layout, model),
     };
     (scene, geom)

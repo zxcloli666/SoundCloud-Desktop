@@ -3,22 +3,36 @@ use std::sync::mpsc::RecvTimeoutError;
 use std::time::Duration;
 
 use sc_api::Api;
-use sc_app::Builder;
+use sc_app::{App, Builder, FileFilter, OpenSpec, PickKind};
 use sc_auth::Auth;
 use sc_player::Player;
 use sc_recognize::{
     AudioCapturePort, CaptureCaps, CaptureError, CaptureSource, CaptureStream,
     ChannelCaptureStream, PcmChunk, Recognize, RecognizeDeps,
 };
+use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
 use scd_opener::{OpenerError, OpenerHandle, SettingsPage};
 use scd_recognize::{AudioCapture, DesktopAudioCapture};
+use serde::Deserialize;
 use tokio::sync::mpsc;
+use ts_rs::TS;
 
 use crate::error::StartError;
 
 const POLL_INTERVAL: Duration = Duration::from_millis(25);
+const AUDIO_EXTS: &[&str] = &[
+    "mp3", "m4a", "wav", "flac", "ogg", "opus", "aac", "webm", "mp4",
+];
+
+#[derive(Debug, Clone, Default, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct RecognizePickFileArgs {
+    #[serde(default)]
+    #[ts(optional)]
+    pub title: Option<String>,
+}
 
 pub struct Wiring {
     pub api: Api,
@@ -47,6 +61,7 @@ impl AudioCapturePort for DesktopCapturePort {
         let mapped = match source {
             CaptureSource::System => scd_recognize::CaptureSource::System,
             CaptureSource::Mic => scd_recognize::CaptureSource::Mic,
+            CaptureSource::File => return Err(CaptureError::Unavailable),
         };
         let session = self.capture.start(mapped).map_err(map_capture_error)?;
         let (tx, rx) = mpsc::channel(scd_recognize::CHUNK_CHANNEL_CAP);
@@ -83,6 +98,7 @@ impl AudioCapturePort for DesktopCapturePort {
         let page = match kind {
             CaptureSource::System => SettingsPage::AudioCapture,
             CaptureSource::Mic => SettingsPage::Microphone,
+            CaptureSource::File => return Ok(()),
         };
         self.opener.open_settings(page).map_err(map_opener_error)
     }
@@ -118,5 +134,21 @@ pub fn register(app: &mut Builder, store: &Store, wiring: Wiring) -> Result<Reco
         wiring.settings,
         capture,
     );
-    Ok(sc_recognize::register(app, store, deps)?)
+    let recognize = sc_recognize::register(app, store, deps)?;
+    app.method("ui.recognize_pick_file", pick_file);
+    Ok(recognize)
+}
+
+async fn pick_file(app: App, args: Option<RecognizePickFileArgs>) -> Result<bool, RpcError> {
+    let spec = OpenSpec {
+        kind: PickKind::File,
+        title: args.and_then(|a| a.title),
+        filter: Some(FileFilter::new(Some("Audio".to_owned()), AUDIO_EXTS)),
+        directory: None,
+    };
+    let Some(path) = app.ports().picker.open(spec).await?.into_iter().next() else {
+        return Ok(false);
+    };
+    app.state::<Recognize>().start_file(path);
+    Ok(true)
 }

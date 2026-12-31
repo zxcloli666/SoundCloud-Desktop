@@ -66,4 +66,11 @@ export const soundEs = {
   sndEqPresetLimit: 'Hasta {count} preajustes',
   sndRateReset: 'Restablecer a 1x',
   sndPitchReset: 'Restablecer tono',
+  sndTrimTitle: 'Recorte de pista',
+  sndTrimStart: 'Inicio',
+  sndTrimEnd: 'Fin',
+  sndTrimSetStart: 'Fijar inicio del recorte en la posición actual',
+  sndTrimSetEnd: 'Fijar fin del recorte en la posición actual',
+  sndTrimReset: 'Restablecer recorte',
+  sndTrimRoomBypass: 'Omitido en sala Juntos',
 } as const;

@@ -298,6 +298,9 @@ test('news.schema.json stays in sync with rules.mjs and summary escapes markdown
   assert.deepEqual(schema.properties.kind.enum, rules.NEWS_KINDS);
   assert.deepEqual(schema.properties.target.properties.os.items.enum, rules.NEWS_OS);
   assert.deepEqual(Object.keys(schema.properties.text.properties), rules.NEWS_LANGS);
+  assert.equal(schema.properties.text.maxProperties, rules.NEWS_LANGS.length);
+  assert.equal(schema.$defs.altMap.maxProperties, rules.NEWS_LANGS.length);
+  assert.equal(schema.$defs.labelMap.maxProperties, rules.NEWS_LANGS.length);
   assert.equal(schema.$defs.version.pattern, rules.SEMVER.source);
   assert.equal(schema.$defs.utcTime.pattern, rules.UTC_TIME.source);
   assert.equal(md('a|b'), 'a&#124;b');

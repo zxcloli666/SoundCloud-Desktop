@@ -52,8 +52,18 @@ pub async fn queue_releases(app: App, _: ()) -> Result<bool, RpcError> {
     Ok(app.state::<Library>().queue(&ListKey::Releases).await)
 }
 
+#[derive(serde::Deserialize, ts_rs::TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct RefreshStationArgs {
+    pub station: ClusterId,
+}
+
+pub async fn refresh_station(app: App, args: RefreshStationArgs) -> Result<bool, RpcError> {
+    Ok(app.state::<Library>().refresh_home_station(args.station))
+}
+
 pub async fn refresh_wave(app: App, _: ()) -> Result<(), RpcError> {
-    app.state::<Library>().refresh(&ListKey::HomeWave);
+    app.state::<Library>().refresh_home_wave();
     Ok(())
 }
 

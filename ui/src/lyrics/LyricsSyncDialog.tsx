@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { rpc, useMobileUi, useSlice } from '../core';
+import { rpc, useCapabilities, useMobileUi, useSlice } from '../core';
 import type { LyricsSyncDialogView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Modal, SparklesIcon } from '../ui';
@@ -28,6 +28,8 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
 }) {
   const t = useT();
   const mobile = useMobileUi();
+  const caps = useCapabilities();
+  const localAlignEnabled = caps.lyrics_align && !mobile;
   const entryState = useSlice(
     `lyrics:${urn}` as `lyrics:${string}`,
     (e) => ({ status: e?.status ?? null, hasWords: e?.has_words ?? false }),
@@ -71,10 +73,10 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
     >
       <div data-ui="lyrics-sync-dialog" className="ly-sync-dlg">
         <div className="ly-sync-grid">
-          <LyricsSyncLocalCard urn={urn} />
+          {localAlignEnabled && <LyricsSyncLocalCard urn={urn} />}
           <LyricsSyncServerCard urn={urn} />
         </div>
-        <LyricsSyncAutoBar />
+        {localAlignEnabled && <LyricsSyncAutoBar />}
       </div>
     </Modal>
   );

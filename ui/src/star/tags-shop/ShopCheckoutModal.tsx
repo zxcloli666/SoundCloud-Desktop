@@ -15,6 +15,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
   title,
   subtitle,
   preview,
+  perks,
   productKind,
   productRef,
   prices,
@@ -25,6 +26,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
   title: string;
   subtitle?: string;
   preview?: ReactNode;
+  perks?: ReactNode;
   productKind: ShopProductKind;
   productRef: string | null;
   prices: ShopPrices;
@@ -63,6 +65,9 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
     handledOrderIdRef.current = orderView.order.order_id;
     hadOrderRef.current = false;
     void rpc('ui.tags_refresh_me').catch(() => {});
+    if ((orderView.order.shop_result?.bonus_star_days ?? 0) > 0) {
+      void rpc('pay.refresh_subscription').catch(() => {});
+    }
     onGranted(orderView.order);
     void rpc('pay.checkout_cancel').catch(() => {});
   }, [onGranted, orderView]);
@@ -133,6 +138,7 @@ export const ShopCheckoutModal = memo(function ShopCheckoutModal({
         </div>
 
         {preview && !inOrder && <div className="ts-co-showcase">{preview}</div>}
+        {perks && !inOrder && perks}
 
         {inOrder ? (
           <div className="ts-co-stage">

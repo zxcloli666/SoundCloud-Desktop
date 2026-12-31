@@ -2,6 +2,7 @@ import { memo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { ArtistAlbumCardItem, ArtistRelatedItem } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
+import { openAlbumMenu, openArtistMenu } from '../menu';
 import { navigate } from '../router';
 import {
   Avatar,
@@ -36,7 +37,19 @@ const AlbumTile = memo(function AlbumTile({ album }: { album: ArtistAlbumCardIte
   const tracksCount = album.total_track_count ?? album.available_track_count;
 
   return (
-    <button type="button" onClick={() => navigate(targetRoute)} className="art-album-card">
+    <button
+      type="button"
+      onClick={() => navigate(targetRoute)}
+      onContextMenu={(e) =>
+        openAlbumMenu(e, {
+          id: album.album_id ?? album.id,
+          title: album.title,
+          coverRaw: album.cover_raw,
+          scPlaylistUrn: album.sc_playlist_urn,
+        })
+      }
+      className="art-album-card"
+    >
       <div className="art-album-card__art">
         <SafeImg
           src={cover}
@@ -119,6 +132,14 @@ const RelatedArtistTile = memo(function RelatedArtistTile({ item }: { item: Arti
     <button
       type="button"
       onClick={() => navigate(`/artist/${encodeURIComponent(item.id)}`)}
+      onContextMenu={(e) =>
+        openArtistMenu(e, {
+          id: item.id,
+          kind: 'artist',
+          name: item.name,
+          avatarRaw: item.avatar_raw,
+        })
+      }
       className="art-related-card"
     >
       <Avatar src={imageProxyUrl(item.avatar_raw, 't200x200')} alt={item.name} size={78} />

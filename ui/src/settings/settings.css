@@ -48,7 +48,7 @@
   gap: 16px;
 }
 
-.set-stack > .set-panel:nth-child(n + 3) {
+.set-stack:not([data-revealed]) > .set-panel:nth-child(n + 3) {
   content-visibility: auto;
   contain-intrinsic-size: auto 300px;
 }
@@ -98,9 +98,10 @@
   flex: 1;
   border: 0;
   background: transparent;
-  padding: 0 38px 0 34px;
+  padding: 0 60px 0 34px;
   color: rgb(var(--ink) / 0.9);
   font-size: 13px;
+  text-overflow: ellipsis;
   outline: none;
   user-select: text;
 }

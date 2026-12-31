@@ -6,9 +6,10 @@ use tokio::time::{sleep, timeout};
 
 use super::cache::AnalysisCache;
 use super::normalization::read_cached_gain;
+#[cfg(feature = "decode-opus")]
+use super::stream_test_helpers::opus_bytes;
 use super::stream_test_helpers::{
     MockStream, ffmpeg_path, find_top_level_box, m4a_faststart_60s, m4a_moov_end_30s, mp3_60s,
-    opus_bytes,
 };
 use crate::master::Reference;
 use crate::testing::wav;
@@ -257,8 +258,11 @@ async fn assert_mid_stream_seek(
 
 #[tokio::test]
 async fn mid_stream_seek_jumps_for_m4a_mp3_and_opus() {
-    let opus = opus_bytes(20, 0.4);
-    assert_mid_stream_seek(opus, 10.0, Some(Duration::from_secs(20))).await;
+    #[cfg(feature = "decode-opus")]
+    {
+        let opus = opus_bytes(20, 0.4);
+        assert_mid_stream_seek(opus, 10.0, Some(Duration::from_secs(20))).await;
+    }
 
     if ffmpeg_path().is_some() {
         assert_mid_stream_seek(m4a_faststart_60s(), 30.0, None).await;
@@ -268,7 +272,10 @@ async fn mid_stream_seek_jumps_for_m4a_mp3_and_opus() {
 
 #[tokio::test]
 async fn mid_stream_seek_preempts_blocked_read_with_cancel() {
+    #[cfg(feature = "decode-opus")]
     let data = opus_bytes(20, 0.4);
+    #[cfg(not(feature = "decode-opus"))]
+    let data = wav(20.0, 440.0, 0.4).to_vec();
     let stream = MockStream::with_expected_duration(data, Duration::from_secs(20));
     let (engine, mut reference) = stepping_engine(None);
 
@@ -358,9 +365,12 @@ async fn underrun_outputs_silence_freezes_clock_and_resumes_cleanly() {
 
 #[tokio::test]
 async fn fatal_mid_stream_error_emits_error_not_ended() {
-    let data = opus_bytes(10, 0.4);
+    #[cfg(feature = "decode-opus")]
+    let (data, fail_at) = (opus_bytes(10, 0.4), 16_384);
+    #[cfg(not(feature = "decode-opus"))]
+    let (data, fail_at) = (wav(10.0, 440.0, 0.4).to_vec(), 512 * 1024);
     let stream = MockStream::with_expected_duration(data, Duration::from_secs(10));
-    stream.fail_after(16_384, "network stream died");
+    stream.fail_after(fail_at, "network stream died");
     let engine = Engine::start(EngineConfig {
         cache_dir: None,
         silent: true,
@@ -391,12 +401,14 @@ async fn fatal_mid_stream_error_emits_error_not_ended() {
 
 #[tokio::test]
 async fn chunked_streams_without_length_play_progressively() {
-    let opus = opus_bytes(4, 0.4);
     let fmp4 = include_bytes!("fixtures/fragmented.m4a").to_vec();
-    let mut cases: Vec<(&str, Vec<u8>, Option<Duration>)> = vec![
-        ("opus", opus, Some(Duration::from_secs(4))),
-        ("fmp4", fmp4, Some(Duration::from_secs(3))),
-    ];
+    let mut cases: Vec<(&str, Vec<u8>, Option<Duration>)> =
+        vec![("fmp4", fmp4, Some(Duration::from_secs(3)))];
+    #[cfg(feature = "decode-opus")]
+    cases.insert(
+        0,
+        ("opus", opus_bytes(4, 0.4), Some(Duration::from_secs(4))),
+    );
     if ffmpeg_path().is_some() {
         cases.push(("mp3", mp3_60s(), None));
     }
@@ -490,7 +502,10 @@ async fn deferred_normalization_updates_gain_smoothly_and_writes_cache() {
 
 #[tokio::test]
 async fn load_at_starts_stream_directly_at_offset() {
+    #[cfg(feature = "decode-opus")]
     let data = opus_bytes(20, 0.4);
+    #[cfg(not(feature = "decode-opus"))]
+    let data = wav(20.0, 440.0, 0.4).to_vec();
     let len = data.len() as u64;
     let stream = MockStream::with_expected_duration(data, Duration::from_secs(20));
     let (engine, mut reference) = stepping_engine(None);

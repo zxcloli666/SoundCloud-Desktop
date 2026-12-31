@@ -10,7 +10,7 @@ exclude = [
 resolver = "3"
 
 [workspace.package]
-version = "10.2.1"
+version = "10.3.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/zxcloli666/SoundCloud-Desktop"
@@ -47,7 +47,7 @@ sc-rooms = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "ma
 sc-rpc = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
 sc-scrobble = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
 sc-settings = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
-sc-sound = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
+sc-sound-app = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
 sc-video = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
 sc-waveform = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }
 sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "main" }

@@ -2,7 +2,7 @@ import { memo, useCallback } from 'react';
 import { rpc, useCapabilities, useSlice } from '../core';
 import type { HomeShelfItem, HomeShelfKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { openPlaylistMenu, openTrackMenu } from '../menu';
+import { openArtistMenu, openPlaylistMenu, openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import { openStar } from '../star';
 import {
@@ -191,6 +191,14 @@ export const ArtistShelfCard = memo(function ArtistShelfCard({ item }: { item: H
       subtitle={subtitle}
       showPlayOverlay={false}
       onOpen={onOpen}
+      onContextMenu={(e) =>
+        openArtistMenu(e, {
+          id: item.urn,
+          kind: 'user',
+          name: item.title,
+          avatarRaw: item.cover_raw,
+        })
+      }
     />
   );
 });

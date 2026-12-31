@@ -156,15 +156,40 @@ const UserSkeleton = memo(function UserSkeleton() {
   );
 });
 
-const UserGate = memo(function UserGate() {
+const UserGate = memo(function UserGate({ urn }: { urn: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (failed) return;
+    let active = true;
+    void queueUserMount(urn).catch(() => {
+      if (active) setFailed(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [urn, failed]);
   const t = useT();
   const gate = useSlice('ui.user_hero', (h) => {
-    if (h?.loaded) return 'ok';
+    if (h?.urn !== urn) return 'loading';
+    if (h.loaded) return 'ok';
     if (h?.error_kind) return `kind:${h.error_kind}:${h.error ?? ''}`;
     if (h?.error) return `kind:failed:${h.error}`;
     return 'loading';
   });
 
+  if (failed) {
+    return (
+      <div data-ui="error-state" className="usr-page__error">
+        <Empty
+          icon={<UserIcon size={24} />}
+          title={t('libSyncFailed')}
+          actionLabel={t('retry')}
+          actionIcon={<RefreshIcon size={14} />}
+          onAction={() => setFailed(false)}
+        />
+      </div>
+    );
+  }
   if (gate === 'loading') return <UserSkeleton />;
 
   if (gate.startsWith('kind:')) {
@@ -246,20 +271,18 @@ const UserGate = memo(function UserGate() {
 let userMountChain: Promise<unknown> = Promise.resolve();
 
 function queueUserMount(urn: string | null) {
-  userMountChain = userMountChain.then(() => rpc('ui.user_mount', { urn })).catch(() => {});
+  const pending = userMountChain.then(() => rpc('ui.user_mount', { urn }));
+  userMountChain = pending.catch(() => {});
+  return pending;
 }
 
 export const UserPage = memo(function UserPage({ urn }: { urn: string }) {
   const t = useT();
   const canBack = useCanGoBack();
 
-  useEffect(() => {
-    queueUserMount(urn);
-  }, [urn]);
-
   useEffect(
     () => () => {
-      queueUserMount(null);
+      void queueUserMount(null);
     },
     [],
   );
@@ -273,7 +296,7 @@ export const UserPage = memo(function UserPage({ urn }: { urn: string }) {
           </Button>
         </div>
       )}
-      <UserGate />
+      <UserGate key={urn} urn={urn} />
     </section>
   );
 });

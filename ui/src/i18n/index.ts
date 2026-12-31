@@ -18,6 +18,7 @@ const LOADERS: Record<Language, () => Promise<{ default: Messages }>> = {
   uk: () => import('./lang/uk'),
   de: () => import('./lang/de'),
   ar: () => import('./lang/ar'),
+  zh: () => import('./lang/zh'),
 };
 
 const AR_PLURAL_RULES = new Intl.PluralRules('ar');
@@ -107,6 +108,7 @@ export function selectPluralKey(
     if (rule === 'few') return few;
     return many;
   }
+  if (lang === 'zh') return many;
   return abs === 1 ? one : many;
 }
 

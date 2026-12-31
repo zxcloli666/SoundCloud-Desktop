@@ -123,4 +123,5 @@ export const offlineKo = {
   offNetCheck: '네트워크 확인',
   offDownloadedTitle: '다운로드됨',
   offDownloadedEmpty: '아직 다운로드한 트랙이 없습니다.',
+  offExportCached: '캐시 내보내기',
 };

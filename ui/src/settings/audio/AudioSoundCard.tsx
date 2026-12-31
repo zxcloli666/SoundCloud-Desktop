@@ -176,6 +176,9 @@ export const SoundCard = memo(function SoundCard() {
   const t = useT();
   const norm = useSlice('settings.core', (s) => s?.normalize_volume ?? true);
   const skipSilence = useSlice('settings.core', (s) => s?.skip_silence ?? false);
+  const noRemixes = useSlice('settings.core', (s) => s?.soundwave_no_remixes ?? false);
+  const volumeBoost200 = useSlice('settings.desktop', (s) => s?.volume_boost_200 ?? false);
+  const curVolume = useSlice('player.now', (n) => n?.volume ?? 100);
 
   return (
     <SettingsCard
@@ -204,6 +207,27 @@ export const SoundCard = memo(function SoundCard() {
           checked={skipSilence}
           label={t('stSkipSilence')}
           onChange={(next) => void rpc('settings.patch', { skip_silence: next }).catch(() => {})}
+        />
+      </SettingsRow>
+      <SettingsRow title={t('stVolumeBoost200')} desc={t('stVolumeBoost200Desc')}>
+        <Switch
+          checked={volumeBoost200}
+          label={t('stVolumeBoost200')}
+          onChange={(next) => {
+            void rpc('settings.desktop_patch', { volume_boost_200: next }).catch(() => {});
+            if (!next && curVolume > 150) {
+              void rpc('player.set_volume', { volume: 150 }).catch(() => {});
+            }
+          }}
+        />
+      </SettingsRow>
+      <SettingsRow title={t('homeNoRemixes')}>
+        <Switch
+          checked={noRemixes}
+          label={t('homeNoRemixes')}
+          onChange={(next) =>
+            void rpc('settings.patch', { soundwave_no_remixes: next }).catch(() => {})
+          }
         />
       </SettingsRow>
       <CrossfadeRows />

@@ -40,4 +40,5 @@ export const recognizeFr: Record<keyof typeof recognizeEn, string> = {
   recHistoryEmpty: 'Aucun titre reconnu pour le moment',
   recHistoryClear: 'Effacer',
   recHistoryRemove: "Retirer de l'historique",
+  recUploadFile: 'Reconnaître depuis un fichier audio',
 };

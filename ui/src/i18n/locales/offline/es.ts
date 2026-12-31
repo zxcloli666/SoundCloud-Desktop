@@ -126,4 +126,5 @@ export const offlineEs = {
   offNetCheck: 'Comprobar red',
   offDownloadedTitle: 'Descargados',
   offDownloadedEmpty: 'Aún no hay pistas descargadas.',
+  offExportCached: 'Exportar caché',
 };

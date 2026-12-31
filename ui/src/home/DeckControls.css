@@ -125,8 +125,12 @@
   display: none;
 }
 
-.deck-round .npb-vol:is(:hover, :focus-within) .npb-vol-pop {
+.deck-round .npb-vol:is(:hover, :focus-within, :has([data-dragging="true"])) .npb-vol-pop {
   display: block;
+}
+
+.dk-controls:has([data-dragging="true"]) {
+  user-select: none;
 }
 
 .deck-round .npb-sep {

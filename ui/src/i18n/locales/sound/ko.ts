@@ -66,4 +66,11 @@ export const soundKo = {
   sndEqPresetLimit: '프리셋은 최대 {count}개까지',
   sndRateReset: '1x로 초기화',
   sndPitchReset: '피치 초기화',
+  sndTrimTitle: '트랙 구간 자르기',
+  sndTrimStart: '시작',
+  sndTrimEnd: '끝',
+  sndTrimSetStart: '현재 위치로 시작 지점 설정',
+  sndTrimSetEnd: '현재 위치로 끝 지점 설정',
+  sndTrimReset: '자르기 초기화',
+  sndTrimRoomBypass: '함께 듣기 방에서는 비활성화됨',
 } as const;

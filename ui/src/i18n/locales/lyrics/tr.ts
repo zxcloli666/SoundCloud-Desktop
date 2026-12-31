@@ -84,4 +84,12 @@ export const lyricsTr: Record<keyof typeof lyricsEn, string> = {
   lySyncErrLowConfidence: 'Bu sözler sesle eşleştirilemedi',
   lySyncErrSave: 'Eşitlenen sözler kaydedilemedi',
   lySyncErrModelMissing: 'Eşitleme modeli indirilmedi',
+  lyQuoteCardTitle: 'Söz alıntı kartı',
+  lyQuoteCardSub: 'Görsel olarak paylaşmak için en fazla {max} satır seçin',
+  lyQuoteDownloadPng: 'PNG indir',
+  lyQuoteSelectHint: 'Soldan satır seçin',
+  lyQuoteStyleAurora: 'Aurora',
+  lyQuoteStyleObsidian: 'Obsidyen',
+  lyQuoteStyleEditorial: 'Kağıt',
+  lyQuoteStyleVinyl: 'Plak',
 };

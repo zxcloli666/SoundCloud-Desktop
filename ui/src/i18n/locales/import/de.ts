@@ -19,7 +19,7 @@ export const importDe = {
   impLinkPlaceholder: 'Spotify-, YouTube- oder Yandex Music-Link einfügen...',
   impUnknownLink: 'Link nicht erkannt',
   impTextPlaceholder: 'Artist - Titel\nArtist - Titel\n...',
-  impVkHint: 'VK-Playlist: Tracks markieren, kopieren, einfügen',
+  impVkHint: 'Füge dein VK Audio-Token ein, um gespeicherte Musik und Playlists zu laden.',
   impNamePlaceholder: 'Playlist-Name',
   impDefaultTitle: 'Importiert',
   impStart: 'Import starten',
@@ -281,4 +281,11 @@ export const importDe = {
   syncMobileIpRestrictedTitle: 'SoundCloud hat die Synchronisierung vorübergehend begrenzt',
   syncMobileIpRestrictedSub:
     'Für dein Netzwerk gilt ein Limit. Versuche es später oder wechsle Netzwerk/VPN.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'Aus Spotify per OAuth-Token importieren',
+  impSpotifyHint: 'Füge dein Spotify Bearer-Token ein, um Likes und private Playlists zu laden.',
+  impSpotifyTokenPlaceholder: 'Spotify OAuth-Token',
+  impVkTitle: 'Aus VK Music per Token importieren',
+  impVkTokenPlaceholder: 'VK Access-Token',
 };

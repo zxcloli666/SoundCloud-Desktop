@@ -6,9 +6,11 @@ import {
   ArrowUpToLineIcon,
   BanIcon,
   CopyIcon,
+  copyCoverImage,
   DiscIcon,
   DislikeIcon,
   DownloadIcon,
+  ExpandIcon,
   HardDriveIcon,
   HeartIcon,
   ImageIcon,
@@ -21,6 +23,7 @@ import {
   MenuSeparator,
   MomentsIcon,
   MusicNoteIcon,
+  openCoverLightbox,
   PinIcon,
   PlayIcon,
   PlaylistAddIcon,
@@ -30,7 +33,7 @@ import {
   TrashIcon,
   UserIcon,
 } from '../ui';
-import { runItem } from './contextMenuActions';
+import { closeMenu, runItem } from './contextMenuActions';
 
 function renderIcon(icon: MenuIcon, active: boolean): ReactNode {
   switch (icon) {
@@ -115,7 +118,9 @@ export const ContextMenuContent = memo(function ContextMenuContent({
 }: {
   menu: ContextMenuView;
 }) {
+  const t = useT();
   const cover = imageProxyUrl(menu.header.cover_raw, 't200x200');
+  const fullCover = imageProxyUrl(menu.header.cover_raw, 't500x500');
   return (
     <>
       <div className="tcm-head">
@@ -136,6 +141,47 @@ export const ContextMenuContent = memo(function ContextMenuContent({
           ))}
         </Fragment>
       ))}
+      {fullCover && (
+        <>
+          <MenuSeparator />
+          <button
+            type="button"
+            role="menuitem"
+            data-ui="menu-item"
+            data-menu-id="cover-view-full"
+            className="ui-menu__item"
+            onClick={() => {
+              closeMenu();
+              openCoverLightbox({
+                src: fullCover,
+                title: menu.header.title,
+                subtitle: menu.header.subtitle ?? undefined,
+              });
+            }}
+          >
+            <span className="ui-menu__icon">
+              <ExpandIcon size={14} />
+            </span>
+            <span className="ui-menu__label">{t('coverViewFull')}</span>
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            data-ui="menu-item"
+            data-menu-id="cover-copy-image"
+            className="ui-menu__item"
+            onClick={() => {
+              closeMenu();
+              void copyCoverImage(fullCover);
+            }}
+          >
+            <span className="ui-menu__icon">
+              <CopyIcon size={14} />
+            </span>
+            <span className="ui-menu__label">{t('coverCopyImage')}</span>
+          </button>
+        </>
+      )}
     </>
   );
 });

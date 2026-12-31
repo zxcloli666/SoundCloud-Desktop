@@ -272,4 +272,12 @@ export const importKo = {
   syncMobileIpRestrictedTitle: 'SoundCloud가 이 네트워크의 동기화를 일시 제한했습니다',
   syncMobileIpRestrictedSub:
     '네트워크 제한이 걸렸습니다. 나중에 다시 시도하거나 네트워크/VPN을 바꾸세요.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'OAuth 토큰으로 Spotify에서 가져오기',
+  impSpotifyHint:
+    '좋아요한 곡과 비공개 플레이리스트를 불러오려면 Spotify Bearer 토큰을 붙여넣으세요.',
+  impSpotifyTokenPlaceholder: 'Spotify OAuth 토큰',
+  impVkTitle: '토큰으로 VK Music에서 가져오기',
+  impVkTokenPlaceholder: 'VK 액세스 토큰',
 } as const;

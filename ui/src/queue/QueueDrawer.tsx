@@ -30,10 +30,12 @@ const SIDEBAR_COLLAPSED = 68;
 
 function useQueueDock(open: boolean): boolean {
   const collapsed = useSlice('settings.desktop', (s) => s?.sidebar_collapsed ?? false);
+  const pinned = useSlice('settings.desktop', (s) => s?.queue_panel_pinned ?? false);
   const chatDocked = useChatDockWidth();
   const vw = useViewportWidth();
   const sidebar = collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED;
-  const beside = vw - sidebar - chatDocked - QUEUE_DOCK_WIDTH >= PAGE_MIN_WIDTH;
+  const minPage = pinned ? 360 : PAGE_MIN_WIDTH;
+  const beside = vw - sidebar - chatDocked - QUEUE_DOCK_WIDTH >= minPage;
   const dockWidth = open && beside ? QUEUE_DOCK_WIDTH : 0;
   const overlayWidth =
     Math.round(Math.min(QUEUE_OVERLAY_MAX, Math.max(QUEUE_OVERLAY_MIN, vw * 0.25))) +

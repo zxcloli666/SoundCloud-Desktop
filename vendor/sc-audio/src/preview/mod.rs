@@ -1,3 +1,4 @@
+mod pending;
 mod state;
 
 use std::sync::Arc;
@@ -10,7 +11,10 @@ use tokio::task;
 
 use crate::analyser::AnalyserBuffer;
 use crate::clock::OutputFormat;
-use crate::decode::{Input, StartAt, create_player};
+use crate::decode::{
+    ActiveSource, AnalysisCache, Input, StartAt, create_player, read_cached_gain,
+    resolve_gain_checked,
+};
 use crate::engine::Core;
 use crate::error::Error;
 use crate::sound::Sound;
@@ -51,21 +55,56 @@ impl Preview {
     }
 
     pub async fn play(&self, input: Input, request: PreviewRequest) -> Result<u64, Error> {
+        self.play_track(input, request, None).await
+    }
+
+    pub async fn play_track(
+        &self,
+        input: Input,
+        request: PreviewRequest,
+        track: Option<&str>,
+    ) -> Result<u64, Error> {
+        let volume = request.volume;
+        self.play_with_volume(input, request, track, || volume)
+            .await
+    }
+
+    pub async fn play_with_volume(
+        &self,
+        input: Input,
+        request: PreviewRequest,
+        track: Option<&str>,
+        volume: impl FnOnce() -> f64,
+    ) -> Result<u64, Error> {
         let core = &self.core;
-        if request.generation < core.preview.lock().unwrap().generation() {
-            return Ok(0);
-        }
+        let active = {
+            let mut preview = core
+                .preview
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner);
+            if request.generation < preview.generation() {
+                return Ok(0);
+            }
+            let Some(active) = preview.pending.begin(request.generation) else {
+                return Ok(0);
+            };
+            active
+        };
         let source = input.resolve().await?;
 
         let mixer = core.mixer.lock().unwrap().clone();
         let format = OutputFormat::unpack(core.output_format.load(Ordering::Relaxed));
-        let sound = Sound {
-            eq: core.sound.lock().unwrap().eq.clone(),
-            ..Sound::new()
+        let sound = {
+            let current = core.sound.lock().unwrap();
+            Sound {
+                eq: current.eq.clone(),
+                eq_gen: current.eq_gen.clone(),
+                ..Sound::new()
+            }
         };
-        let target = (request.volume as f32).clamp(0.0, 2.0);
+
         let fade_in_ms = request.fade_in_ms.max(request.crossfade_ms);
-        let initial = if fade_in_ms > 0 { MIN_STEP } else { target };
+
         let start_ms = request.start_ms;
         let start_at = if start_ms > 0 {
             StartAt::BestEffort(Duration::from_millis(start_ms))
@@ -73,15 +112,37 @@ impl Preview {
             StartAt::Zero
         };
         let unity = Arc::new(AtomicU64::new(1.0f64.to_bits()));
-        let unity_gain = Arc::new(AtomicU32::new(1.0f32.to_bits()));
-        let (player, stream, started_ms) = task::spawn_blocking(move || {
+        let normalize = track.is_some() && core.normalization_enabled.load(Ordering::Relaxed);
+        let cache = core
+            .cache_dir
+            .clone()
+            .zip(track)
+            .map(|(dir, urn)| AnalysisCache::new(dir, urn.to_owned()));
+        let weak = Arc::downgrade(&active);
+        let built = task::spawn_blocking(move || {
+            let current = || {
+                weak.upgrade()
+                    .is_some_and(|flag| flag.load(Ordering::Acquire))
+            };
+            let gain = match (&source, normalize) {
+                (ActiveSource::Bytes(bytes), true) => {
+                    resolve_gain_checked(bytes, cache.as_ref(), current)?
+                }
+                (ActiveSource::Stream(_), true) => {
+                    cache.as_ref().and_then(read_cached_gain).unwrap_or(1.0)
+                }
+                (_, false) => 1.0,
+            };
+            if !current() {
+                return Err(Error::Superseded);
+            }
             let built = create_player(
                 &source,
                 &mixer,
                 format,
                 unity,
-                initial,
-                unity_gain,
+                0.0,
+                Arc::new(AtomicU32::new(gain.to_bits())),
                 true,
                 sound,
                 AnalyserBuffer::new(),
@@ -94,18 +155,34 @@ impl Preview {
             Ok::<_, Error>((built.player, built.stream, started_ms))
         })
         .await
-        .map_err(|error| Error::Task(error.to_string()))??;
+        .map_err(|error| Error::Task(error.to_string()))?;
+        let (player, stream, started_ms) = match built {
+            Err(Error::Superseded) => return Ok(0),
+            result => result?,
+        };
+        let target = (volume() as f32).clamp(0.0, 2.0);
+        let initial = if fade_in_ms > 0 {
+            MIN_STEP.min(target)
+        } else {
+            target
+        };
 
-        let mut preview = core.preview.lock().unwrap();
-        if request.generation < preview.generation() {
+        let mut preview = core
+            .preview
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        if !active.load(Ordering::Acquire) {
             if let Some(stream) = stream {
                 stream.shutdown();
             }
             player.stop();
             return Ok(0);
         }
+        player.set_volume(initial);
         player.play();
         preview.start(player, &request, initial, target, started_ms);
+        drop(preview);
+        core.wake_supervisor();
         Ok(started_ms)
     }
 

@@ -11,10 +11,14 @@ export const ImportSourceIcon = memo(function ImportSourceIcon({
 }) {
   switch (kind) {
     case 'ym_likes':
+    case 'spotify_likes':
+    case 'vk_likes':
       return <HeartIcon size={size} />;
     case 'youtube':
       return <YoutubeIcon size={size} />;
     case 'spotify':
+    case 'spotify_playlist':
+    case 'vk_playlist':
       return <MusicNoteIcon size={size} />;
     case 'text':
       return <FileTextIcon size={size} />;

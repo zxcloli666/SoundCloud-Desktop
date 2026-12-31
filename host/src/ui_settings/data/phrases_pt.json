@@ -1471,5 +1471,122 @@
     "conectar apple",
     "login alternativo",
     "desvincular conta"
+  ],
+  "settings.keepWebview": [
+    "manter na memória",
+    "manter WebView",
+    "abrir mais rápido",
+    "memória em segundo plano",
+    "evitar descarregar interface"
+  ],
+  "hotkeys.actions.dislike": [
+    "Não gosto",
+    "atalho de dislike",
+    "polegar para baixo",
+    "rejeitar faixa",
+    "tecla de dislike"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Adicionar à playlist",
+    "atalho de playlist",
+    "salvar música",
+    "escolher playlist",
+    "adicionar faixa"
+  ],
+  "settings.trayLeftClick": [
+    "clique esquerdo bandeja",
+    "clicar ícone da bandeja",
+    "bandeja abre mini player",
+    "bandeja abre janela principal",
+    "ação clique bandeja",
+    "comportamento da bandeja"
+  ],
+  "hotkeys.actions.equalizer": [
+    "atalho equalizador",
+    "tecla eq",
+    "alternar equalizador tecla",
+    "atalho global equalizador",
+    "abrir equalizador pelo teclado",
+    "combinação equalizador"
+  ],
+  "settings.disableLocalHotkeys": [
+    "desativar atalhos internos",
+    "desligar atalhos no app",
+    "teclas locais desativadas",
+    "espaço não pausar",
+    "atalhos da janela desativados",
+    "sem atalhos dentro do app"
+  ],
+  "settings.volumeBoost200": [
+    "volume 200 por cento",
+    "aumentar volume além de 100",
+    "boost de volume",
+    "som mais alto",
+    "amplificar faixas baixas",
+    "dobro de volume"
+  ],
+  "settings.soundwaveNoRemixes": [
+    "sem remixes na onda",
+    "pular remixes",
+    "ocultar remixes minha onda",
+    "apenas faixas originais",
+    "excluir edits e bootlegs",
+    "filtrar remixes"
+  ],
+  "settings.miniPlayerKaraoke": [
+    "karaokê mini player",
+    "letra no mini player",
+    "linha de letra sincronizada",
+    "mostrar letra janela pequena",
+    "mini player com letras",
+    "barra de letra flutuante"
+  ],
+  "settings.hideClickThroughBorder": [
+    "ocultar borda atravessar cliques",
+    "remover contorno mini player",
+    "sem moldura no modo jogo",
+    "borda tracejada overlay",
+    "esconder linha da borda",
+    "overlay sem contorno"
+  ],
+  "settings.showStarsBackground": [
+    "fundo estrelado",
+    "estrelas animadas no fundo",
+    "céu estrelado",
+    "partículas de estrelas",
+    "efeito espacial fundo",
+    "estrelas brilhando"
+  ],
+  "settings.hideFlowdeckSides": [
+    "ocultar laterais flowdeck",
+    "apenas capa central",
+    "esconder capas vizinhas",
+    "flowdeck sem cartões laterais",
+    "capa única na tela inicial",
+    "limpar laterais do flowdeck"
+  ],
+  "settings.queuePanelPinned": [
+    "fixar painel da fila",
+    "manter fila aberta",
+    "barra lateral de fila fixa",
+    "não fechar fila automaticamente",
+    "fila sempre visível",
+    "prender painel de fila"
+  ],
+  "settings.lyricsVisualizerStyle": [
+    "estilo visualizador de letras",
+    "visualizador trap nation",
+    "barras de frequência",
+    "mudar espectro das letras",
+    "animação atrás da letra",
+    "visualizador circular"
+  ],
+  "settings.searchTilesAlwaysShowLabels": [
+    "rótulos blocos de busca",
+    "sempre mostrar gêneros",
+    "títulos visíveis sem passar mouse",
+    "nomes nos cards de busca",
+    "legendas dos blocos explorar",
+    "mostrar texto sempre na busca"
   ]
 }

@@ -21,6 +21,8 @@ export const TagPicker = memo(function TagPicker({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const retryAfterPick = useRef(false);
   const aliveRef = useRef(true);
   const busyRef = useRef(false);
   const onPickRef = useRef(onPick);
@@ -28,30 +30,33 @@ export const TagPicker = memo(function TagPicker({
   const requestIdRef = useRef(0);
 
   onPickRef.current = onPick;
-  busyRef.current = busy;
 
   useEffect(() => {
     aliveRef.current = true;
     return () => {
       aliveRef.current = false;
+      requestIdRef.current++;
     };
   }, []);
 
   const load = useCallback((force: boolean) => {
-    if (!force && busyRef.current) return;
+    if (busyRef.current) {
+      retryAfterPick.current ||= force;
+      return;
+    }
     lastLoadedAtRef.current = Date.now();
     const reqId = ++requestIdRef.current;
     void rpc('ui.tags_my_list')
       .then((res) => {
         if (!aliveRef.current || reqId !== requestIdRef.current) return;
-        if (!force && busyRef.current) return;
+        setFailed(false);
         setUnlocked(res.unlocked);
         setActiveId(res.active_tag_id);
         onPickRef.current?.(res.unlocked.find((item) => item.id === res.active_tag_id) ?? null);
         setLoaded(true);
       })
       .catch(() => {
-        if (aliveRef.current && reqId === requestIdRef.current) setLoaded(true);
+        if (aliveRef.current && reqId === requestIdRef.current) setFailed(true);
       });
   }, []);
 
@@ -74,26 +79,41 @@ export const TagPicker = memo(function TagPicker({
     }
   }, [refreshKey, load]);
 
-  if (!loaded) return null;
+  const retry = failed && (
+    <button type="button" className="sc-tag-picker__btn" onClick={() => load(true)}>
+      {t('retry')}
+    </button>
+  );
+  if (!loaded || (failed && !unlocked.length)) return retry || null;
   if (unlocked.length === 0) {
     if (!showEmptyHint) return null;
     return <div className="sc-tag-picker__empty">{t('shopPickerEmpty')}</div>;
   }
 
   const pick = (tagId: string | null) => {
-    if (busy || tagId === activeId) return;
-    requestIdRef.current += 1;
+    if (busyRef.current || tagId === activeId) return;
+    busyRef.current = true;
+    const request = ++requestIdRef.current;
+    setFailed(false);
     setBusy(true);
     void rpc('ui.tags_set_active', { tag_id: tagId })
       .then((updated) => {
-        if (!aliveRef.current) return;
+        if (!aliveRef.current || request !== requestIdRef.current) return;
         const nextId = updated?.active_tag_id ?? null;
         setActiveId(nextId);
         onPickRef.current?.(unlocked.find((item) => item.id === nextId) ?? null);
       })
-      .catch(() => {})
+      .catch(() => {
+        if (aliveRef.current && request === requestIdRef.current) setFailed(true);
+      })
       .finally(() => {
-        if (aliveRef.current) setBusy(false);
+        if (!aliveRef.current || request !== requestIdRef.current) return;
+        busyRef.current = false;
+        setBusy(false);
+        if (retryAfterPick.current) {
+          retryAfterPick.current = false;
+          load(true);
+        }
       });
   };
 
@@ -103,17 +123,20 @@ export const TagPicker = memo(function TagPicker({
         <button
           type="button"
           className="sc-tag-picker__btn"
+          aria-pressed={activeId === null}
           data-active={activeId === null}
           disabled={busy}
           onClick={() => pick(null)}
         >
           {t('shopNoTag')}
         </button>
+        {retry}
         {unlocked.map((tag) => (
           <button
             key={tag.id}
             type="button"
             className="sc-tag-picker__btn"
+            aria-pressed={activeId === tag.id}
             data-active={activeId === tag.id}
             disabled={busy}
             onClick={() => pick(tag.id)}

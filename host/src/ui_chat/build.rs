@@ -194,6 +194,7 @@ pub(crate) fn build_relogin(app: &App, local: &LocalState) -> ChatReloginUiView 
             ProviderPhase::Starting => LoginPhase::Starting,
             ProviderPhase::Waiting => LoginPhase::Waiting,
             ProviderPhase::Done => LoginPhase::Done,
+            ProviderPhase::MergePending | ProviderPhase::Conflict => LoginPhase::Failed,
             ProviderPhase::Failed => {
                 if provider.keychain.is_some() {
                     LoginPhase::Keychain
@@ -201,15 +202,30 @@ pub(crate) fn build_relogin(app: &App, local: &LocalState) -> ChatReloginUiView 
                     LoginPhase::Failed
                 }
             }
-            _ => LoginPhase::Idle,
+            ProviderPhase::Idle => LoginPhase::Idle,
         };
-        let error = provider.login_error.or_else(|| {
-            provider.error.map(|m| LoginError {
-                kind: LoginErrorKind::Failed,
-                message: Some(m),
-                retry_after_s: None,
+        let error = provider
+            .login_error
+            .or_else(|| {
+                provider.error.map(|m| LoginError {
+                    kind: LoginErrorKind::Failed,
+                    message: Some(m),
+                    retry_after_s: None,
+                })
             })
-        });
+            .or_else(|| {
+                matches!(
+                    provider.phase,
+                    ProviderPhase::MergePending | ProviderPhase::Conflict
+                )
+                .then(|| LoginError {
+                    kind: LoginErrorKind::Failed,
+                    message: Some(
+                        "Sign in with the same account linked to this profile".to_owned(),
+                    ),
+                    retry_after_s: None,
+                })
+            });
         return ChatReloginUiView {
             phase,
             stage: None,

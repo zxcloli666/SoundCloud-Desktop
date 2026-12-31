@@ -179,7 +179,16 @@ impl AlbumController {
             set_if_changed(&s.play, build_play_view(store, &playable_urns));
         }
         if dirty.like {
-            set_if_changed(&s.like, build_like_view(store, pl_urn.as_deref(), false));
+            let like_view = if pl_urn.is_some() {
+                build_like_view(store, pl_urn.as_deref(), false)
+            } else {
+                CollectionLikeView {
+                    urn: Some(id.clone()),
+                    liked: library.is_catalog_album_liked(&id),
+                    count: None,
+                }
+            };
+            set_if_changed(&s.like, like_view);
         }
         if dirty.main {
             let total = available.len() + wanted.len();

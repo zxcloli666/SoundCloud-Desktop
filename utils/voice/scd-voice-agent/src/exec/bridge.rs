@@ -90,6 +90,7 @@ fn lang_code(language: Language) -> &'static str {
         Language::Uk => "uk",
         Language::De => "de",
         Language::Ar => "ar",
+        Language::Zh => "zh",
     }
 }
 

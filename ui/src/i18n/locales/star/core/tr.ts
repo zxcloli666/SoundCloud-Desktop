@@ -145,4 +145,11 @@ export const starCoreTr = {
   spContinuePaidBindSub: 'Bağlama {price}, sonraki yenileme {date}. Ödenen günler korunur.',
   spContinuePrepaySub: '{date} tarihine kadar ödenen günler korunur, +1 ay eklenir.',
   spContinueChooseSub: 'Yeni bir ödeme yöntemi seçin. {date} tarihine kadar ödenen günler korunur.',
+  spPromoBonusTagChip: '+ rastgele etiket',
+  spPromoBonusLineLabel: 'Kampanya bonusu',
+  spPromoBonusLineValue: 'Rastgele etiket',
+  spPromoBonusDroppedTitle: 'Kampanya bonus etiketi',
+  spPromoBonusOpenStyle: 'Profil stilini aç',
+  spPromoBonusFallbackDays: '+{days} gün STAR',
+  spPromoBonusFallbackHint: 'Bu kampanyadaki tüm etiketler koleksiyonunda var.',
 };

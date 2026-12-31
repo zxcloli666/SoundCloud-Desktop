@@ -1485,5 +1485,122 @@
     "yedek giriş",
     "hızlı giriş",
     "bağlantıyı kes"
+  ],
+  "settings.keepWebview": [
+    "bellekte tut",
+    "WebView koru",
+    "hızlı açılış",
+    "arka plan belleği",
+    "arayüzü koru"
+  ],
+  "hotkeys.actions.dislike": [
+    "Beğenme",
+    "beğenme kısayolu",
+    "başparmak aşağı",
+    "şarkıyı reddet",
+    "beğenme tuşu"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Çalma listesine ekle",
+    "liste kısayolu",
+    "şarkıyı kaydet",
+    "liste seç",
+    "parça ekle"
+  ],
+  "settings.trayLeftClick": [
+    "tepsi sol tık",
+    "tepsi simgesine tıkla",
+    "tepsiden mini oynatıcı aç",
+    "tepsiden ana pencere aç",
+    "sistem tepsisi tıklama",
+    "tepsi tıklama davranışı"
+  ],
+  "hotkeys.actions.equalizer": [
+    "ekolayzer kısayolu",
+    "eq tuş ataması",
+    "ekolayzeri tuşla aç",
+    "global ekolayzer kısayolu",
+    "ekolayzer aç kapat tuşu",
+    "ses ekolayzer kısayol"
+  ],
+  "settings.disableLocalHotkeys": [
+    "uygulama içi kısayolları kapat",
+    "yerel kısayolları devre dışı bırak",
+    "pencere içi klavye kısayolları",
+    "boşluk tuşu duraklatmasın",
+    "kısayol çakışmasını kapat",
+    "yerel tuşları kapat"
+  ],
+  "settings.volumeBoost200": [
+    "ses yükseltme 200",
+    "yüzde 200 ses",
+    "sesi daha çok aç",
+    "100 üzeri ses",
+    "kısık parçaları yükselt",
+    "ses güçlendirici"
+  ],
+  "settings.soundwaveNoRemixes": [
+    "dalgamda remiks yok",
+    "remiksleri atla",
+    "remiksleri gizle",
+    "sadece orijinal şarkılar",
+    "remiks filtresi dalgam",
+    "editleri hariç tut"
+  ],
+  "settings.miniPlayerKaraoke": [
+    "mini oynatıcı karaoke",
+    "mini oynatıcıda şarkı sözü",
+    "küçük pencerede sözler",
+    "senkronize söz mini pencere",
+    "mini oynatıcı satır sözü",
+    "yüzen şarkı sözleri"
+  ],
+  "settings.hideClickThroughBorder": [
+    "tıklama geçiş kenarlığı gizle",
+    "mini oynatıcı çerçevesini kaldır",
+    "oyun modu kenarlık yok",
+    "kesikli çizgiyi gizle",
+    "şeffaf tıklama sınırı",
+    "overlay kenarlığını kapat"
+  ],
+  "settings.showStarsBackground": [
+    "yıldızlı arka plan",
+    "arka planda yıldızlar",
+    "uzay efekti",
+    "hareketli yıldızlar",
+    "gece gökyüzü arka planı",
+    "parlayan yıldızlar"
+  ],
+  "settings.hideFlowdeckSides": [
+    "flowdeck yan kartları gizle",
+    "sadece orta kapak",
+    "yan kapakları kaldır",
+    "komşu parça önizlemesi gizle",
+    "tek kapak flowdeck",
+    "sade flowdeck görünümü"
+  ],
+  "settings.queuePanelPinned": [
+    "sıra panelini sabitle",
+    "sırayı hep açık tut",
+    "kenar çubuğu sırası sabit",
+    "otomatik kapanmasın sıra",
+    "çalma sırasını sabitle",
+    "yan sıra paneli"
+  ],
+  "settings.lyricsVisualizerStyle": [
+    "görselleştirici stili",
+    "trap nation stili",
+    "frekans çubukları",
+    "söz arka plan animasyonu",
+    "spektrum görünümü",
+    "yuvarlak görselleştirici"
+  ],
+  "settings.searchTilesAlwaysShowLabels": [
+    "arama kutusu etiketleri",
+    "tür adlarını hep göster",
+    "üzerine gelmeden etiketler",
+    "arama kartı başlıkları",
+    "keşfet kutusu yazıları",
+    "etiketler her zaman görünür"
   ]
 }

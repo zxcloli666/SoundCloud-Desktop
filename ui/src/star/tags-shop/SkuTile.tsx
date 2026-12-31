@@ -5,6 +5,7 @@ import { CustomTagPill } from '../../tags/UserTagBadge';
 import { CheckIcon, ClockIcon, SparklesIcon } from '../../ui';
 import { type CatalogDensity, isExclusiveSku, isSoldOutSku } from './catalogLogic';
 import { formatCatalogPrice, formatTimeLeft, rarityLabelKey } from './format';
+import { DiscordRolePill, isDiscordRoleRarity, StarBonusPill } from './TagPerksBadges';
 
 export const SkuTile = memo(function SkuTile({
   sku,
@@ -73,6 +74,17 @@ export const SkuTile = memo(function SkuTile({
           style={sku.style}
           compact={compact}
         />
+        {((!sku.owned && sku.sale_mode !== 'case_only' && (sku.star_bonus_days ?? 0) > 0) ||
+          isDiscordRoleRarity(sku.rarity)) && (
+          <div className="ts-tile__perks">
+            {!sku.owned && sku.sale_mode !== 'case_only' && (
+              <StarBonusPill days={sku.star_bonus_days ?? 0} compact={compact} />
+            )}
+            {isDiscordRoleRarity(sku.rarity) && (
+              <DiscordRolePill rarity={sku.rarity} compact={compact} />
+            )}
+          </div>
+        )}
       </div>
 
       <div className="ts-tile__foot">

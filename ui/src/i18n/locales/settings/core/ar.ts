@@ -37,6 +37,8 @@ export const settingsCoreAr = {
   stCloseButton: 'زر الإغلاق',
   stCloseTray: 'الإخفاء في شريط النظام',
   stCloseQuit: 'إنهاء التطبيق',
+  stKeepWebview: 'إبقاء الواجهة في الذاكرة عند التصغير',
+  stKeepWebviewDesc: 'تفتح النافذة أسرع ولكنها تستهلك ذاكرة أكبر.',
   stNotifications: 'الإشعارات',
   stShowErrorToasts: 'إظهار إشعارات الأخطاء',
   stShowErrorToastsDesc:

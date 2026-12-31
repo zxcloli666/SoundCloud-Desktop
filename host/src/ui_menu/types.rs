@@ -48,6 +48,54 @@ pub struct OpenPlaylistMenuArgs {
     pub above: Option<bool>,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct OpenAlbumMenuArgs {
+    pub id: String,
+    pub x: f64,
+    pub y: f64,
+    #[serde(default)]
+    #[ts(optional)]
+    pub above: Option<bool>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub title: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub artist: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub cover_raw: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub sc_playlist_urn: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case")]
+pub enum ArtistMenuKind {
+    Artist,
+    User,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct OpenArtistMenuArgs {
+    pub id: String,
+    pub kind: ArtistMenuKind,
+    pub x: f64,
+    pub y: f64,
+    #[serde(default)]
+    #[ts(optional)]
+    pub above: Option<bool>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub name: Option<String>,
+    #[serde(default)]
+    #[ts(optional)]
+    pub avatar_raw: Option<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub struct RunMenuArgs {

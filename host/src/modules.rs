@@ -109,6 +109,7 @@ pub fn register(
     )?;
     let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
     crate::news::register(app, &store, &net, &settings, setup.news)?;
+    crate::promos::register(app, net.net.clone());
     crate::recap::register(app, net.api.clone());
     let storage = setup.bases.storage.clone();
     let playback = playback::register(
@@ -155,6 +156,7 @@ pub fn register(
             settings: settings.clone(),
             netcheck: net.netcheck,
             cache: playback.cache.clone(),
+            audio: playback.audio.clone(),
         },
     )?;
     import::register(
@@ -199,7 +201,6 @@ pub fn register(
     } else {
         None
     };
-    tray::register_playlist_picker(app);
     let started_hidden = Arc::new(AtomicBool::new(false));
     let (tray, tray_task) = if capabilities.tray {
         let (tray, task) = tray::register(
@@ -219,6 +220,7 @@ pub fn register(
     } else {
         (None, None)
     };
+    tray::register_playlist_picker(app, tray.clone());
     let version = app.config().version.clone();
     let chats = chat::register(
         app,
@@ -248,9 +250,12 @@ pub fn register(
         },
     ));
     let voice_api = net.api.clone();
-    let align_auth = net.auth.clone();
-    let mut room_deps =
-        sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
+    let mut room_deps = sc_rooms::Deps::new(
+        net.api.clone(),
+        net.auth.clone(),
+        playback.player.clone(),
+        settings.clone(),
+    );
     room_deps.chat = Some(chats.chat);
     let rooms = sc_rooms::register(app, room_deps);
     let cold_ref = ColdRefLink::default();
@@ -276,20 +281,23 @@ pub fn register(
     })?;
     capturing_cold.store(false, Ordering::Relaxed);
     let voice_net = net.net.clone();
-    let align_net = net.net.clone();
-    let (lyrics_align, align_tasks) = scd_lyrics_align::register(
-        app,
-        scd_lyrics_align::Deps {
-            net: align_net,
-            auth: align_auth,
-            cache: playback.cache.clone(),
-            local: playback.local.clone(),
-            lyrics: playback.lyrics.clone(),
-            desktop: desktop.clone(),
-            storage_base: storage.clone(),
-            models_root: None,
-        },
-    );
+    let (lyrics_align, align_tasks) = if capabilities.lyrics_align {
+        scd_lyrics_align::register(
+            app,
+            scd_lyrics_align::Deps {
+                net: net.net.clone(),
+                auth: net.auth.clone(),
+                cache: playback.cache.clone(),
+                local: playback.local.clone(),
+                lyrics: playback.lyrics.clone(),
+                desktop: desktop.clone(),
+                storage_base: storage.clone(),
+                models_root: None,
+            },
+        )
+    } else {
+        scd_lyrics_align::register_disabled(app)
+    };
     tasks.extend(align_tasks);
     let miniplayer = if capabilities.miniplayer {
         let (miniplayer, task) = miniplayer::register(app, desktop.clone());

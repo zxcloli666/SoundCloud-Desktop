@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../../core';
 import type { RoomSuggestTrackView } from '../../core/gen/rpc';
+import { latestRequest } from '../../core/latestRequest';
 import { ProfileScope } from '../../core/profile';
 import { useT } from '../../i18n';
 import { imageProxyUrl, ListPlusIcon, LoaderIcon, MusicNoteIcon, SearchIcon } from '../../ui';
@@ -20,19 +21,30 @@ const SuggestSearch = memo(function SuggestSearch() {
   const searching = useSlice('ui.chat_room_suggest', (s) => s?.searching ?? false);
   const results = useSlice('ui.chat_room_suggest', (s) => s?.results);
   const timerRef = useRef<number | null>(null);
-  const tracks = results ?? [];
-  const ready = query.trim().length >= 2;
+  const [request] = useState(latestRequest);
+  const [draft, setDraft] = useState(query);
+  const [failed, setFailed] = useState(false);
+  const ready = Array.from(draft.trim()).length >= 2;
+  const waiting = ready && !failed && (draft !== query || searching);
+  const tracks = ready && !waiting && !failed ? (results ?? []) : [];
 
   useEffect(() => {
     return () => {
+      request.invalidate();
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [request]);
 
   const onChange = (value: string) => {
+    setDraft(value);
+    setFailed(false);
+    request.invalidate();
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
     timerRef.current = window.setTimeout(() => {
-      void rpc('ui.chat_room_suggest_query', { query: value }).catch(() => {});
+      const current = request.start();
+      void rpc('ui.chat_room_suggest_query', { query: value }).catch(() => {
+        if (current()) setFailed(true);
+      });
     }, 220);
   };
 
@@ -42,12 +54,12 @@ const SuggestSearch = memo(function SuggestSearch() {
         <SearchIcon size={14} />
         <input
           autoFocus
-          defaultValue={query}
+          value={draft}
           onChange={(e) => onChange(e.target.value)}
           placeholder={t('chRmSuggestSearch')}
           className="ch-rm-sug-input"
         />
-        {ready && searching && <LoaderIcon size={13} className="ch-bg-spin" />}
+        {waiting && <LoaderIcon size={13} className="ch-bg-spin" />}
       </label>
       <div className="ch-rm-sug-list">
         {tracks.map((track: RoomSuggestTrackView) => {
@@ -71,7 +83,7 @@ const SuggestSearch = memo(function SuggestSearch() {
             </button>
           );
         })}
-        {ready && !searching && tracks.length === 0 && (
+        {ready && !waiting && tracks.length === 0 && (
           <p className="ch-rm-sug-empty">{t('chRmSuggestEmpty')}</p>
         )}
       </div>

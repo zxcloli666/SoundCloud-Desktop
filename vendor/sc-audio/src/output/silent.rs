@@ -119,8 +119,16 @@ impl Output {
                     let seek_seq_before = clock.seek_seq.load(Ordering::Acquire);
                     let source_before =
                         f64::from_bits(clock.source_pos_bits.load(Ordering::Relaxed));
-                    render.fill(&mut buf);
+                    let metrics = render.fill_measured(&mut buf, Some(&hooks.wav_tap));
                     let done_at = Instant::now();
+                    hooks.stats.record_callback(
+                        step.buffer_frames as u64,
+                        done_at.saturating_duration_since(cb_at).as_micros() as u64,
+                        metrics.peak_l,
+                        metrics.peak_r,
+                        metrics.limiter_gr_db,
+                        metrics.clips,
+                    );
                     if done_at > play_at {
                         grid_at += done_at.saturating_duration_since(play_at);
                         cb_at = done_at;

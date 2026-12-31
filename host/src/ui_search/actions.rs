@@ -20,7 +20,7 @@ pub async fn mount(app: App, args: SearchMountArgs) -> Result<(), RpcError> {
                 "preview.stop",
                 PlayerPreviewStop {
                     fade_ms: 200,
-                    kind: None,
+                    kind: Some(sc_player::PlayerPreviewKind::Moment),
                 },
             )
             .await;
@@ -69,6 +69,7 @@ pub async fn more(app: App, args: SearchMoreArgs) -> Result<(), RpcError> {
             user: None,
         },
         SearchMoreScope::Lyrics => ListKey::SearchLyrics { q },
+        SearchMoreScope::Playlists => ListKey::SearchPlaylists { q, user: None },
     };
     library.more(&key);
     Ok(())
@@ -128,6 +129,10 @@ pub async fn retry(app: App, args: SearchRetryArgs) -> Result<(), RpcError> {
             library.refresh(&strip_key(SearchSource::Catalog, StripKind::Albums, &q));
         }
         SearchRetryScope::Playlists => {
+            library.refresh(&ListKey::SearchPlaylists {
+                q: q.clone(),
+                user: None,
+            });
             library.refresh(&strip_key(SearchSource::Catalog, StripKind::Playlists, &q));
         }
         SearchRetryScope::Vibe => {

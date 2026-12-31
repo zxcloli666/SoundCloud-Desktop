@@ -124,4 +124,5 @@ export const offlineTr = {
   offNetCheck: 'Ağ kontrolü',
   offDownloadedTitle: 'İndirilenler',
   offDownloadedEmpty: 'Henüz indirilen parça yok.',
+  offExportCached: 'Önbelleği dışa aktar',
 };

@@ -93,7 +93,7 @@ export const starManageUk: Record<keyof typeof starManageEn, string> = {
   spSourceOther: 'Інше',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord не прив’язано',
-  spDiscordLinkHint: 'Прив’яжіть Discord для ролі STAR і синхронізації з Boosty',
+  spDiscordLinkHint: 'Прив’яжіть Discord для ролей STAR, Epic/Legendary тегів і Boosty',
   spDiscordBooster: 'Бустер',
   spDiscordStarRole: 'Роль STAR',
   spDiscordMember: 'Учасник',

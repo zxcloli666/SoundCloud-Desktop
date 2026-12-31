@@ -1,8 +1,8 @@
 use std::collections::HashSet;
 
 use sc_app::Store;
-use sc_library::{HistoryEntry, ListKey};
-use sc_model::Playlist;
+use sc_library::{Album, HistoryEntry, Library, ListKey};
+use sc_model::{Playlist, PlaylistKind};
 use serde_json::Value;
 
 use super::layout::read_list;
@@ -104,6 +104,7 @@ pub fn read_playlist_item(store: &Store, urn: &str) -> Option<LibraryPlaylistIte
     let cover_raw = non_empty(pl.artwork_url.as_deref());
     Some(LibraryPlaylistItem {
         urn: pl.urn,
+        album_id: None,
         title: pl.title,
         owner: pl.user.username,
         cover_raw,
@@ -113,6 +114,53 @@ pub fn read_playlist_item(store: &Store, urn: &str) -> Option<LibraryPlaylistIte
         release_kind,
         genre: non_empty(pl.genre.as_deref()),
     })
+}
+
+pub fn read_liked_catalog_albums(
+    store: &Store,
+    library: &Library,
+    filter: &str,
+) -> Vec<LibraryPlaylistItem> {
+    let q = filter.trim().to_ascii_lowercase();
+    library
+        .liked_catalog_albums()
+        .into_iter()
+        .filter_map(|id| {
+            let list = read_list(store, &ListKey::Album { id: id.clone() });
+            let album = list
+                .page
+                .as_ref()
+                .and_then(|p| p.get("album"))
+                .and_then(|v| serde_json::from_value::<Album>(v.clone()).ok());
+            let (title, owner, cover_raw, track_count) = match album {
+                Some(a) => (
+                    a.title,
+                    a.primary_artist.map(|p| p.name).unwrap_or_default(),
+                    non_empty(a.cover_url.as_deref()),
+                    (!list.items.is_empty()).then_some(list.items.len() as u64),
+                ),
+                None => (id.clone(), String::new(), None, None),
+            };
+            if !q.is_empty()
+                && !title.to_ascii_lowercase().contains(&q)
+                && !owner.to_ascii_lowercase().contains(&q)
+            {
+                return None;
+            }
+            Some(LibraryPlaylistItem {
+                urn: format!("catalog:album:{id}"),
+                album_id: Some(id),
+                title,
+                owner,
+                cover_raw,
+                track_count,
+                likes_count: None,
+                sharing: None,
+                release_kind: Some(PlaylistKind::Album),
+                genre: None,
+            })
+        })
+        .collect()
 }
 
 pub fn split_playlist_items(

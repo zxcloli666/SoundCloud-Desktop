@@ -1,4 +1,4 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { rpc, useSlice } from '../core';
 import type { LibraryPlaylistItem, LibraryUserItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
@@ -36,10 +36,35 @@ export const PlaylistsTab = memo(function PlaylistsTab() {
   const liked = useSlice('ui.library_collection', (c) => c?.liked_playlists ?? EMPTY_PLAYLISTS);
   const albums = useSlice('ui.library_collection', (c) => c?.liked_albums ?? EMPTY_PLAYLISTS);
   const loading = useSlice('ui.library_collection', (c) => c?.loading ?? false);
+  const fetchingMore = useSlice('ui.library_collection', (c) => c?.fetching_more ?? false);
+  const more = useSlice('ui.library_collection', (c) => c?.more ?? false);
   const filter = useSlice('ui.library_collection', (c) => c?.filter ?? '');
   const notice = useSlice('ui.library_collection', (c) => c?.notice ?? null);
   const mineWait = useSlice('ui.library_collection', (c) => c?.mine_wait ?? null);
   const likedWait = useSlice('ui.library_collection', (c) => c?.liked_wait ?? null);
+  const moreRef = useRef<HTMLDivElement | null>(null);
+
+  const loadMore = useCallback(() => {
+    if (!more || loading || fetchingMore) return;
+    void rpc('ui.library_more', { section: 'playlists' }).catch(() => {});
+  }, [more, loading, fetchingMore]);
+
+  useEffect(() => {
+    if (!more || loading || fetchingMore) return;
+    const node = moreRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      loadMore();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) loadMore();
+      },
+      { rootMargin: '420px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [more, loading, fetchingMore, loadMore]);
 
   const onRetry = useCallback(() => {
     void rpc('ui.library_refresh', { scope: 'collection' }).catch(() => {});
@@ -87,6 +112,7 @@ export const PlaylistsTab = memo(function PlaylistsTab() {
           <PlaylistGroup title={t('libLikedAlbums')} items={albums} />
         </>
       )}
+      {more && <div ref={moreRef} className="lib-pl-more" aria-hidden="true" />}
     </div>
   );
 });

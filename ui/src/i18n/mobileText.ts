@@ -13,6 +13,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: 'Топ-чарт',
     de: 'Top-Charts',
     ar: 'الأفضل',
+    zh: '热门榜单',
   },
   recapTopTrackDesktopShare: {
     en: '{pct}% of all plays',
@@ -25,6 +26,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: '{pct}% усіх прослуховувань',
     de: '{pct}% aller Wiedergaben',
     ar: '{pct}% من كل التشغيلات',
+    zh: '占全部播放的 {pct}%',
   },
   recapCrownEyebrow: {
     en: 'Crown',
@@ -37,6 +39,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: 'Корона',
     de: 'Krone',
     ar: 'التاج',
+    zh: '皇冠',
   },
   recapBadgeCrown: {
     en: 'Crown',
@@ -49,6 +52,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: 'Корона',
     de: 'Krone',
     ar: 'التاج',
+    zh: '皇冠',
   },
   recapCrownCounts: {
     en: '{user} of {total} plays',
@@ -61,6 +65,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: '{user} з {total} прослуховувань',
     de: '{user} von {total} Wiedergaben',
     ar: '{user} من {total} تشغيل',
+    zh: '{total} 次播放中的 {user} 次',
   },
   recapTwinSubClub: {
     en: 'Only {count} listeners share this close taste zone',
@@ -73,6 +78,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: 'Лише {count} слухачів поділяють цю близьку зону смаку',
     de: 'Nur {count} Hörer teilen diese enge Geschmackszone',
     ar: 'فقط {count} مستمعين يشاركون هذا النطاق القريب من الذوق',
+    zh: '只有 {count} 位听众拥有如此接近的音乐品味',
   },
   recapTwinClueSince: {
     en: 'Listening since {year}',
@@ -85,6 +91,7 @@ const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = 
     uk: 'Слухає з {year}',
     de: 'Hört seit {year}',
     ar: 'يستمع منذ {year}',
+    zh: '自 {year} 年开始收听',
   },
 };
 

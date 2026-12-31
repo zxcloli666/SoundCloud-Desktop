@@ -56,6 +56,9 @@ pub(crate) fn repoint_all(
         for dir in &changed_dirs {
             unsafe { notify_dir(dir) };
         }
+        if failed.is_empty() {
+            crate::win_reg::update_registry_icons(exe, icon);
+        }
         if any_changed || force_assoc {
             unsafe {
                 SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST | SHCNF_FLUSH, None, None);

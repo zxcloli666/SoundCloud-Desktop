@@ -1,11 +1,14 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
+import type { ExportEffects, ExportFormat } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
   ArrowDownToLineIcon,
   CheckIcon,
   ChevronDownIcon,
   CloseIcon,
+  ExportPopover,
+  FolderInputIcon,
   LockIcon,
   Menu,
   MenuItem,
@@ -93,7 +96,20 @@ export const StorageModule = memo(function StorageModule() {
   const storage = useSlice('ui.offline_storage', (s) => s);
   const [confirmClear, setConfirmClear] = useState(false);
   const [limitOpen, setLimitOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const limitBtnRef = useRef<HTMLButtonElement | null>(null);
+  const exportBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const onExportCached = useCallback(
+    (format: ExportFormat, effects?: ExportEffects) => {
+      void rpc('ui.offline_export_cached', {
+        format,
+        effects,
+        dialog: { title: t('savePickFolder') },
+      }).catch(() => {});
+    },
+    [t],
+  );
 
   useEffect(() => {
     if (!confirmClear) return;
@@ -149,6 +165,17 @@ export const StorageModule = memo(function StorageModule() {
             <ChevronDownIcon size={10} />
           </button>
           <button
+            ref={exportBtnRef}
+            type="button"
+            disabled={fileCount === 0}
+            onClick={() => setExportOpen((v) => !v)}
+            className="off-store__mini-btn"
+            data-ui="offline-export-cached"
+          >
+            <FolderInputIcon size={10} />
+            <span>{t('offExportCached')}</span>
+          </button>
+          <button
             type="button"
             disabled={clearing || cacheBytes === 0}
             onClick={onClearClick}
@@ -159,6 +186,14 @@ export const StorageModule = memo(function StorageModule() {
           </button>
         </div>
       </div>
+
+      <ExportPopover
+        open={exportOpen}
+        anchorRef={exportBtnRef}
+        title={t('offExportCached')}
+        onClose={() => setExportOpen(false)}
+        onExport={onExportCached}
+      />
 
       <Menu
         open={limitOpen}

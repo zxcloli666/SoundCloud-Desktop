@@ -1636,5 +1636,122 @@
     "vincular apple",
     "inicio rápido",
     "desvincular cuenta"
+  ],
+  "settings.keepWebview": [
+    "mantener en memoria",
+    "conservar WebView",
+    "abrir más rápido",
+    "memoria en segundo plano",
+    "evitar descarga de interfaz"
+  ],
+  "hotkeys.actions.dislike": [
+    "No me gusta",
+    "atajo de rechazo",
+    "pulgar abajo",
+    "rechazar canción",
+    "tecla de dislike"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Añadir a lista",
+    "atajo de playlist",
+    "guardar canción",
+    "elegir lista",
+    "agregar pista"
+  ],
+  "settings.trayLeftClick": [
+    "clic izquierdo bandeja",
+    "pulsar icono de bandeja",
+    "bandeja abre mini reproductor",
+    "bandeja abre ventana principal",
+    "acción de clic en bandeja",
+    "comportamiento bandeja del sistema"
+  ],
+  "hotkeys.actions.equalizer": [
+    "atajo ecualizador",
+    "tecla eq",
+    "activar ecualizador con tecla",
+    "atajo global ecualizador",
+    "combinación ecualizador",
+    "encender eq con teclado"
+  ],
+  "settings.disableLocalHotkeys": [
+    "desactivar atajos locales",
+    "apagar atajos dentro de la app",
+    "sin atajos en la ventana",
+    "espacio no pausa",
+    "deshabilitar teclado interno",
+    "quitar atajos de la aplicación"
+  ],
+  "settings.volumeBoost200": [
+    "volumen 200 por ciento",
+    "subir volumen más del 100",
+    "amplificar sonido",
+    "boost de volumen",
+    "pistas bajas más fuertes",
+    "doble volumen máximo"
+  ],
+  "settings.soundwaveNoRemixes": [
+    "sin remixes en mi onda",
+    "omitir remixes",
+    "ocultar remixes",
+    "solo canciones originales",
+    "excluir edits en onda",
+    "filtrar remixes de recomendaciones"
+  ],
+  "settings.miniPlayerKaraoke": [
+    "karaoke mini reproductor",
+    "letras en mini reproductor",
+    "línea de letra sincronizada",
+    "mostrar texto en ventana pequeña",
+    "mini ventana con letra",
+    "letras flotantes"
+  ],
+  "settings.hideClickThroughBorder": [
+    "ocultar borde clic transparente",
+    "quitar contorno mini reproductor",
+    "sin marco en modo juego",
+    "borde discontinuo overlay",
+    "esconder borde transparente",
+    "sin línea alrededor del overlay"
+  ],
+  "settings.showStarsBackground": [
+    "fondo de estrellas",
+    "estrellas animadas",
+    "cielo estrellado",
+    "efecto espacio fondo",
+    "partículas de estrellas",
+    "estrellas parpadeantes"
+  ],
+  "settings.hideFlowdeckSides": [
+    "ocultar lados flowdeck",
+    "solo portada central",
+    "quitar carátulas laterales",
+    "flowdeck sin tarjetas vecinas",
+    "una sola portada en inicio",
+    "diseño limpio flowdeck"
+  ],
+  "settings.queuePanelPinned": [
+    "fijar panel de cola",
+    "mantener cola abierta",
+    "barra lateral de cola fija",
+    "no cerrar cola automáticamente",
+    "cola siempre visible",
+    "anclar lista de reproducción"
+  ],
+  "settings.lyricsVisualizerStyle": [
+    "estilo visualizador de letras",
+    "visualizador trap nation",
+    "barras de frecuencia",
+    "cambiar espectro de letras",
+    "animación detrás de la letra",
+    "visualizador circular"
+  ],
+  "settings.searchTilesAlwaysShowLabels": [
+    "etiquetas mosaicos búsqueda",
+    "mostrar siempre géneros",
+    "texto visible sin pasar cursor",
+    "títulos en tarjetas de búsqueda",
+    "nombres fijos en explorar",
+    "mostrar subtítulos de mosaicos"
   ]
 }

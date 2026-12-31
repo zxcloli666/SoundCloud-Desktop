@@ -133,7 +133,7 @@ pub fn build_hero(store: &Store, id: &str, artist_list: &ListSnap) -> ArtistHero
         })
         .collect();
 
-    let sc_accounts = artist
+    let sc_accounts: Vec<ArtistScAccountItem> = artist
         .sc_accounts
         .iter()
         .filter(|a| !a.sc_user_id.trim().is_empty())
@@ -144,6 +144,13 @@ pub fn build_hero(store: &Store, id: &str, artist_list: &ListSnap) -> ArtistHero
             verified: a.verified,
         })
         .collect();
+
+    let primary_sc_user_urn = primary_account_urn(&sc_accounts);
+    let is_followed = primary_sc_user_urn
+        .as_deref()
+        .and_then(|urn| store.get(&format!("reaction:{urn}")))
+        .and_then(|s| s.value.get("followed").and_then(Value::as_bool))
+        .unwrap_or(false);
 
     ArtistHeroView {
         id: artist.id,
@@ -164,6 +171,8 @@ pub fn build_hero(store: &Store, id: &str, artist_list: &ListSnap) -> ArtistHero
         glow,
         is_pinned,
         is_blocked,
+        primary_sc_user_urn,
+        is_followed,
         track_count_primary: artist.track_count_primary,
         track_count_featured: artist.track_count_featured,
         snippet_count: artist.snippet_count,
@@ -173,4 +182,12 @@ pub fn build_hero(store: &Store, id: &str, artist_list: &ListSnap) -> ArtistHero
         socials,
         sc_accounts,
     }
+}
+
+pub fn primary_account_urn(accounts: &[ArtistScAccountItem]) -> Option<String> {
+    accounts
+        .iter()
+        .find(|a| a.verified || a.role.eq_ignore_ascii_case("primary"))
+        .or_else(|| accounts.first())
+        .map(|a| a.urn.clone())
 }

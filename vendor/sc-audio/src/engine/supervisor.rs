@@ -49,11 +49,29 @@ pub fn spawn(core: Weak<Core>) {
         .spawn(move || {
             let mut progress = Progress::new();
             loop {
-                std::thread::sleep(TICK);
                 let Some(core) = core.upgrade() else {
                     return;
                 };
-                Engine { core }.supervise(&mut progress);
+                let active = core.has_track.load(Ordering::Relaxed)
+                    || core.device_reconnected.load(Ordering::Relaxed)
+                    || core.preview.lock().unwrap().is_active();
+                if active {
+                    Engine { core: core.clone() }.supervise(&mut progress);
+                    std::thread::sleep(TICK);
+                } else {
+                    progress.reset(0);
+                    let wake = core.wake.clone();
+                    drop(core);
+                    let (lock, cvar) = &*wake;
+                    let mut woken = lock.lock().unwrap();
+                    if !*woken {
+                        let (guard, _) = cvar
+                            .wait_timeout(woken, Duration::from_millis(500))
+                            .unwrap();
+                        woken = guard;
+                    }
+                    *woken = false;
+                }
             }
         })
         .expect("failed to spawn audio supervisor");
@@ -95,6 +113,7 @@ impl Engine {
             }
             Step::Stalled => {
                 tracing::warn!("audio stall detected, reconnecting the output");
+                core.trace.push(sc_audio_diag::TraceKind::Stall, 0, 0);
                 core.emit(Event::DeviceLost);
                 core.commands.send(Command::Reconnect).ok();
                 progress.cooldown_until = Instant::now() + STALL_COOLDOWN;
@@ -105,7 +124,12 @@ impl Engine {
 
     fn restore_device(&self) {
         match self.reload_current_track() {
-            Ok(()) => tracing::info!("audio device reconnected and the track reloaded"),
+            Ok(()) => {
+                self.core
+                    .trace
+                    .push(sc_audio_diag::TraceKind::DeviceRestored, 0, 0);
+                tracing::info!("audio device reconnected and the track reloaded");
+            }
             Err(error) => self.core.emit(error.into()),
         }
         self.core.emit(Event::DeviceRestored);

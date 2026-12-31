@@ -11,50 +11,52 @@ pub const CAPABILITIES_KEY: &str = "app.capabilities";
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
 #[serde(rename_all = "snake_case")]
 pub struct Capabilities {
-    /// Native tray icon, tray menu and close-to-tray behavior.
+    // Native tray icon, tray menu and close-to-tray behavior.
     pub tray: bool,
-    /// Separate desktop mini-player window.
+    // Separate desktop mini-player window.
     pub miniplayer: bool,
-    /// System-wide keyboard shortcuts.
+    // System-wide keyboard shortcuts.
     pub hotkeys: bool,
-    /// Desktop wallpaper reader, picker and slideshow.
+    // Desktop wallpaper reader, picker and slideshow.
     pub wallpaper: bool,
-    /// Discord Rich Presence.
+    // Discord Rich Presence.
     pub discord: bool,
-    /// OBS overlay HTTP server and text export.
+    // OBS overlay HTTP server and text export.
     pub obs: bool,
-    /// Desktop self-updater.
+    // Desktop self-updater.
     pub updater: bool,
-    /// OS login autostart integration.
+    // OS login autostart integration.
     pub autostart: bool,
-    /// Native app icon presets (window/taskbar on desktop, launcher on Android).
+    // Native app icon presets (window/taskbar on desktop, launcher on Android).
     pub app_icon: bool,
-    /// Desktop window layout: sidebar, pinned items and UI scale.
+    // Desktop window layout: sidebar, pinned items and UI scale.
     pub desktop_layout: bool,
-    /// Native desktop notifications backend.
+    // Native desktop notifications backend.
     pub notifications: bool,
-    /// Native desktop app badge integration.
+    // Native desktop app badge integration.
     pub app_badge: bool,
-    /// Desktop call-proxy mesh client.
+    // Desktop call-proxy mesh client.
     pub call_proxy: bool,
-    /// Local voice assistant engine.
+    // Local voice assistant engine.
     pub voice: bool,
-    /// Shazam-style track recognition (microphone/system audio capture).
+    // Shazam-style track recognition (microphone/system audio capture).
     pub recognize: bool,
-    /// Reveal files in the desktop file manager.
+    // Local lyrics alignment and ONNX Runtime model downloads.
+    pub lyrics_align: bool,
+    // Reveal files in the desktop file manager.
     pub file_reveal: bool,
-    /// Desktop-hosted mobile companion action sync.
+    // Desktop-hosted mobile companion action sync.
     pub mobile_sync: bool,
-    /// Chat and social client.
+    // Chat and social client.
     pub chats: bool,
-    /// Listening rooms (Together).
+    // Listening rooms (Together).
     pub rooms: bool,
-    /// Star subscriptions, checkout and in-app Boosty/card WebView payments.
+    // Star subscriptions, checkout and in-app Boosty/card WebView payments.
     pub payments: bool,
 }
 
 impl Capabilities {
-    /// Full desktop build: every integration is available.
+    // Full desktop build: every integration is available.
     pub const fn desktop() -> Self {
         Self {
             tray: true,
@@ -72,6 +74,7 @@ impl Capabilities {
             call_proxy: true,
             voice: true,
             recognize: true,
+            lyrics_align: true,
             file_reveal: true,
             mobile_sync: true,
             chats: true,
@@ -80,11 +83,11 @@ impl Capabilities {
         }
     }
 
-    /// Android is a first-class mobile client with a trimmed host:
-    /// desktop shell integrations, microphone features (voice + track
-    /// recognition), desktop-side mobile sync and file manager reveal are off;
-    /// chats, rooms, native notifications and payments (through the native
-    /// Android pay WebView) stay enabled.
+    // Android is a first-class mobile client with a trimmed host:
+    // desktop shell integrations, microphone features (voice + track
+    // recognition), local ONNX lyrics alignment, desktop-side mobile sync and
+    // file manager reveal are off; chats, rooms, native notifications and
+    // payments (through the native Android pay WebView) stay enabled.
     pub const fn android() -> Self {
         Self {
             tray: false,
@@ -102,6 +105,7 @@ impl Capabilities {
             call_proxy: false,
             voice: false,
             recognize: false,
+            lyrics_align: false,
             file_reveal: false,
             mobile_sync: false,
             chats: true,

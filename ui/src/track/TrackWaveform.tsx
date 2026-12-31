@@ -225,6 +225,7 @@ export const TrackWaveformSection = memo(function TrackWaveformSection() {
       />
       <div className="tr-floor__seek">
         <Seek
+          trackUrn={wave.urn}
           variant="waveform"
           bars={wave.bars}
           liveClock={isCurrent}

@@ -1,4 +1,5 @@
 mod activity;
+mod activity_merge;
 mod activity_rank;
 #[cfg(test)]
 mod activity_tests;
@@ -6,9 +7,11 @@ mod build;
 pub(crate) mod display;
 mod layout;
 mod play;
+mod presence;
 mod types;
 
 use std::collections::HashSet;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Builder, Slice, Store};
@@ -18,7 +21,7 @@ use sc_rpc::RpcError;
 use scd_settings::DesktopSettings;
 use tokio::task::AbortHandle;
 
-use crate::ui_gate::{Batch, run_projection};
+use crate::ui_gate::{Batch, main_visible, run_projection_with_pause};
 
 use self::build::{
     build_archive_view, build_moments_view, build_releases_view, build_shelf_view,
@@ -35,6 +38,8 @@ pub use self::types::{
     UI_HOME_WAVE_KEY,
 };
 
+type SharedPresence = tokio::sync::Mutex<presence::PresenceTracker>;
+
 pub struct HomeSlices {
     layout: Slice<HomeLayoutView>,
     wave: Slice<HomeWaveView>,
@@ -49,22 +54,40 @@ pub struct HomeSlices {
 #[derive(Default)]
 struct MountState {
     mounted: bool,
+    activity_visible: bool,
+    revision: u64,
     opened: HashSet<ListKey>,
 }
 
 #[derive(Clone)]
 struct HomeController {
     mount: Arc<Mutex<MountState>>,
+    opened: Arc<tokio::sync::Notify>,
 }
 
 impl HomeController {
-    fn sync_opened(&self, store: &Store, library: &Library, lyrics: &Lyrics) {
+    fn sync_opened(
+        &self,
+        store: &Store,
+        library: &Library,
+        lyrics: &Lyrics,
+        layout: &HomeLayoutView,
+    ) {
         let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.sync_activity(layout) {
+            self.opened.notify_one();
+        }
         sync_locked(&mut guard, store, library, lyrics);
     }
 
     fn set_mounted(&self, mounted: bool, store: &Store, library: &Library, lyrics: &Lyrics) {
         let mut guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
+        if mounted != guard.mounted {
+            guard.revision = guard.revision.wrapping_add(1);
+        }
+        if mounted && !guard.mounted {
+            self.opened.notify_one();
+        }
         guard.mounted = mounted;
         sync_locked(&mut guard, store, library, lyrics);
     }
@@ -103,8 +126,13 @@ pub fn register(app: &mut Builder) -> HomeSlices {
         activity: app.slice(UI_HOME_ACTIVITY_KEY, HomeActivityView::default()),
     };
     app.provide(slices.activity.clone());
+    app.provide(SharedPresence::default());
     app.provide(HomeController {
-        mount: Arc::new(Mutex::new(MountState::default())),
+        mount: Arc::new(Mutex::new(MountState {
+            activity_visible: initial_layout.blocks.contains(&HomeBlock::Activity),
+            ..MountState::default()
+        })),
+        opened: Arc::default(),
     });
     app.method("ui.home_mount", home_mount);
     app.method("ui.home_play_wave", play::play_wave);
@@ -112,6 +140,7 @@ pub fn register(app: &mut Builder) -> HomeSlices {
     app.method("ui.home_play_shelf", play::play_shelf);
     app.method("ui.home_queue_releases", play::queue_releases);
     app.method("ui.home_refresh_wave", play::refresh_wave);
+    app.method("ui.home_refresh_station", play::refresh_station);
     app.method("ui.home_refresh_shelf", play::refresh_shelf);
     app.method("ui.home_more_shelf", play::more_shelf);
     app.method("ui.home_refresh_activity", activity::refresh_activity);
@@ -132,94 +161,97 @@ pub fn bind(app: &App, slices: HomeSlices) -> AbortHandle {
 
     let activity_app = app.clone();
     let activity_slice = slices.activity.clone();
-    app.runtime().spawn(async move {
-        let api = activity_app.state::<sc_api::Api>().clone();
-        let player = activity_app.state::<sc_player::Player>().clone();
-        let store = activity_app.store().clone();
-        let mut presence = activity::PresenceTracker::default();
-        let mut tick = tokio::time::interval(std::time::Duration::from_secs(15));
-        loop {
-            tick.tick().await;
-            activity::push_presence_if_changed(&api, &store, &player, &mut presence).await;
-            let mounted = activity_app
-                .state::<HomeController>()
-                .mount
-                .lock()
-                .map(|g| g.mounted)
-                .unwrap_or(false);
-            if mounted {
-                activity::refresh_live_activity(&activity_app, &activity_slice).await;
-            }
-        }
-    });
-
     app.runtime()
         .spawn(async move {
-            run_projection(store.clone(), drawing, move |batch| {
-                let (all, keys) = match &batch {
-                    Batch::All => (true, &[][..]),
-                    Batch::Keys(list) => (false, list.as_slice()),
-                };
-                let any = |pred: &dyn Fn(&str) -> bool| all || keys.iter().any(|k| pred(k));
-                let layout_hit = any(&|k| k == scd_settings::SLICE_KEY || k == sc_auth::SLICE_KEY);
-                if layout_hit {
-                    if slices
-                        .layout
-                        .set_if_changed(build_layout_view(&store))
+            let visible = AtomicBool::new(main_visible(&activity_app));
+            let projection = run_projection_with_pause(
+                store.clone(),
+                drawing,
+                |batch| {
+                    let (all, keys) = match &batch {
+                        Batch::All => (true, &[][..]),
+                        Batch::Keys(list) => (false, list.as_slice()),
+                    };
+                    let any = |pred: &dyn Fn(&str) -> bool| all || keys.iter().any(|k| pred(k));
+                    let layout_hit =
+                        any(&|k| k == scd_settings::SLICE_KEY || k == sc_auth::SLICE_KEY);
+                    let mut current_visible = visible.load(Ordering::Relaxed);
+                    let reopened = batch.main_reopened(&activity_app, &mut current_visible);
+                    visible.store(current_visible, Ordering::Relaxed);
+                    if reopened || all || keys.iter().any(|k| k == sc_auth::SLICE_KEY) {
+                        controller.opened.notify_one();
+                    }
+                    if layout_hit {
+                        if slices
+                            .layout
+                            .set_if_changed(build_layout_view(&store))
+                            .is_some()
+                        {
+                            let previous = last_layout.authenticated;
+                            last_layout = slices.layout.get();
+                            if last_layout.authenticated != previous {
+                                slices.activity.set_if_changed(HomeActivityView::default());
+                                controller.opened.notify_one();
+                            }
+                        }
+                        controller.sync_opened(&store, &library, &lyrics, &last_layout);
+                    }
+                    if (layout_hit
+                        || any(&|k| {
+                            k == sc_library::HOME_KEY
+                                || k == ListKey::HomeWave.family_key()
+                                || entity_hit(k, last_wave.rows.iter().map(|r| r.urn.as_str()))
+                        }))
+                        && slices
+                            .wave
+                            .set_if_changed(build_wave_view(&store, &last_layout))
+                            .is_some()
+                    {
+                        last_wave = slices.wave.get();
+                    }
+                    if any(&|k| {
+                        k == sc_player::QUEUE_KEY
+                            || entity_hit(k, last_up_next.items.iter().map(|i| i.urn.as_str()))
+                    }) && slices
+                        .up_next
+                        .set_if_changed(build_up_next_view(&store))
                         .is_some()
                     {
-                        last_layout = slices.layout.get();
+                        last_up_next = slices.up_next.get();
                     }
-                    controller.sync_opened(&store, &library, &lyrics);
-                }
-                if (layout_hit
-                    || any(&|k| {
-                        k == sc_library::HOME_KEY
-                            || k == ListKey::HomeWave.family_key()
-                            || entity_hit(k, last_wave.rows.iter().map(|r| r.urn.as_str()))
-                    }))
-                    && slices
-                        .wave
-                        .set_if_changed(build_wave_view(&store, &last_layout))
-                        .is_some()
-                {
-                    last_wave = slices.wave.get();
-                }
-                if any(&|k| {
-                    k == sc_player::QUEUE_KEY
-                        || entity_hit(k, last_up_next.items.iter().map(|i| i.urn.as_str()))
-                }) && slices
-                    .up_next
-                    .set_if_changed(build_up_next_view(&store))
-                    .is_some()
-                {
-                    last_up_next = slices.up_next.get();
-                }
-                if (layout_hit
-                    || any(&|k| {
-                        is_shelf_source(k)
-                            || entity_hit(k, last_shelf.items.iter().map(|i| i.urn.as_str()))
-                    }))
-                    && slices
-                        .shelf
-                        .set_if_changed(build_shelf_view(&store, &last_layout))
-                        .is_some()
-                {
-                    last_shelf = slices.shelf.get();
-                }
-                if any(&|k| k == ListKey::MomentsTeaser.family_key() || k.starts_with("track:")) {
-                    slices.moments.set_if_changed(build_moments_view(&store));
-                }
-                if layout_hit || any(&|k| k == ListKey::Releases.family_key()) {
-                    slices
-                        .releases
-                        .set_if_changed(build_releases_view(&store, &last_layout));
-                }
-                if any(&is_archive_source) {
-                    slices.archive.set_if_changed(build_archive_view(&store));
-                }
-            })
-            .await;
+                    if (layout_hit
+                        || any(&|k| {
+                            is_shelf_source(k)
+                                || entity_hit(k, last_shelf.items.iter().map(|i| i.urn.as_str()))
+                        }))
+                        && slices
+                            .shelf
+                            .set_if_changed(build_shelf_view(&store, &last_layout))
+                            .is_some()
+                    {
+                        last_shelf = slices.shelf.get();
+                    }
+                    if any(&|k| k == ListKey::MomentsTeaser.family_key() || k.starts_with("track:"))
+                    {
+                        slices.moments.set_if_changed(build_moments_view(&store));
+                    }
+                    if layout_hit || any(&|k| k == ListKey::Releases.family_key()) {
+                        slices
+                            .releases
+                            .set_if_changed(build_releases_view(&store, &last_layout));
+                    }
+                    if any(&is_archive_source) {
+                        slices.archive.set_if_changed(build_archive_view(&store));
+                    }
+                },
+                || {
+                    visible.store(false, Ordering::Relaxed);
+                },
+            );
+            tokio::select! {
+                _ = projection => {},
+                _ = activity::run(&activity_app, &activity_slice) => {}
+            }
         })
         .abort_handle()
 }
@@ -229,13 +261,6 @@ async fn home_mount(app: App, args: HomeMountArgs) -> Result<(), RpcError> {
     let library = app.state::<Library>().clone();
     let lyrics = app.state::<Lyrics>().clone();
     controller.set_mounted(args.mounted, app.store(), &library, &lyrics);
-    if args.mounted {
-        let activity_app = app.clone();
-        let activity_slice = app.state::<Slice<HomeActivityView>>().clone();
-        app.runtime().spawn(async move {
-            activity::refresh_live_activity(&activity_app, &activity_slice).await;
-        });
-    }
     Ok(())
 }
 

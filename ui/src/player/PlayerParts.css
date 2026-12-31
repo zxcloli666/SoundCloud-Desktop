@@ -235,13 +235,17 @@
     display: none;
   }
 
-  .npb-vol:hover .npb-vol-pop {
+  .npb-vol:is(:hover, :focus-within, :has([data-dragging="true"])) .npb-vol-pop {
     display: block;
   }
 
   .npb-txt {
     flex-basis: 112px;
   }
+}
+
+.npb-dock:has([data-dragging="true"]) {
+  user-select: none;
 }
 
 @keyframes npb-spin {

@@ -13,6 +13,7 @@ use super::state::{
 impl Controller {
     pub(super) async fn run_bundle(
         &self,
+        session: u64,
         bundle: Bundle,
         interactive: bool,
         pending: u32,
@@ -20,7 +21,12 @@ impl Controller {
     ) {
         let on_progress: Arc<dyn Fn(ProgressUpdate) + Send + Sync> = if interactive {
             let slice = self.slice.clone();
+            let inner = self.inner.clone();
             Arc::new(move |update| {
+                let guard = inner.blocking_lock();
+                if guard.session != session {
+                    return;
+                }
                 let mut state = slice.get();
                 if let Some(phase) = update.phase {
                     state.phase = phase;
@@ -77,8 +83,16 @@ impl Controller {
         let now = unix_now();
         let mut notify_finish = false;
 
+        let mut inner = self.inner.lock().await;
+        if inner.session != session {
+            drop(inner);
+            if let Some(hook) = &self.config.on_finish {
+                hook();
+            }
+            return;
+        }
+
         if !interactive {
-            let mut inner = self.inner.lock().await;
             let trig = trigger
                 .or_else(|| inner.trigger.clone())
                 .unwrap_or_default();
@@ -112,7 +126,13 @@ impl Controller {
                     } else if summary.failed > 0 {
                         inner.silent_backoff_until = now + SILENT_ERROR_BACKOFF_SEC;
                     }
-                    self.slice.set(MobileSyncState::default());
+                    let remaining = pending.saturating_sub(summary.synced);
+                    if remaining > 0 || summary.failed > 0 {
+                        let next = prompt_state(remaining.max(1), &trig, true);
+                        self.slice.set(next);
+                    } else {
+                        self.slice.set(MobileSyncState::default());
+                    }
                     notify_finish = summary.synced > 0;
                 }
                 other => {
@@ -123,6 +143,7 @@ impl Controller {
                 }
             }
             inner.running = false;
+            inner.interactive = false;
             drop(inner);
             if notify_finish && let Some(hook) = &self.config.on_finish {
                 hook();
@@ -130,7 +151,6 @@ impl Controller {
             return;
         }
 
-        let mut inner = self.inner.lock().await;
         let can_retry = inner.trigger.as_ref().is_some_and(|t| t.should_prompt);
         let trig = trigger
             .or_else(|| inner.trigger.clone())
@@ -215,6 +235,7 @@ impl Controller {
         );
         self.slice.set(next);
         inner.running = false;
+        inner.interactive = false;
         drop(inner);
         if close_webview {
             let _ = self.webview.close().await;

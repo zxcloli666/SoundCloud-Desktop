@@ -163,6 +163,7 @@ impl OutputThread {
             *self.shared_mixer.lock().unwrap() = self.output.mixer().clone();
             self.handles.master.set_voice(self.output.voice().clone());
             self.handles.reconnected.store(true, Ordering::Release);
+            self.handles.wake_supervisor();
         }
     }
 

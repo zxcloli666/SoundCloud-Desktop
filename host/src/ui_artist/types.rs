@@ -77,6 +77,8 @@ pub struct ArtistHeroView {
     pub glow: Vec<String>,
     pub is_pinned: bool,
     pub is_blocked: bool,
+    pub primary_sc_user_urn: Option<String>,
+    pub is_followed: bool,
     pub track_count_primary: u32,
     pub track_count_featured: u32,
     pub snippet_count: u32,

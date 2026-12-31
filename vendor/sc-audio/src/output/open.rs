@@ -5,7 +5,7 @@ use cpal::traits::{DeviceTrait, HostTrait};
 use rodio::stream::DeviceSinkError;
 
 use super::cpal_host;
-use super::sink::{self, ClockHooks, DeviceSink, SinkConfig};
+use super::sink::{self, ClockHooks, DeviceSink, PowerMode, SinkConfig};
 use super::{Command, Handles};
 use crate::event::Event;
 use crate::master::Master;
@@ -17,6 +17,7 @@ const LINUX_BUFFER_FRAMES: u32 = 4096;
 struct SinkOpts {
     master: Arc<Master>,
     hooks: ClockHooks,
+    power_mode: PowerMode,
 }
 
 pub fn open_device_sink(device_id: Option<&str>, handles: &Handles) -> Result<DeviceSink, String> {
@@ -24,14 +25,19 @@ pub fn open_device_sink(device_id: Option<&str>, handles: &Handles) -> Result<De
     let commands = handles.commands.clone();
     let events = handles.events.clone();
     let error_flag = handles.error_flag.clone();
+    let stats = handles.stats.clone();
+    let trace = handles.trace.clone();
     let on_error = move |error: cpal::StreamError| {
         if error == cpal::StreamError::BufferUnderrun {
+            stats.record_xrun();
+            trace.push(sc_audio_diag::TraceKind::XRun, 0, 0);
             tracing::debug!("audio stream error: {error}");
             return;
         }
         tracing::error!("audio stream error: {error}");
         error_flag.store(true, Ordering::Relaxed);
         if !failed.swap(true, Ordering::Relaxed) {
+            trace.push(sc_audio_diag::TraceKind::DeviceLost, 0, 0);
             events.send(Event::DeviceLost).ok();
             commands.send(Command::Reconnect).ok();
         }
@@ -41,6 +47,7 @@ pub fn open_device_sink(device_id: Option<&str>, handles: &Handles) -> Result<De
     let opts = SinkOpts {
         master: handles.master.clone(),
         hooks: handles.hooks(),
+        power_mode: handles.power_mode,
     };
     cpal_host::run(move || open_on_host(device_id.as_deref(), &opts, on_error))
         .unwrap_or_else(|| Err("Audio cpal worker stopped".into()))
@@ -100,7 +107,7 @@ fn open_sink<E>(
 where
     E: FnMut(cpal::StreamError) + Send + Clone + 'static,
 {
-    let config = sink::device_config(&device)?;
+    let config = sink::device_config(&device, opts.power_mode)?;
     if let Some(tuned) = tuned_config(config)
         && let Ok(sink) = sink::open(
             &device,

@@ -1,0 +1,71 @@
+.ui-exp-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+}
+
+.ui-exp-pop__head {
+  padding: 2px 4px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ui-text);
+}
+
+.ui-exp-fx {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--ink) / 0.08);
+  background: rgb(var(--ink) / 0.03);
+  font-size: 11.5px;
+  color: rgb(var(--ink) / 0.8);
+  cursor: pointer;
+}
+
+.ui-exp-fx:hover {
+  background: rgb(var(--ink) / 0.06);
+}
+
+.ui-exp-fx__box {
+  accent-color: var(--color-accent);
+  margin: 0;
+  cursor: pointer;
+}
+
+.ui-exp-fx__txt {
+  flex: 1;
+  min-width: 0;
+}
+
+.ui-exp-fx__val {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.ui-exp-pop__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 34px;
+  width: 100%;
+  border: 0;
+  border-radius: 10px;
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.ui-exp-pop__go:hover {
+  opacity: 0.92;
+}

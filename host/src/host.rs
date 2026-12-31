@@ -180,7 +180,18 @@ impl Host {
             return base;
         };
         let cfg = ts_rs::Config::new().with_large_int("number");
-        let mut decls: Vec<String> = head.lines().map(str::to_owned).collect();
+        let mut decls: Vec<String> = Vec::new();
+        let mut current: Vec<&str> = Vec::new();
+        for line in head.lines() {
+            if line.starts_with("export ") && !current.is_empty() {
+                decls.push(current.join("\n"));
+                current.clear();
+            }
+            current.push(line);
+        }
+        if !current.is_empty() {
+            decls.push(current.join("\n"));
+        }
         decls.push(format!("export {}", WsControl::decl(&cfg)));
         decls.push(format!("export {}", StreamsMsg::decl(&cfg)));
         decls.sort();

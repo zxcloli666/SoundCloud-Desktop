@@ -1,7 +1,9 @@
+#[cfg(feature = "decode-opus")]
 use std::io::Cursor;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
+#[cfg(feature = "decode-opus")]
 use ogg::writing::{PacketWriteEndInfo, PacketWriter};
 
 use super::{DecodeMonoError, decode_mono_16k_bytes};
@@ -32,6 +34,7 @@ fn wav_pcm16(sample_rate: u32, channels: u16, frames: usize, freq: f32) -> Vec<u
     buf
 }
 
+#[cfg(feature = "decode-opus")]
 fn opus_bytes(seconds: usize) -> Vec<u8> {
     let rate = 48_000usize;
     let packet_frames = 960usize;
@@ -98,13 +101,16 @@ fn downsamples_stereo_44100_and_upsamples_8000_to_16000() {
 
 #[test]
 fn decodes_ogg_opus_and_fragmented_m4a() {
-    let opus = opus_bytes(2);
-    let pcm = decode_mono_16k_bytes(Arc::from(opus), None, None).unwrap();
-    assert!(
-        (pcm.len() as isize - 32_000).abs() <= 200,
-        "len={}",
-        pcm.len()
-    );
+    #[cfg(feature = "decode-opus")]
+    {
+        let opus = opus_bytes(2);
+        let pcm = decode_mono_16k_bytes(Arc::from(opus), None, None).unwrap();
+        assert!(
+            (pcm.len() as isize - 32_000).abs() <= 200,
+            "len={}",
+            pcm.len()
+        );
+    }
 
     let m4a: &[u8] = include_bytes!("fixtures/fragmented.m4a");
     let pcm_m4a = decode_mono_16k_bytes(Arc::from(m4a), None, None).unwrap();

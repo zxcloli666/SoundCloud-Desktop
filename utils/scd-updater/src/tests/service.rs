@@ -234,6 +234,45 @@ async fn background_check_runs_on_start_and_respects_dismiss() {
     assert!(harness.call("updater.open").await.unwrap().prompt);
     assert!(!harness.call("updater.dismiss").await.unwrap().prompt);
     assert!(harness.call("updater.check").await.unwrap().prompt);
+
+    let skipped = harness.call("update.skip_version").await.unwrap();
+    assert!(!skipped.prompt);
+    assert_eq!(skipped.skipped_version.as_deref(), Some("9.2.0"));
+    assert!(!harness.handle.check_now(false).await.prompt);
+}
+
+#[tokio::test]
+async fn force_manifest_prompts_even_when_version_was_skipped() {
+    let server = Server::start().await;
+    let harness = Harness::boot(server, Options::default()).await;
+    let file = harness.server.url("/files/app.tar.gz");
+    let platform = crate::manifest::targets(
+        crate::manifest::updater_os(),
+        crate::manifest::updater_arch(),
+        InstallKind::MacApp,
+    )[0]
+    .clone();
+    let entry = serde_json::json!({
+        "url": mirrored(&harness.server.base, &file),
+        "signature": harness.key.sign(ARTIFACT, "timestamp:1764496800\tfile:soundcloud-desktop.app.tar.gz\tversion:9.3.0"),
+    });
+    let manifest = serde_json::json!({
+        "version": "9.3.0",
+        "force": true,
+        "pub_date": "2026-11-30T10:00:00Z",
+        "platforms": { platform: entry },
+    });
+    harness.server.serve(
+        "/github/latest.json",
+        Reply::Body(serde_json::to_vec(&manifest).unwrap()),
+    );
+    harness
+        .server
+        .serve("/files/app.tar.gz", Reply::Body(ARTIFACT.to_vec()));
+    let _ = harness.handle.skip_version(Some("9.3.0".to_owned()));
+    let status = harness.handle.check_now(false).await;
+    assert!(status.prompt);
+    assert!(status.release.as_ref().is_some_and(|r| r.force));
 }
 
 #[tokio::test]

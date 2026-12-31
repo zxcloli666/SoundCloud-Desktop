@@ -15,6 +15,13 @@ export {
 export { TrackRowColumns, type TrackRowItem } from './CollectionTrackParts';
 export { CollectionTrackRow, type CollectionTrackRowProps } from './CollectionTrackRow';
 export { CoverFade, type CoverFadeProps } from './CoverFade';
+export {
+  CoverLightboxHost,
+  type CoverLightboxTarget,
+  closeCoverLightbox,
+  copyCoverImage,
+  openCoverLightbox,
+} from './CoverLightbox';
 export { markChipEdges, revealChip, useChipScroller } from './chipStrip';
 export {
   extrapolatePosition,
@@ -29,8 +36,14 @@ export {
 export { DownloadedMark } from './DownloadedMark';
 export { Empty, type EmptyProps } from './Empty';
 export { EntityHero, type EntityHeroProps } from './EntityHero';
+export {
+  ExportEffectsToggle,
+  ExportPopover,
+  useCurrentExportEffects,
+} from './ExportPopover';
 export { loadAllBundledFonts, loadBundledFont } from './fonts';
 export { formatBytes, useFormatBytes } from './formatBytes';
+export { GenreFilterBar } from './GenreFilterBar';
 export { Header, type HeaderProps } from './Header';
 export {
   acceleratorToLabels,

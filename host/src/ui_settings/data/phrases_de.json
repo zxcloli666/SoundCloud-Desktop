@@ -1266,5 +1266,122 @@
     "apple verbinden",
     "ersatzlogin",
     "konto trennen"
+  ],
+  "settings.keepWebview": [
+    "Oberfläche behalten",
+    "WebView behalten",
+    "schneller öffnen",
+    "Speicher im Hintergrund",
+    "Entladen verhindern"
+  ],
+  "hotkeys.actions.dislike": [
+    "Gefällt mir nicht",
+    "Tastenkürzel Dislike",
+    "Daumen runter",
+    "Titel ablehnen",
+    "Dislike Taste"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Zur Playlist hinzufügen",
+    "Playlist Tastenkürzel",
+    "Titel speichern",
+    "Playlist auswählen",
+    "Song hinzufügen"
+  ],
+  "settings.trayLeftClick": [
+    "tray linksklick",
+    "klick auf tray symbol",
+    "tray öffnet mini player",
+    "tray öffnet hauptfenster",
+    "system tray klickaktion",
+    "linke maustaste tray"
+  ],
+  "hotkeys.actions.equalizer": [
+    "equalizer hotkey",
+    "eq tastenkürzel",
+    "equalizer per taste umschalten",
+    "globaler equalizer shortcut",
+    "eq tastenkombination",
+    "equalizer schnell öffnen"
+  ],
+  "settings.disableLocalHotkeys": [
+    "lokale hotkeys deaktivieren",
+    "app tastenkürzel abschalten",
+    "tastenkürzel im fenster aus",
+    "leertaste pausiert nicht",
+    "interne shortcuts aus",
+    "lokale kürzel ausschalten"
+  ],
+  "settings.volumeBoost200": [
+    "lautstärke 200 prozent",
+    "volume boost",
+    "lauter als 100%",
+    "maximale lautstärke 200",
+    "leise tracks verstärken",
+    "doppelte lautstärke"
+  ],
+  "settings.soundwaveNoRemixes": [
+    "keine remixes in welle",
+    "remixes überspringen",
+    "remixes aus meine welle entfernen",
+    "nur originale spielen",
+    "edits ausblenden",
+    "remix filter welle"
+  ],
+  "settings.miniPlayerKaraoke": [
+    "mini player karaoke",
+    "songtext im mini player",
+    "textzeile im mini player",
+    "synchronisierte lyrics kleines fenster",
+    "liedtext im mini fenster",
+    "schwebende textzeile"
+  ],
+  "settings.hideClickThroughBorder": [
+    "durchklick rahmen ausblenden",
+    "mini player kontur entfernen",
+    "kein rahmen im spielmodus",
+    "gestrichelter rahmen overlay",
+    "rand bei durchklick verstecken",
+    "overlay ohne umrandung"
+  ],
+  "settings.showStarsBackground": [
+    "sternenhintergrund",
+    "sterne im hintergrund",
+    "sternenhimmel effekt",
+    "animierte sterne",
+    "funkelnde sterne",
+    "weltraum partikel hintergrund"
+  ],
+  "settings.hideFlowdeckSides": [
+    "flowdeck seitenkarten ausblenden",
+    "nur mittleres cover",
+    "seitliche cover entfernen",
+    "nachbartitel startseite ausblenden",
+    "einzelnes cover flowdeck",
+    "aufgeräumtes flowdeck"
+  ],
+  "settings.queuePanelPinned": [
+    "warteschlange anheften",
+    "warteschlange offen lassen",
+    "queue seitenleiste dauerhaft",
+    "warteschlange nicht automatisch schließen",
+    "queue panel fixieren",
+    "immer sichtbare warteschlange"
+  ],
+  "settings.lyricsVisualizerStyle": [
+    "visualizer stil",
+    "trap nation visualizer",
+    "frequenzbalken liedtext",
+    "spektrum stil ändern",
+    "animation hinter songtext",
+    "runder visualizer"
+  ],
+  "settings.searchTilesAlwaysShowLabels": [
+    "suchkachel beschriftungen",
+    "genrenamen immer anzeigen",
+    "text ohne hover sichtbar",
+    "suchkarten titel dauerhaft",
+    "stimmungskacheln namen",
+    "beschriftung in der suche immer an"
   ]
 }

@@ -7,8 +7,6 @@ use crate::model::{AbLoop, MiniTrack, QualityBadge, RepeatMode, UpNextTrack};
 use crate::slots::WAVEFORM_BAR_COUNT;
 use crate::store::{RuntimeOverrides, fallback_waveform_bars};
 
-const LOCAL_PREFIX: &str = "local:track:";
-
 pub(crate) fn read_track(
     store: &Store,
     lang: Lang,
@@ -35,7 +33,7 @@ pub(crate) fn read_track(
         let b = ab.get("b").and_then(Value::as_f64);
         Some(AbLoop { a, b })
     });
-    let is_local = urn.starts_with(LOCAL_PREFIX);
+    let is_local = sc_local::is_local_urn(&urn);
 
     let deck = store.get("player.deck");
     let loading = deck
@@ -116,9 +114,12 @@ pub(crate) fn read_track(
     })
 }
 
-pub(crate) fn read_queue(store: &Store) -> (bool, RepeatMode, Option<UpNextTrack>) {
+pub(crate) fn read_queue(
+    store: &Store,
+    up_next_offset: usize,
+) -> (bool, RepeatMode, Option<UpNextTrack>, usize) {
     let Some(queue) = store.get("player.queue") else {
-        return (false, RepeatMode::Off, None);
+        return (false, RepeatMode::Off, None, 0);
     };
     let shuffle = queue
         .value
@@ -141,22 +142,47 @@ pub(crate) fn read_queue(store: &Store) -> (bool, RepeatMode, Option<UpNextTrack
         .get("index")
         .and_then(Value::as_u64)
         .map(|i| i as usize);
-    let target = match index {
+    let (target, upcoming_count) = match index {
         Some(idx) if !tracks.is_empty() => match repeat {
-            RepeatMode::One => tracks.get(idx).and_then(Value::as_str).map(|u| (u, true)),
-            RepeatMode::Off => tracks
-                .get(idx + 1)
-                .and_then(Value::as_str)
-                .map(|u| (u, false)),
-            RepeatMode::All => tracks
-                .get(idx + 1)
-                .or_else(|| tracks.first())
-                .and_then(Value::as_str)
-                .map(|u| (u, false)),
+            RepeatMode::One => (
+                tracks
+                    .get(idx)
+                    .and_then(Value::as_str)
+                    .map(|u| (u, true, Some(idx))),
+                1,
+            ),
+            RepeatMode::Off => {
+                let remaining = tracks.len().saturating_sub(idx + 1);
+                if remaining == 0 {
+                    (None, 0)
+                } else {
+                    let step = up_next_offset.min(remaining - 1);
+                    let target_idx = idx + 1 + step;
+                    (
+                        tracks
+                            .get(target_idx)
+                            .and_then(Value::as_str)
+                            .map(|u| (u, false, Some(target_idx))),
+                        remaining,
+                    )
+                }
+            }
+            RepeatMode::All => {
+                let total = tracks.len();
+                let step = up_next_offset % total;
+                let target_idx = (idx + 1 + step) % total;
+                (
+                    tracks
+                        .get(target_idx)
+                        .and_then(Value::as_str)
+                        .map(|u| (u, false, Some(target_idx))),
+                    total,
+                )
+            }
         },
-        _ => None,
+        _ => (None, 0),
     };
-    let up_next = target.map(|(urn, is_loop)| {
+    let up_next = target.map(|(urn, is_loop, queue_index)| {
         let (title, artist, cover_url, _) = resolve_track(store, urn);
         UpNextTrack {
             urn: urn.to_owned(),
@@ -164,9 +190,10 @@ pub(crate) fn read_queue(store: &Store) -> (bool, RepeatMode, Option<UpNextTrack
             artist,
             cover_url,
             is_loop,
+            queue_index,
         }
     });
-    (shuffle, repeat, up_next)
+    (shuffle, repeat, up_next, upcoming_count)
 }
 
 pub(crate) fn read_clock_pos(store: &Store, now_ms: u64, duration_sec: f64) -> f64 {

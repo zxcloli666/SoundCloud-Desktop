@@ -65,6 +65,7 @@ export const MomentsBody = memo(function MomentsBody({
       ) : (
         <MomentsStage
           current={data.current}
+          next={data.next}
           rail={data.rail}
           direction={data.direction}
           canPrev={data.can_prev}

@@ -1,5 +1,5 @@
-import { type CSSProperties, memo, type RefObject } from 'react';
-import type { AbLoop, PlayerClock } from '../core/gen/rpc';
+import { type CSSProperties, memo, type RefObject, useLayoutEffect } from 'react';
+import type { AbLoop, PlayerClock, TrackTrim } from '../core/gen/rpc';
 import { formatTime } from './clock';
 import { abLoopStyle } from './seekPaint';
 import { useSeekController } from './useSeek';
@@ -8,6 +8,7 @@ import './Seek.css';
 export type SeekVariant = 'waveform' | 'bar';
 
 export type SeekProps = {
+  trackUrn?: string | null;
   variant?: SeekVariant;
   bars?: ReadonlyArray<number>;
   barsRef?: RefObject<HTMLDivElement | null>;
@@ -19,6 +20,7 @@ export type SeekProps = {
   disabled?: boolean;
   disconnected?: boolean;
   abLoop?: AbLoop | null;
+  trim?: TrackTrim | null;
   showTimes?: boolean;
   timesLayout?: 'below' | 'inline' | 'overlay';
   toggleRemaining?: boolean;
@@ -31,6 +33,7 @@ export type SeekProps = {
 const FALLBACK_BARS = Array.from({ length: 52 }, () => 0.14);
 
 export const Seek = memo(function Seek({
+  trackUrn,
   variant = 'waveform',
   bars,
   barsRef,
@@ -42,6 +45,7 @@ export const Seek = memo(function Seek({
   disabled = false,
   disconnected = false,
   abLoop = null,
+  trim = null,
   showTimes = true,
   timesLayout = 'below',
   toggleRemaining = false,
@@ -50,7 +54,8 @@ export const Seek = memo(function Seek({
   onSeek,
   className,
 }: SeekProps) {
-  const { refs, initialPos, toggleShowRemaining, handlers } = useSeekController({
+  const { refs, initialPos, toggleShowRemaining, handlers, onWheel } = useSeekController({
+    trackUrn,
     clock,
     liveClock,
     playing,
@@ -60,8 +65,24 @@ export const Seek = memo(function Seek({
     onSeek,
   });
 
+  useLayoutEffect(() => {
+    const track = refs.current.track;
+    if (!track) return;
+    track.addEventListener('wheel', onWheel, { passive: false });
+    return () => track.removeEventListener('wheel', onWheel);
+  }, [refs, onWheel]);
+
   const barValues = bars && bars.length > 0 ? bars : FALLBACK_BARS;
   const abStyle = abLoopStyle(abLoop, durationSec);
+  const trimStartPct =
+    trim?.start_ms != null && durationSec > 0
+      ? Math.max(0, Math.min(100, (trim.start_ms / 1000 / durationSec) * 100))
+      : 0;
+  const trimEndPct =
+    trim?.end_ms != null && durationSec > 0
+      ? Math.max(trimStartPct, Math.min(100, (trim.end_ms / 1000 / durationSec) * 100))
+      : 100;
+  const hasTrim = !disabled && (trim?.start_ms != null || trim?.end_ms != null) && durationSec > 0;
   const inline = timesLayout === 'inline';
   const overlay = timesLayout === 'overlay';
   const rootCls = [
@@ -155,6 +176,18 @@ export const Seek = memo(function Seek({
             />
           </div>
           {abStyle && !disabled && <div className="ui-seek__ab" style={abStyle} />}
+          {hasTrim && trimStartPct > 0 && (
+            <div
+              className="ui-seek__trim ui-seek__trim--start"
+              style={{ width: `${trimStartPct}%` }}
+            />
+          )}
+          {hasTrim && trimEndPct < 100 && (
+            <div
+              className="ui-seek__trim ui-seek__trim--end"
+              style={{ left: `${trimEndPct}%`, width: `${100 - trimEndPct}%` }}
+            />
+          )}
         </div>
       ) : (
         <div className="ui-seek__rail">
@@ -164,6 +197,18 @@ export const Seek = memo(function Seek({
             }}
             className="ui-seek__fill"
           />
+          {hasTrim && trimStartPct > 0 && (
+            <div
+              className="ui-seek__trim ui-seek__trim--start"
+              style={{ width: `${trimStartPct}%` }}
+            />
+          )}
+          {hasTrim && trimEndPct < 100 && (
+            <div
+              className="ui-seek__trim ui-seek__trim--end"
+              style={{ left: `${trimEndPct}%`, width: `${100 - trimEndPct}%` }}
+            />
+          )}
         </div>
       )}
     </div>

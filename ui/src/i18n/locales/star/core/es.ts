@@ -147,4 +147,11 @@ export const starCoreEs = {
     '{price} al vincular, próxima renovación el {date}. Tus días pagados se mantienen.',
   spContinuePrepaySub: 'Tus días pagados hasta el {date} se mantienen, se suma 1 mes más.',
   spContinueChooseSub: 'Elige otro método de pago. Tus días pagados hasta el {date} se mantienen.',
+  spPromoBonusTagChip: '+ etiqueta al azar',
+  spPromoBonusLineLabel: 'Bono de promo',
+  spPromoBonusLineValue: 'Etiqueta al azar',
+  spPromoBonusDroppedTitle: 'Etiqueta de bono',
+  spPromoBonusOpenStyle: 'Abrir estilo de perfil',
+  spPromoBonusFallbackDays: '+{days} días de STAR',
+  spPromoBonusFallbackHint: 'Ya tienes todas las etiquetas de esta promo.',
 };

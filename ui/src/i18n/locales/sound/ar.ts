@@ -66,4 +66,11 @@ export const soundAr = {
   sndEqPresetLimit: 'حتى {count} إعدادات مسبقة',
   sndRateReset: 'إعادة إلى 1x',
   sndPitchReset: 'إعادة ضبط الطبقة',
+  sndTrimTitle: 'قص المقطع',
+  sndTrimStart: 'البداية',
+  sndTrimEnd: 'النهاية',
+  sndTrimSetStart: 'تعيين بداية القص عند الموضع الحالي',
+  sndTrimSetEnd: 'تعيين نهاية القص عند الموضع الحالي',
+  sndTrimReset: 'إعادة ضبط القص',
+  sndTrimRoomBypass: 'معطل داخل غرفة الاستماع معا',
 } as const;

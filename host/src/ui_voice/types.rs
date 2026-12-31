@@ -119,6 +119,7 @@ pub enum VoiceToolName {
     PlayerButtons,
     PlayerButton,
     PlayStation,
+    RefreshStation,
     Dislike,
     Superlike,
     Together,

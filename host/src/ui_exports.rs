@@ -1,3 +1,5 @@
+pub use crate::promos::PromoListResponse;
+pub use crate::recognize::RecognizePickFileArgs;
 pub use crate::ui_action_history::{ActionHistoryView, UI_ACTION_HISTORY_KEY};
 pub use crate::ui_activity::{
     ActivityItem, ActivityKind, ActivityStatus, ActivityTone, ActivityView, UI_ACTIVITY_KEY,
@@ -57,6 +59,7 @@ pub use crate::ui_discover::{
     UI_DISCOVER_ATLAS_KEY, UI_DISCOVER_CATALOG_KEY, UI_DISCOVER_CHARTS_KEY,
     UI_DISCOVER_FEATURED_KEY, UI_DISCOVER_STATIONS_KEY, UI_DISCOVER_TERRITORY_KEY,
 };
+pub use crate::ui_gift_box::{GiftBoxClaimArgs, GiftBoxOrderArgs, GiftBoxTokenArgs};
 pub use crate::ui_home::{
     HomeActivityItem, HomeActivityView, HomeArchiveShelf, HomeArchiveView, HomeBlock,
     HomeLayoutView, HomeMomentsView, HomeMountArgs, HomePlayActivityArgs, HomePlayShelfArgs,
@@ -72,15 +75,15 @@ pub use crate::ui_import::{
     UI_UPLOAD_DIALOG_KEY, UploadDialogView, UploadOpenArgs,
 };
 pub use crate::ui_library::{
-    LibraryCollectionView, LibraryFilterArgs, LibraryFreshView, LibraryGenreArgs,
-    LibraryHistoryItem, LibraryHubBlock, LibraryHubView, LibraryLayoutView, LibraryLocalItem,
-    LibraryMountArgs, LibraryMountMode, LibraryNoticeKind, LibraryOrderSection, LibraryPlayAllArgs,
-    LibraryPlayAllSource, LibraryPlayPlaylistArgs, LibraryPlaySource, LibraryPlayTrackArgs,
-    LibraryPlaylistItem, LibraryRefreshArgs, LibraryRefreshScope, LibraryReorderArgs,
-    LibraryResetOrderArgs, LibrarySection, LibrarySectionArgs, LibrarySoundprint,
-    LibraryStatsPeriodArgs, LibraryStatsTeaser, LibrarySyncNotice, LibraryTrackItem,
-    LibraryUserItem, LibraryWaitRail, UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY,
-    UI_LIBRARY_LAYOUT_KEY,
+    GenreCountItem, LibraryCollectionView, LibraryExportLikesArgs, LibraryFilterArgs,
+    LibraryFreshView, LibraryGenreArgs, LibraryGenresArgs, LibraryHistoryItem, LibraryHubBlock,
+    LibraryHubView, LibraryLayoutView, LibraryLocalItem, LibraryMountArgs, LibraryMountMode,
+    LibraryNoticeKind, LibraryOrderSection, LibraryPlayAllArgs, LibraryPlayAllSource,
+    LibraryPlayPlaylistArgs, LibraryPlaySource, LibraryPlayTrackArgs, LibraryPlaylistItem,
+    LibraryRefreshArgs, LibraryRefreshScope, LibraryReorderArgs, LibraryResetOrderArgs,
+    LibrarySection, LibrarySectionArgs, LibrarySoundprint, LibraryStatsPeriodArgs,
+    LibraryStatsTeaser, LibrarySyncNotice, LibraryTrackItem, LibraryUserItem, LibraryWaitRail,
+    UI_LIBRARY_COLLECTION_KEY, UI_LIBRARY_HUB_KEY, UI_LIBRARY_LAYOUT_KEY,
 };
 pub use crate::ui_library_badge::{LibraryBadgeView, UI_LIBRARY_BADGE_KEY};
 pub use crate::ui_lyrics::{
@@ -92,9 +95,10 @@ pub use crate::ui_lyrics::{
     UI_LYRICS_EDITOR_KEY, UI_LYRICS_PANEL_KEY, UI_LYRICS_SYNC_DIALOG_KEY,
 };
 pub use crate::ui_menu::{
-    ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView, MenuCopyDoneArgs,
-    MenuCopyKind, MenuIcon, MenuRunOutcome, OpenPlaylistMenuArgs, OpenTrackMenuArgs, RunMenuArgs,
-    TrackMenuSurface, UI_CONTEXT_MENU_KEY,
+    ArtistMenuKind, ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView,
+    MenuCopyDoneArgs, MenuCopyKind, MenuIcon, MenuRunOutcome, OpenAlbumMenuArgs,
+    OpenArtistMenuArgs, OpenPlaylistMenuArgs, OpenTrackMenuArgs, RunMenuArgs, TrackMenuSurface,
+    UI_CONTEXT_MENU_KEY,
 };
 pub use crate::ui_moments::{
     MomentCardView, MomentPeekView, MomentRailDot, MomentRailState, MomentsMountArgs,
@@ -110,12 +114,12 @@ pub use crate::ui_nick_styles::{
 };
 pub use crate::ui_offline::{
     OFFLINE_TRACK_FAMILY, OfflineClearArgs, OfflineCollectionItem, OfflineCollectionsView,
-    OfflineFilterArgs, OfflineFilterMode, OfflineForgeView, OfflineHeadView, OfflineLimitArgs,
-    OfflineMountArgs, OfflinePlayArgs, OfflineQueryArgs, OfflineReorderArgs, OfflineScopeArgs,
-    OfflineSection, OfflineSectionArgs, OfflineSortArgs, OfflineSortMode, OfflineStorageView,
-    OfflineToolbarView, OfflineTrackItem, OfflineTrackListView, OfflineUrnArgs,
-    UI_OFFLINE_COLLECTIONS_KEY, UI_OFFLINE_FORGE_KEY, UI_OFFLINE_HEAD_KEY, UI_OFFLINE_LIST_KEY,
-    UI_OFFLINE_STORAGE_KEY, UI_OFFLINE_TOOLBAR_KEY,
+    OfflineExportCachedArgs, OfflineFilterArgs, OfflineFilterMode, OfflineForgeView,
+    OfflineHeadView, OfflineLimitArgs, OfflineMountArgs, OfflinePlayArgs, OfflineQueryArgs,
+    OfflineReorderArgs, OfflineScopeArgs, OfflineSection, OfflineSectionArgs, OfflineSortArgs,
+    OfflineSortMode, OfflineStorageView, OfflineToolbarView, OfflineTrackItem,
+    OfflineTrackListView, OfflineUrnArgs, UI_OFFLINE_COLLECTIONS_KEY, UI_OFFLINE_FORGE_KEY,
+    UI_OFFLINE_HEAD_KEY, UI_OFFLINE_LIST_KEY, UI_OFFLINE_STORAGE_KEY, UI_OFFLINE_TOOLBAR_KEY,
 };
 pub use crate::ui_perf::{PerfView, UI_PERF_KEY, compute_perf, perf_from};
 pub use crate::ui_picker::{
@@ -132,14 +136,14 @@ pub use crate::ui_player_block::{
 pub use crate::ui_player_load::{PlayerLoadView, UI_PLAYER_LOAD_KEY};
 pub use crate::ui_playlist::{
     PlaylistArrangeArgs, PlaylistCuratorView, PlaylistDropDupesArgs, PlaylistDuplicateGroup,
-    PlaylistDuplicateItem, PlaylistEditArgs, PlaylistExportArgs, PlaylistHeroView,
-    PlaylistHoverArgs, PlaylistLedgerView, PlaylistMoreView, PlaylistMountArgs, PlaylistMoveArgs,
-    PlaylistNoticeKind, PlaylistNoticeView, PlaylistPlayAllArgs, PlaylistPlayTrackArgs,
-    PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs, PlaylistRetryScope,
-    PlaylistRibbonView, PlaylistSharingArgs, PlaylistSortArgs, PlaylistTracksView,
-    PlaylistUndoArgs, PlaylistUrnArgs, RibbonBar, UI_PLAYLIST_CURATOR_KEY, UI_PLAYLIST_HERO_KEY,
-    UI_PLAYLIST_LEDGER_KEY, UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY, UI_PLAYLIST_PLAY_KEY,
-    UI_PLAYLIST_RIBBON_KEY, UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
+    PlaylistDuplicateItem, PlaylistEditArgs, PlaylistExportArgs, PlaylistGenresArgs,
+    PlaylistHeroView, PlaylistHoverArgs, PlaylistLedgerView, PlaylistMoreView, PlaylistMountArgs,
+    PlaylistMoveArgs, PlaylistNoticeKind, PlaylistNoticeView, PlaylistPlayAllArgs,
+    PlaylistPlayTrackArgs, PlaylistQueryArgs, PlaylistRemoveArgs, PlaylistRetryArgs,
+    PlaylistRetryScope, PlaylistRibbonView, PlaylistSharingArgs, PlaylistSortArgs,
+    PlaylistTracksView, PlaylistUndoArgs, PlaylistUrnArgs, RibbonBar, UI_PLAYLIST_CURATOR_KEY,
+    UI_PLAYLIST_HERO_KEY, UI_PLAYLIST_LEDGER_KEY, UI_PLAYLIST_LIKE_KEY, UI_PLAYLIST_MORE_KEY,
+    UI_PLAYLIST_PLAY_KEY, UI_PLAYLIST_RIBBON_KEY, UI_PLAYLIST_SAVE_KEY, UI_PLAYLIST_TRACKS_KEY,
 };
 pub use crate::ui_queue::{
     QueueGroup, QueueHeadView, QueueListItem, QueueListView, QueuePlayedArgs, QueueRowTone,
@@ -168,8 +172,8 @@ pub use crate::ui_search::{
     UI_SEARCH_STATE_KEY, UI_SEARCH_STRIPS_KEY, UI_SEARCH_TRACKS_KEY,
 };
 pub use crate::ui_selection::{
-    SelectionBarView, SelectionClickArgs, SelectionListView, SelectionMode, UI_SELECTION_FAMILY,
-    UI_SELECTION_KEY,
+    SelectionBarView, SelectionClickArgs, SelectionExportArgs, SelectionListView, SelectionMode,
+    UI_SELECTION_FAMILY, UI_SELECTION_KEY,
 };
 pub use crate::ui_settings::{
     CacheClearKind, HotkeyProblemView, ScrobbleTokenError, ScrobbleUiAction, SettingsActionsView,
@@ -208,12 +212,12 @@ pub use crate::ui_track::{
     TrackHoverArgs, TrackLikeCommentArgs, TrackLikeView, TrackLinerView, TrackLinkItem,
     TrackLyricsOpenArgs, TrackLyricsTab, TrackLyricsView, TrackMountArgs, TrackNeighborCardItem,
     TrackPlaySimilarArgs, TrackPlayView, TrackPostCommentArgs, TrackPrimaryArtist,
-    TrackReactMomentArgs, TrackRelatedItem, TrackRetryArgs, TrackRetryScope, TrackSeekArgs,
-    TrackSharingArgs, TrackSimilarCardItem, TrackSimilarClusterView, TrackSimilarView,
-    TrackSleeveView, TrackUploaderView, TrackUrnArg, TrackWaveformView, UI_TRACK_COMMENTS_KEY,
-    UI_TRACK_HERO_KEY, UI_TRACK_LIKE_KEY, UI_TRACK_LINER_KEY, UI_TRACK_LYRICS_KEY,
-    UI_TRACK_PLAY_KEY, UI_TRACK_SIMILAR_KEY, UI_TRACK_SLEEVE_KEY, UI_TRACK_WAVEFORM_KEY,
-    WaveVoiceDotView,
+    TrackReactMomentArgs, TrackRelatedItem, TrackRetryArgs, TrackRetryScope, TrackSaveArgs,
+    TrackSeekArgs, TrackSharingArgs, TrackSimilarCardItem, TrackSimilarClusterView,
+    TrackSimilarView, TrackSleeveView, TrackUploaderView, TrackUrnArg, TrackWaveformView,
+    UI_TRACK_COMMENTS_KEY, UI_TRACK_HERO_KEY, UI_TRACK_LIKE_KEY, UI_TRACK_LINER_KEY,
+    UI_TRACK_LYRICS_KEY, UI_TRACK_PLAY_KEY, UI_TRACK_SIMILAR_KEY, UI_TRACK_SLEEVE_KEY,
+    UI_TRACK_WAVEFORM_KEY, WaveVoiceDotView,
 };
 pub use crate::ui_user::{
     UI_USER_CONNECTIONS_KEY, UI_USER_FOLLOW_KEY, UI_USER_HERO_KEY, UI_USER_MY_MUSIC_KEY,

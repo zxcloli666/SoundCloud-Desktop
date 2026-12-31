@@ -83,4 +83,12 @@ export const lyricsKo: Record<keyof typeof lyricsEn, string> = {
   lySyncErrLowConfidence: '가사와 오디오를 맞추지 못했어요',
   lySyncErrSave: '싱크된 가사를 저장하지 못했어요',
   lySyncErrModelMissing: '싱크 모델이 다운로드되지 않았어요',
+  lyQuoteCardTitle: '가사 인용 카드',
+  lyQuoteCardSub: '이미지로 공유할 가사를 최대 {max}줄 선택하세요',
+  lyQuoteDownloadPng: 'PNG 다운로드',
+  lyQuoteSelectHint: '왼쪽에서 가사를 선택하세요',
+  lyQuoteStyleAurora: '오로라',
+  lyQuoteStyleObsidian: '옵시디언',
+  lyQuoteStyleEditorial: '페이퍼',
+  lyQuoteStyleVinyl: '바이닐',
 };

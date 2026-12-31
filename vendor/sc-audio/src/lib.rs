@@ -26,12 +26,13 @@ pub use analyser::{Frame, NUM_BINS};
 pub use clock::ClockSample;
 pub use crossfade::{Crossfade, Curve};
 pub use decode::{
-    ByteStream, DecodeMonoError, Input, MONO_16K_RATE, StartAt, decode_mono_16k,
-    decode_mono_16k_bytes, is_ogg_opus,
+    ByteStream, DecodeMonoError, FileByteStream, Input, MONO_16K_RATE, StartAt, decode_mono_16k,
+    decode_mono_16k_bytes, decode_mono_16k_head, decode_mono_16k_head_bytes, is_ogg_opus,
 };
 pub use engine::{Engine, EngineConfig, LoadOptions, Loaded};
 pub use error::Error;
 pub use event::Event;
-pub use output::{OutputDevice, OutputProbe, OutputTick, StepConfig};
+pub use output::{OutputDevice, OutputProbe, OutputTick, PowerMode, StepConfig};
 pub use preview::{Preview, PreviewEvent, PreviewRequest};
+pub use sc_audio_diag::{AudioSnapshot, AudioStats, AudioTraceRing, TraceEntry, TraceKind, WavTap};
 pub use types::{EQ_BANDS, EQ_FREQS};

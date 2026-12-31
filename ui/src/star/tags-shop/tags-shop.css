@@ -41,16 +41,6 @@
   white-space: nowrap;
 }
 
-.ts-boost-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: -14px 0 0;
-  padding: 0 4px;
-  font-size: 12px;
-  color: rgb(var(--ink) / 0.56);
-}
-
 .ts-notice {
   display: flex;
   align-items: center;
@@ -82,6 +72,7 @@
 .ts-block__left {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 9px;
 }
 

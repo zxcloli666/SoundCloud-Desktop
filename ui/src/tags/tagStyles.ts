@@ -26,10 +26,23 @@ export const TAG_SPECIAL_STYLE_IDS = [
 export type TagSpecialStyleId = (typeof TAG_SPECIAL_STYLE_IDS)[number];
 
 export function resolveTagGradientColors(gradient: string | null | undefined): [string, string] {
-  if (!gradient) return DEFAULT_TAG_COLORS;
-  if (gradient.startsWith('custom:')) {
-    const [c1, c2] = gradient.slice('custom:'.length).split(',');
-    if (c1 && c2) return [c1, c2];
+  const value = gradient?.trim();
+  if (!value) return DEFAULT_TAG_COLORS;
+  if (value.startsWith('custom:')) {
+    const colors = value.slice('custom:'.length).split(',');
+    const [first, second] = colors.map((color) => color.trim());
+    if (
+      colors.length === 2 &&
+      first &&
+      second &&
+      /^#[0-9a-f]{6}$/i.test(first) &&
+      /^#[0-9a-f]{6}$/i.test(second)
+    ) {
+      return [first, second];
+    }
+    return DEFAULT_TAG_COLORS;
   }
-  return TAG_GRADIENT_PRESETS[gradient] ?? DEFAULT_TAG_COLORS;
+  return Object.hasOwn(TAG_GRADIENT_PRESETS, value)
+    ? (TAG_GRADIENT_PRESETS[value] ?? DEFAULT_TAG_COLORS)
+    : DEFAULT_TAG_COLORS;
 }

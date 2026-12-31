@@ -1,11 +1,16 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
-import type { LibraryCollectionView, LibrarySection } from '../core/gen/rpc';
+import type {
+  ExportEffects,
+  ExportFormat,
+  LibraryCollectionView,
+  LibrarySection,
+} from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import * as store from '../core/store';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
-import { Chip, RotateCcwIcon } from '../ui';
+import { Chip, ExportPopover, FolderInputIcon, RotateCcwIcon } from '../ui';
 import { DislikesTab } from './DislikesTab';
 import { HistoryTab } from './HistoryTab';
 import { ProfileGate } from './LibraryNotices';
@@ -64,6 +69,44 @@ const SuperlikesResetAction = memo(function SuperlikesResetAction({
   );
 });
 
+const ExportLikesAction = memo(function ExportLikesAction({ total }: { total: number }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+  const onExport = useCallback(
+    (format: ExportFormat, effects?: ExportEffects) => {
+      void rpc('ui.library_export_likes', {
+        format,
+        effects,
+        dialog: { title: t('savePickFolder') },
+      }).catch(() => {});
+    },
+    [t],
+  );
+  if (total <= 0) return null;
+  return (
+    <>
+      <button
+        ref={btnRef}
+        type="button"
+        className="ui-chip"
+        data-ui="export-likes-btn"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <FolderInputIcon size={13} />
+        <span>{t('exportLikesBtn')}</span>
+      </button>
+      <ExportPopover
+        open={open}
+        anchorRef={btnRef}
+        title={t('exportLikesBtn')}
+        onClose={() => setOpen(false)}
+        onExport={onExport}
+      />
+    </>
+  );
+});
+
 const CollectionHeader = memo(function CollectionHeader({ section }: { section: LibrarySection }) {
   const t = useT();
   const total = useSlice('ui.library_collection', (c) => (c?.section === section ? c.total : null));
@@ -82,7 +125,10 @@ const CollectionHeader = memo(function CollectionHeader({ section }: { section: 
         filterable={filterable}
         actions={
           section === 'likes' ? (
-            <LikesSortMenu sort={sort} online={online} />
+            <>
+              <ExportLikesAction total={total ?? 0} />
+              <LikesSortMenu sort={sort} online={online} />
+            </>
           ) : section === 'superlikes' ? (
             <SuperlikesResetAction online={online} total={total ?? 0} />
           ) : undefined

@@ -73,17 +73,23 @@ impl Engine {
     }
 
     pub fn playback_rate(&self) -> f64 {
+        if let Some(staged) = self.core.staged_crossfade.lock().unwrap().as_ref() {
+            return f64::from_bits(staged.speed_bits.load(Ordering::Relaxed)).clamp(0.01, 4.0);
+        }
         self.core.current_rate()
     }
 
     pub fn pitch_ratio(&self) -> f64 {
-        let bits = self
-            .core
-            .sound
-            .lock()
-            .unwrap()
-            .pitch
-            .load(Ordering::Relaxed);
+        let bits = if let Some(staged) = self.core.staged_crossfade.lock().unwrap().as_ref() {
+            staged.sound.pitch.load(Ordering::Relaxed)
+        } else {
+            self.core
+                .sound
+                .lock()
+                .unwrap()
+                .pitch
+                .load(Ordering::Relaxed)
+        };
         f64::from(f32::from_bits(bits))
     }
 

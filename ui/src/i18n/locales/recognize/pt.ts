@@ -40,4 +40,5 @@ export const recognizePt: Record<keyof typeof recognizeEn, string> = {
   recHistoryEmpty: 'Nenhuma faixa reconhecida ainda',
   recHistoryClear: 'Limpar',
   recHistoryRemove: 'Remover do histórico',
+  recUploadFile: 'Reconhecer de arquivo de áudio',
 };

@@ -106,7 +106,7 @@ fn current_lang(shared: &Shared) -> String {
         .filter(|lang| {
             matches!(
                 lang.as_str(),
-                "en" | "ru" | "tr" | "ko" | "pt" | "es" | "fr" | "uk" | "de" | "ar"
+                "en" | "ru" | "tr" | "ko" | "pt" | "es" | "fr" | "uk" | "de" | "ar" | "zh"
             )
         })
         .unwrap_or_else(|| "en".to_owned())

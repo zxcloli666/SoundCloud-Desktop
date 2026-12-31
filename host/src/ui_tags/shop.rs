@@ -63,10 +63,10 @@ struct BatchBody<'a> {
     urns: &'a [String],
 }
 
-async fn refresh_current_user_tag(app: &App) {
+pub(crate) async fn refresh_current_user_tag(app: &App) {
     let Some(urn) = app.store().get(sc_auth::SLICE_KEY).and_then(|msg| {
         msg.value
-            .get("urn")
+            .pointer("/user/urn")
             .and_then(|v| v.as_str())
             .map(str::to_owned)
     }) else {
@@ -77,6 +77,8 @@ async fn refresh_current_user_tag(app: &App) {
         return;
     }
     let api = app.state::<Api>();
+    let session = api.session();
+    let started = std::time::Instant::now();
     let body = BatchBody {
         urns: std::slice::from_ref(&id),
     };
@@ -90,5 +92,7 @@ async fn refresh_current_user_tag(app: &App) {
         .into_iter()
         .find(|(urn, _)| normalize_user_id(urn) == id)
         .map(|(_, tag)| tag);
-    sync_user_tags(app, vec![(id, tag)]);
+    if api.session() == session {
+        sync_user_tags(app, vec![(id, tag)], Some(started));
+    }
 }

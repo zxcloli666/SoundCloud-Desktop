@@ -40,4 +40,5 @@ export const recognizeAr: Record<keyof typeof recognizeEn, string> = {
   recHistoryEmpty: 'لا توجد مقاطع متعرّف عليها بعد',
   recHistoryClear: 'مسح',
   recHistoryRemove: 'إزالة من السجل',
+  recUploadFile: 'التعرف من ملف صوتي',
 };

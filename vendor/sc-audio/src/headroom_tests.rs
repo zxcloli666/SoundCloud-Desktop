@@ -85,6 +85,7 @@ pub fn chain(samples: Vec<f32>, gains: [f64; EQ_BANDS], preamp: f64, volume: f32
         EqSource::new(
             PitchSource::new(GainSource::new(buffer(samples), 1.0), ratio),
             params,
+            Arc::new(std::sync::atomic::AtomicU64::new(0)),
         ),
         Arc::new(EffectsParams::new()),
     )

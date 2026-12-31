@@ -35,6 +35,7 @@ pub(crate) fn build_app(mut builder: Builder, tasks: &mut Vec<AbortHandle>) -> A
     crate::ui_netcheck::register(&mut builder);
     let import = crate::ui_import::register(&mut builder);
     let star = crate::ui_star::register(&mut builder);
+    crate::ui_gift_box::register(&mut builder);
     crate::ui_picker::register(&mut builder);
     let together = crate::ui_together::register(&mut builder);
     let voice = crate::ui_voice::register(&mut builder);

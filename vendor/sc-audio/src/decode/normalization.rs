@@ -3,8 +3,9 @@ use std::time::Duration;
 use rodio::Source;
 
 use super::cache::AnalysisCache;
-use super::opus::{OpusSource, is_ogg_opus};
-use super::{Bytes, open_decoder, scanned_duration};
+#[cfg(feature = "decode-opus")]
+use super::opus::OpusSource;
+use super::{Bytes, is_ogg_opus, open_decoder, scanned_duration};
 use crate::error::Error;
 
 const CACHE_VERSION: u8 = 3;
@@ -65,8 +66,15 @@ fn measure(bytes: &Bytes, keep_going: &mut impl FnMut() -> bool) -> Result<f32, 
             .flatten();
         return gain_from_samples(source, scanned, keep_going);
     }
-    let source = OpusSource::new(bytes.clone()).map_err(Error::Decode)?;
-    gain_from_samples(source, None, keep_going)
+    #[cfg(feature = "decode-opus")]
+    {
+        let source = OpusSource::new(bytes.clone()).map_err(Error::Decode)?;
+        gain_from_samples(source, None, keep_going)
+    }
+    #[cfg(not(feature = "decode-opus"))]
+    {
+        Err(Error::Decode("ogg opus decoder feature is disabled".into()))
+    }
 }
 
 fn spread_samples<S: Source<Item = f32>>(

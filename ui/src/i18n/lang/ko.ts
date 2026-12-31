@@ -26,6 +26,7 @@ import { settingsExtraKo } from '../locales/settings/extra/ko';
 import { settingsParityKo } from '../locales/settings/parity/ko';
 import { soundKo } from '../locales/sound/ko';
 import { starCoreKo } from '../locales/star/core/ko';
+import { starGiftBoxKo } from '../locales/star/gift-box/ko';
 import { starManageKo } from '../locales/star/manage/ko';
 import { starPartnerKo } from '../locales/star/partner/ko';
 import { starShopKo } from '../locales/star/shop/ko';
@@ -53,6 +54,7 @@ const ko: Messages = {
   ...starManageKo,
   ...starPartnerKo,
   ...starShopKo,
+  ...starGiftBoxKo,
   ...settingsCoreKo,
   ...settingsExtraKo,
   ...settingsParityKo,

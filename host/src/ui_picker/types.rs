@@ -22,6 +22,9 @@ pub struct PickerPlaylistItem {
 pub struct PlaylistPickerView {
     pub open: bool,
     pub track_urn: Option<String>,
+    pub track_urns: Vec<String>,
+    #[ts(type = "number")]
+    pub track_count: usize,
     pub track_title: String,
     pub track_artist: String,
     pub track_cover: Option<String>,

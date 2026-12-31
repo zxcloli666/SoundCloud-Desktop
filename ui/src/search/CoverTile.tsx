@@ -50,6 +50,10 @@ export const CoverTile = memo(function CoverTile({
 }) {
   const t = useT();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
+  const alwaysShowLabels = useSlice(
+    'settings.desktop',
+    (s) => s?.search_tiles_always_show_labels ?? true,
+  );
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
   const playing = playState === 2;
@@ -97,6 +101,7 @@ export const CoverTile = memo(function CoverTile({
     'sr-tile',
     vibe && 'is-vibe',
     hero && 'is-hero',
+    alwaysShowLabels && 'is-labeled',
     active && 'is-active',
     playing && 'is-playing',
   ]

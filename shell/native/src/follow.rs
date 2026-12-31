@@ -19,6 +19,8 @@ pub fn spawn_listeners(proxy: &EventLoopProxy<UserEvent>, host: &Arc<Host>, runt
     spawn_shell_commands(proxy.clone(), Arc::clone(host), runtime);
     spawn_tray_events(proxy.clone(), Arc::clone(host), runtime);
     crate::miniplayer_watch::spawn_miniplayer_commands(proxy.clone(), Arc::clone(host), runtime);
+    #[cfg(target_os = "windows")]
+    crate::taskbar_windows::spawn_watcher(proxy.clone(), Arc::clone(host), runtime);
     #[cfg(target_os = "linux")]
     spawn_linux_window_icon(proxy.clone(), host, runtime);
 }
@@ -48,7 +50,9 @@ fn spawn_title(proxy: EventLoopProxy<UserEvent>, host: &Host, runtime: &Handle) 
 
 fn spawn_zoom(proxy: EventLoopProxy<UserEvent>, host: &Host, runtime: &Handle) {
     let desktop = host.app().state::<DesktopSettingsHandle>().clone();
-    let mut last_scale = desktop.get().ui_scale;
+    let initial = desktop.get();
+    let mut last_scale = initial.ui_scale;
+    let mut last_keep_webview = initial.keep_webview;
     let mut bus = host.app().store().bus().subscribe();
     runtime.spawn(async move {
         loop {
@@ -58,10 +62,16 @@ fn spawn_zoom(proxy: EventLoopProxy<UserEvent>, host: &Host, runtime: &Handle) {
                 Err(RecvError::Closed) => return,
                 Err(RecvError::Lagged(_)) => {}
             }
-            let next_scale = desktop.get().ui_scale;
-            if next_scale != last_scale {
-                last_scale = next_scale;
+            let current = desktop.get();
+            if current.ui_scale != last_scale {
+                last_scale = current.ui_scale;
                 if proxy.send_event(UserEvent::ApplyZoom).is_err() {
+                    return;
+                }
+            }
+            if current.keep_webview != last_keep_webview {
+                last_keep_webview = current.keep_webview;
+                if proxy.send_event(UserEvent::SyncKeepWebview).is_err() {
                     return;
                 }
             }

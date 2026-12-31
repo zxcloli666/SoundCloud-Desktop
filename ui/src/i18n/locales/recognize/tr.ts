@@ -40,4 +40,5 @@ export const recognizeTr: Record<keyof typeof recognizeEn, string> = {
   recHistoryEmpty: 'Henüz tanınan parça yok',
   recHistoryClear: 'Temizle',
   recHistoryRemove: 'Geçmişten kaldır',
+  recUploadFile: 'Ses dosyasından tanı',
 };

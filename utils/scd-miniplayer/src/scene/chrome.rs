@@ -161,7 +161,7 @@ pub(crate) fn push_chrome_over(
     let bounds = chrome.chassis_rect;
     let r = layout.corner_radius;
 
-    if model.click_through {
+    if model.click_through && !model.hide_click_through_border {
         let rim_rect = Rect::new(
             bounds.x + 0.75,
             bounds.y + 0.75,

@@ -52,17 +52,28 @@ fn android_version_is_derived_from_the_workspace() {
 }
 
 #[test]
-fn android_packaging_documents_the_onnx_runtime_prerequisite() {
+fn android_packaging_excludes_local_model_runtimes() {
     let gradle = read("android/app/build.gradle.kts");
     let readme = read("android/README.md");
     let technical = read("docs/technical.md");
+    let manifest = read("android/app/src/main/AndroidManifest.xml");
 
     assert!(gradle.contains("dest.resolve(\"libsherpa-onnx-c-api.so\").delete()"));
+    assert!(gradle.contains("dest.resolve(\"libonnxruntime.so\").delete()"));
     assert!(!gradle.contains("libsherpa-onnx-c-api.so\").copyTo("));
-    assert!(gradle.contains("target/sherpa-onnx-prebuilt"));
-    assert!(gradle.contains("check(onnx.isFile)"));
-    assert!(gradle.contains("scd-lyrics-align"));
+    assert!(!gradle.contains("libonnxruntime.so\").copyTo("));
+    assert!(!gradle.contains("target/sherpa-onnx-prebuilt"));
+    assert!(!gradle.contains("check(onnx.isFile)"));
+    assert!(!manifest.contains("RECORD_AUDIO"));
+    let lyrics_align = read("utils/scd-lyrics-align/Cargo.toml");
+    assert!(lyrics_align.contains("[target.'cfg(not(target_os = \"android\"))'.dependencies]"));
+    assert!(lyrics_align.contains("sherpa-onnx-sys"));
+    assert!(lyrics_align.contains("ort ="));
+    let capabilities = read("host/src/capabilities.rs");
+    assert!(capabilities.contains("pub lyrics_align: bool"));
+    assert!(capabilities.contains("lyrics_align: false,"));
     assert!(readme.contains("libonnxruntime.so"));
+    assert!(readme.contains("libsherpa-onnx-c-api.so"));
     assert!(readme.contains("lyrics"));
     assert!(technical.contains("libonnxruntime.so"));
     assert!(technical.contains("lyrics"));

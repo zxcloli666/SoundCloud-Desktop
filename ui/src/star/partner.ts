@@ -77,10 +77,11 @@ export function chargeAmount(amount: number, currency: PayCurrency): string {
 export function computePartnerDiscount(
   plans: readonly PayPlan[],
   chooser:
-    | Pick<
+    | (Pick<
         PayChooserView,
         'tier' | 'plan_id' | 'currency' | 'offer_id' | 'ref_bonus' | 'continue_until' | 'receipt'
-      >
+      > &
+        Partial<Pick<PayChooserView, 'plans' | 'recurring' | 'promo'>>)
     | null
     | undefined,
   partner: PartnerBonusView | null | undefined,
@@ -101,15 +102,24 @@ export function computePartnerDiscount(
   const plan = plans.find((p) => p.id === 'm1') ?? plans.find((p) => p.months === 1);
   if (!plan) return null;
 
-  const [base, shown]: [number, PayCurrency] =
+  const listPrice = plan.list_price ?? plan.price;
+  const [base, promoCurrent, shown]: [number, number, PayCurrency] =
     chooser.currency === 'USD'
-      ? [plan.price.USD, 'USD']
+      ? [listPrice.USD, plan.price.USD, 'USD']
       : chooser.currency === 'XTR' && plan.price.XTR != null
-        ? [plan.price.XTR, 'XTR']
-        : [plan.price.RUB, 'RUB'];
+        ? [listPrice.XTR ?? plan.price.XTR, plan.price.XTR, 'XTR']
+        : [listPrice.RUB, plan.price.RUB, 'RUB'];
   if (base <= 0) return null;
 
+  const chooserPlan = chooser.plans?.find((p) => p.id === plan.id);
+  const promoActiveOnPlan = chooserPlan
+    ? chooserPlan.promo_discount_pct > 0
+    : plan.promo_discount_pct > 0 &&
+      !(chooser.recurring && chooser.promo && !chooser.promo.applies_to_recurring);
+  const current = promoActiveOnPlan ? promoCurrent : base;
+
   const discounted = Math.round((base * (100 - attr.discount_pct)) / 100);
+  if (discounted >= current) return null;
   return {
     originalText: chargeAmount(base, shown),
     discountedText: chargeAmount(discounted, shown),

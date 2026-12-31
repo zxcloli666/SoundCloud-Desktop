@@ -65,6 +65,7 @@ pub struct UpNextTrack {
     pub artist: String,
     pub cover_url: Option<String>,
     pub is_loop: bool,
+    pub queue_index: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -76,6 +77,7 @@ pub struct MiniPlayerModel {
     pub game_look: MiniPlayerGameLook,
     pub game_animations: bool,
     pub click_through: bool,
+    pub hide_click_through_border: bool,
     pub click_through_hotkey: String,
     pub on_top_available: bool,
     pub on_top_unavailable_reason: Option<String>,
@@ -83,8 +85,12 @@ pub struct MiniPlayerModel {
     pub shuffle: bool,
     pub repeat: RepeatMode,
     pub volume: u8,
+    pub volume_boost_200: bool,
+    pub karaoke_enabled: bool,
+    pub lyric_line: Option<String>,
     pub track: Option<MiniTrack>,
     pub up_next: Option<UpNextTrack>,
+    pub up_next_count: usize,
     pub aura_color: Option<Color>,
     pub aura_secondary: Option<Color>,
     pub opacity: Option<f64>,
@@ -97,6 +103,9 @@ pub struct MiniPlayerModel {
 }
 
 impl MiniPlayerModel {
+    pub fn max_volume(&self) -> u8 {
+        if self.volume_boost_200 { 200 } else { 150 }
+    }
     pub fn layout_variant(&self) -> LayoutVariant {
         match (self.mode, self.game_look) {
             (MiniPlayerMode::Normal, _) => LayoutVariant::Normal,
@@ -167,11 +176,25 @@ pub enum MiniPlayerAction {
     SetVolume(u8),
     ToggleMute,
     ResetVolume,
-    ToggleLike { urn: String, on: bool },
-    ToggleSuperlike { urn: String, on: bool },
-    ToggleDislike { urn: String, on: bool },
-    OpenPlaylistPicker { urn: String },
-    PlayUpNext { is_loop: bool },
+    ToggleLike {
+        urn: String,
+        on: bool,
+    },
+    ToggleSuperlike {
+        urn: String,
+        on: bool,
+    },
+    ToggleDislike {
+        urn: String,
+        on: bool,
+    },
+    OpenPlaylistPicker {
+        urn: String,
+    },
+    PlayUpNext {
+        is_loop: bool,
+        queue_index: Option<usize>,
+    },
     PlayMyWave,
     OpenMainWindow,
     Close,

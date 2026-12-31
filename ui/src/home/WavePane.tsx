@@ -1,19 +1,32 @@
-import { type KeyboardEvent, memo, useCallback, useId, useRef } from 'react';
-import { rpc, useMobileUi, useSlice } from '../core';
-import type { ClusterId, HomeWaveRow } from '../core/gen/rpc';
-import { type MessageKey, useT } from '../i18n';
+import { type KeyboardEvent, memo, useCallback, useEffect, useId, useRef, useState } from 'react';
+import { rpc, useSlice } from '../core';
+import type { ClusterId } from '../core/gen/rpc';
+import { useT } from '../i18n';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
 import { useChipScroller } from '../ui/chipStrip';
-import { DEFAULT_STATIONS, StationTrackRow, stationLabelKey } from './StationRow';
+import { CloseIcon, RefreshIcon, SlidersIcon } from '../ui/Icons';
+import {
+  isDraftDefault,
+  openWaveConstructor,
+  resolvePresetTitle,
+  useWaveSettingsSlice,
+} from './cosmos';
+import { StationList } from './StationList';
 import './WavePane.css';
 
-const SKELETON_ROWS = [0, 1, 2, 3, 4];
-const EMPTY_ROWS: HomeWaveRow[] = [];
+export { StationList };
 
 export type WaveTabSpec = {
   id: string;
   label: string;
   pick: () => void;
+};
+
+type WaveTabsProps = {
+  heads: ReadonlyArray<WaveTabSpec>;
+  stations: ReadonlyArray<WaveTabSpec>;
+  value: string;
+  panelId: string;
 };
 
 function walkTabs(event: KeyboardEvent<HTMLElement>) {
@@ -39,17 +52,83 @@ function openStationsMenu(event: React.MouseEvent) {
   openLayoutContextMenu('stations', event);
 }
 
-export const WaveTabs = memo(function WaveTabs({
-  heads,
-  stations,
-  value,
-  panelId,
-}: {
-  heads: ReadonlyArray<WaveTabSpec>;
-  stations: ReadonlyArray<WaveTabSpec>;
-  value: string;
-  panelId: string;
-}) {
+export const WaveTabs = memo(function WaveTabs(props: WaveTabsProps) {
+  const fetching = useSlice('ui.home_wave', (w) => Boolean(w?.fetching || w?.loading));
+  const stationActive = props.value === 'wave' || props.stations.some((s) => s.id === props.value);
+  const failed = useSlice('ui.home_wave', (w) => w?.trouble === 'error' && w.rows.length > 0);
+  const { draft, presets } = useWaveSettingsSlice();
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+  const t = useT();
+
+  const tuned = !isDraftDefault(draft);
+  const presetLabel = resolvePresetTitle(draft.active_preset, presets, t);
+  const tuneLabel = presetLabel ?? t('waveTune');
+
+  useEffect(() => {
+    if (fetching || !failed) setDismissedFor(null);
+  }, [fetching, failed]);
+
+  const dismissed = dismissedFor === props.value;
+
+  const refresh = () => {
+    setDismissedFor(null);
+    void rpc('ui.home_refresh_station', { station: props.value as ClusterId }).catch(() => {});
+  };
+
+  return (
+    <>
+      <div className="wv-heading">
+        <StationTabs {...props} />
+        {stationActive && (
+          <div className="wv-actions">
+            <button
+              type="button"
+              data-ui="wave-tune"
+              className={tuned ? 'wv-tune is-tuned' : 'wv-tune'}
+              title={t('waveTuneBtn')}
+              aria-label={t('waveTuneBtn')}
+              onClick={openWaveConstructor}
+            >
+              <SlidersIcon size={13} />
+              <span className="wv-tune__label">{tuneLabel}</span>
+              {tuned && <span className="wv-tune__dot" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              className="wv-refresh"
+              disabled={fetching}
+              aria-busy={fetching}
+              title={t('homeRefresh')}
+              aria-label={t('homeRefresh')}
+              onClick={refresh}
+            >
+              <RefreshIcon size={14} />
+              <span>{t('homeRefresh')}</span>
+            </button>
+          </div>
+        )}
+      </div>
+      {stationActive && failed && !fetching && !dismissed && (
+        <div role="status" data-ui="wave-refresh-error" className="wv-refresh-error">
+          <span className="wv-refresh-error__text">{t('homeRefreshError')}</span>
+          <button type="button" className="wv-refresh-error__retry" onClick={refresh}>
+            {t('retry')}
+          </button>
+          <button
+            type="button"
+            className="wv-refresh-error__dismiss"
+            aria-label={t('close')}
+            onClick={() => setDismissedFor(props.value)}
+          >
+            <CloseIcon size={11} />
+          </button>
+        </div>
+      )}
+    </>
+  );
+});
+
+function StationTabs({ heads, stations, value, panelId }: WaveTabsProps) {
   const t = useT();
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const stripRef = useRef<HTMLDivElement | null>(null);
@@ -122,96 +201,33 @@ export const WaveTabs = memo(function WaveTabs({
       )}
     </div>
   );
-});
-
-export const StationList = memo(function StationList({ framed = false }: { framed?: boolean }) {
-  const t = useT();
-  const mobile = useMobileUi();
-  const active = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
-  const allRows = useSlice('ui.home_wave', (w) => w?.rows ?? EMPTY_ROWS);
-  const rows = mobile ? allRows.slice(0, 6) : allRows;
-  const trouble = useSlice('ui.home_wave', (w) => w?.trouble ?? null);
-
-  if (rows.length === 0) {
-    if (trouble) {
-      const titleMap: Record<typeof trouble, MessageKey> = {
-        error: 'homeWaveErrorTitle',
-        all_liked: 'homeWaveAllLikedTitle',
-        building: 'homeWaveBuildingTitle',
-        cold: 'homeWaveColdTitle',
-      };
-      const descMap: Record<typeof trouble, MessageKey> = {
-        error: 'homeWaveErrorDesc',
-        all_liked: 'homeWaveAllLikedDesc',
-        building: 'homeWaveBuildingDesc',
-        cold: 'homeWaveColdDesc',
-      };
-      return (
-        <div data-ui="wave-trouble" className="wv-trouble">
-          <p className="wv-trouble__title">{t(titleMap[trouble])}</p>
-          <p className="wv-trouble__desc">{t(descMap[trouble])}</p>
-          {trouble === 'error' && (
-            <button
-              type="button"
-              onClick={() => void rpc('ui.home_refresh_wave').catch(() => {})}
-              className="wv-trouble__retry"
-            >
-              {t('retry')}
-            </button>
-          )}
-        </div>
-      );
-    }
-    return (
-      <div aria-busy="true" className="wv-list">
-        {SKELETON_ROWS.map((idx) => (
-          <span key={idx} className="wv-skel" />
-        ))}
-      </div>
-    );
-  }
-
-  return (
-    <ul className={!mobile && rows.length > 5 ? 'wv-list is-scroll' : 'wv-list'}>
-      {rows.map((row) => (
-        <StationTrackRow
-          key={row.artist_id ? `${row.artist_id}:${row.urn}` : row.urn}
-          station={active}
-          row={row}
-          framed={framed}
-        />
-      ))}
-    </ul>
-  );
-});
+}
 
 export const WavePane = memo(function WavePane() {
   const t = useT();
   const panelId = useId();
-  const stations = useSlice('ui.home_wave', (w) => w?.stations ?? DEFAULT_STATIONS);
-  const active = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
+  const activeStation = useSlice('ui.home_wave', (w) => w?.active ?? 'wave');
 
-  const pick = useCallback((station: ClusterId) => {
-    void rpc('library.home_station', { station }).catch(() => {});
+  useEffect(() => {
+    if (activeStation !== 'wave') {
+      void rpc('library.home_station', { station: 'wave' }).catch(() => {});
+    }
+  }, [activeStation]);
+
+  const pickWave = useCallback(() => {
+    void rpc('library.home_station', { station: 'wave' }).catch(() => {});
   }, []);
 
   const waveTab: WaveTabSpec = {
     id: 'wave',
     label: t('homeWaveTitle'),
-    pick: () => pick('wave'),
+    pick: pickWave,
   };
-  const stationTabs: WaveTabSpec[] = stations
-    .filter((id) => id !== 'wave')
-    .map((id) => ({
-      id,
-      label: t(stationLabelKey(id)),
-      pick: () => pick(id),
-    }));
 
   return (
     <section data-ui="wave-pane" aria-label={t('homeWaveTitle')} className="wv-pane__box">
-      <WaveTabs heads={[waveTab]} stations={stationTabs} value={active} panelId={panelId} />
-      <div id={panelId} role={stationTabs.length > 0 ? 'tabpanel' : undefined}>
+      <WaveTabs heads={[waveTab]} stations={[]} value="wave" panelId={panelId} />
+      <div id={panelId}>
         <StationList />
       </div>
     </section>

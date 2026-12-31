@@ -124,4 +124,5 @@ export const offlinePt = {
   offNetCheck: 'Verificar rede',
   offDownloadedTitle: 'Baixados',
   offDownloadedEmpty: 'Nenhuma faixa baixada ainda.',
+  offExportCached: 'Exportar cache',
 };

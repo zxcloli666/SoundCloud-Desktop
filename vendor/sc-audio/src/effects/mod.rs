@@ -1,10 +1,3 @@
-mod chain;
-mod convolver;
-mod impulse;
-mod pan;
-mod params;
-mod reverb;
-mod shelf;
 #[cfg(test)]
 mod tests;
 
@@ -13,10 +6,10 @@ use std::time::Duration;
 
 use rodio::Source;
 use rodio::source::SeekError;
+use sc_dsp::fx::EffectsChain;
 
 use crate::decode::TransportState;
-use chain::Chain;
-pub use params::{DEFAULT_WARMTH, EffectsParams, Settings};
+pub use sc_dsp::fx::{DEFAULT_WARMTH, EffectsParams, Settings};
 
 type ChannelCount = std::num::NonZero<u16>;
 type SampleRate = std::num::NonZero<u32>;
@@ -48,7 +41,7 @@ impl TransportGate {
         }
     }
 
-    fn apply(&mut self, left: f32, right: f32, chain: &mut Chain) -> (f32, f32) {
+    fn apply(&mut self, left: f32, right: f32, chain: &mut EffectsChain) -> (f32, f32) {
         let seek_gen = self.state.seek_gen();
         if seek_gen != self.seen_seek_gen {
             self.seen_seek_gen = seek_gen;
@@ -88,7 +81,7 @@ fn decay(value: f32) -> f32 {
 
 pub struct EffectsSource<S: Source<Item = f32>> {
     source: S,
-    chain: Chain,
+    chain: EffectsChain,
     channels: ChannelCount,
     sample_rate: SampleRate,
     pending: Option<f32>,
@@ -101,7 +94,7 @@ impl<S: Source<Item = f32>> EffectsSource<S> {
         let sample_rate = source.sample_rate();
         Self {
             source,
-            chain: Chain::new(params, sample_rate.get()),
+            chain: EffectsChain::new(params, sample_rate.get()),
             channels,
             sample_rate,
             pending: None,
@@ -118,7 +111,7 @@ impl<S: Source<Item = f32>> EffectsSource<S> {
         let sample_rate = source.sample_rate();
         Self {
             source,
-            chain: Chain::new(params, sample_rate.get()),
+            chain: EffectsChain::new(params, sample_rate.get()),
             channels,
             sample_rate,
             pending: None,

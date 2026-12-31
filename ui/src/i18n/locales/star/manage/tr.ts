@@ -92,7 +92,8 @@ export const starManageTr = {
   spSourceOther: 'Diğer',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord bağlı değil',
-  spDiscordLinkHint: 'STAR rolü ve Boosty eşitlemesi için Discord bağla',
+  spDiscordLinkHint:
+    'STAR ve Epic/Legendary etiket rolleri ile Boosty eşitlemesi için Discord bağla',
   spDiscordBooster: 'Booster',
   spDiscordStarRole: 'STAR rolü',
   spDiscordMember: 'Üye',

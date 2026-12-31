@@ -26,6 +26,7 @@ import { settingsExtraDe } from '../locales/settings/extra/de';
 import { settingsParityDe } from '../locales/settings/parity/de';
 import { soundDe } from '../locales/sound/de';
 import { starCoreDe } from '../locales/star/core/de';
+import { starGiftBoxDe } from '../locales/star/gift-box/de';
 import { starManageDe } from '../locales/star/manage/de';
 import { starPartnerDe } from '../locales/star/partner/de';
 import { starShopDe } from '../locales/star/shop/de';
@@ -53,6 +54,7 @@ export const de: Messages = {
   ...starManageDe,
   ...starPartnerDe,
   ...starShopDe,
+  ...starGiftBoxDe,
   ...settingsCoreDe,
   ...settingsExtraDe,
   ...settingsParityDe,

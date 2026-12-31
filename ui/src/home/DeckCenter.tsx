@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { rpc, useMobileUi, useSlice } from '../core';
 import { useT } from '../i18n';
+import { openTrackMenu } from '../menu/openMenu';
 import { requestOpenMobilePlayer } from '../player/mobileOpen';
 import { PlayerZone } from '../player/PlayerZones';
 import { artSettleStyles, useArtworkSettle } from '../player/useArtworkSettle';
@@ -229,6 +230,7 @@ export const DeckCover = memo(function DeckCover() {
           key={`${info.urn ?? 'none'}:${info.coverRaw ?? ''}`}
           type="button"
           data-ui="deck-cover"
+          onContextMenu={(e) => info.urn && openTrackMenu(e, { urn: info.urn, surface: 'player' })}
           aria-label={info.title || t('lyrics')}
           onPointerDown={onCoverDown}
           onPointerMove={onCoverMove}
@@ -363,6 +365,9 @@ export const DeckTitle = memo(function DeckTitle({
             <button
               type="button"
               className="dk-title__link"
+              onContextMenu={(e) =>
+                info.urn && openTrackMenu(e, { urn: info.urn, surface: 'player' })
+              }
               onClick={() => navigate(`/track/${encodeURIComponent(info.urn as string)}`)}
             >
               {title}

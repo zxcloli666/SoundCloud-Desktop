@@ -17,6 +17,7 @@ pub struct PreviewState {
     player: Option<Player>,
     volume: f32,
     target: f32,
+    fade_in_ms: u64,
     step: f32,
     stop_at_zero: bool,
     outgoing: Option<Outgoing>,
@@ -25,6 +26,7 @@ pub struct PreviewState {
     start_ms: u64,
     end_ms: Option<u64>,
     generation: u64,
+    pub(super) pending: super::pending::Pending,
 }
 
 struct Outgoing {
@@ -39,6 +41,10 @@ fn step_for(volume: f32, fade_ms: u64) -> f32 {
 }
 
 impl PreviewState {
+    pub fn is_active(&self) -> bool {
+        self.player.is_some() || self.outgoing.is_some()
+    }
+
     pub fn generation(&self) -> u64 {
         self.generation
     }
@@ -58,6 +64,7 @@ impl PreviewState {
         self.player = Some(player);
         self.volume = initial;
         self.target = target;
+        self.fade_in_ms = fade_in_ms;
         self.step = if fade_in_ms > 0 {
             step_for(target, fade_in_ms)
         } else {
@@ -88,11 +95,12 @@ impl PreviewState {
     }
 
     pub fn stop(&mut self, fade_ms: u64, generation: u64) {
+        self.pending.cancel(generation);
         if generation != 0 && generation != self.generation {
             return;
         }
         self.report = false;
-        if fade_ms == 0 {
+        if fade_ms == 0 || self.volume <= f32::EPSILON {
             if let Some(old) = self.player.take() {
                 old.stop();
             }
@@ -134,7 +142,10 @@ impl PreviewState {
         }
         let target = (volume as f32).clamp(0.0, 2.0);
         self.target = target;
-        if self.step == 0.0 || (self.volume - target).abs() <= f32::EPSILON {
+        if self.step > 0.0 {
+            self.step = step_for((self.volume - target).abs(), self.fade_in_ms);
+        }
+        if target == 0.0 || self.step == 0.0 || (self.volume - target).abs() <= f32::EPSILON {
             self.volume = target;
             if let Some(ref player) = self.player {
                 player.set_volume(target);

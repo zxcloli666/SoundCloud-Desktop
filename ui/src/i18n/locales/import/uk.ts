@@ -272,4 +272,12 @@ export const importUk = {
   syncMobileIpRestrictedTitle: 'SoundCloud тимчасово обмежив синхронізацію',
   syncMobileIpRestrictedSub:
     'Для вашої мережі спрацювало обмеження. Спробуйте пізніше або змініть мережу/VPN.',
+  impTabSpotify: 'Spotify',
+  impTabVk: 'VK',
+  impSpotifyTitle: 'Імпорт зі Spotify за токеном',
+  impSpotifyHint:
+    'Вставте OAuth-токен Spotify, щоб завантажити улюблені треки та приватні плейлисти.',
+  impSpotifyTokenPlaceholder: 'OAuth-токен Spotify',
+  impVkTitle: 'Імпорт із VK Музики за токеном',
+  impVkTokenPlaceholder: 'Токен доступу VK',
 };

@@ -2,6 +2,7 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 
 use super::Engine;
+use super::load::SwapArgs;
 use crate::crossfade;
 use crate::decode::{InPlaceSeek, StartAt};
 use crate::error::Error;
@@ -20,6 +21,7 @@ impl Engine {
             player.play();
         }
         crossfade::set_paused(core, false);
+        core.wake_supervisor();
         if self.has_track() {
             core.emit(Event::Playing);
         }
@@ -50,6 +52,7 @@ impl Engine {
         core.has_track.store(false, Ordering::Relaxed);
         core.load_gen.fetch_add(1, Ordering::Relaxed);
         core.cancel_pending_load();
+        self.flush_staged_crossfade();
         crossfade::finish(core);
         core.audio_clock.clear();
         if let Some(old) = core.player.lock().unwrap().take() {
@@ -62,9 +65,23 @@ impl Engine {
     }
 
     pub fn seek(&self, position: f64) -> Result<(), Error> {
+        let started = std::time::Instant::now();
+        self.core.trace.push(
+            sc_audio_diag::TraceKind::SeekStart,
+            (position.max(0.0) * 1000.0) as u64,
+            0,
+        );
         self.suppress_ended();
         crossfade::finish(&self.core);
         self.seek_to(position)?;
+        let elapsed_ms = started.elapsed().as_millis() as u64;
+        self.core.stats.record_seek_ms(elapsed_ms);
+        self.core.trace.push(
+            sc_audio_diag::TraceKind::SeekDone,
+            (position.max(0.0) * 1000.0) as u64,
+            elapsed_ms,
+        );
+        tracing::debug!(position, elapsed_ms, "audio seek completed");
         self.core.emit(Event::Seeked { position });
         Ok(())
     }
@@ -119,8 +136,17 @@ impl Engine {
             StartAt::Zero
         };
         let volume = core.main_volume();
-        let (next_id, gain_bits, built) = self.paused_player(&source, volume, start_at)?;
-        if !self.swap_player(expected_id, next_id, gain_bits, built, volume, position) {
+        let (next_id, speed_bits, gain_bits, built) =
+            self.paused_player(&source, volume, start_at)?;
+        if !self.swap_player(SwapArgs {
+            expected_id,
+            next_id,
+            speed_bits,
+            gain_bits,
+            next: built,
+            volume,
+            anchor: position,
+        }) {
             return Err(self.missing_or_superseded());
         }
         core.ended_notified.store(false, Ordering::Relaxed);
@@ -157,9 +183,18 @@ impl Engine {
         } else {
             StartAt::Zero
         };
-        let (next_id, gain_bits, built) = self.paused_player(&source, volume, start_at)?;
+        let (next_id, speed_bits, gain_bits, built) =
+            self.paused_player(&source, volume, start_at)?;
         let anchor = if built.seeked { source_position } else { 0.0 };
-        if self.swap_player(expected_id, next_id, gain_bits, built, volume, anchor) {
+        if self.swap_player(SwapArgs {
+            expected_id,
+            next_id,
+            speed_bits,
+            gain_bits,
+            next: built,
+            volume,
+            anchor,
+        }) {
             core.has_track.store(true, Ordering::Relaxed);
             core.ended_notified.store(false, Ordering::Relaxed);
             core.device_error.store(false, Ordering::Relaxed);

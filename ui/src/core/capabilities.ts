@@ -18,6 +18,7 @@ export const DEFAULT_CAPABILITIES: Capabilities = {
   call_proxy: true,
   voice: true,
   recognize: true,
+  lyrics_align: true,
   file_reveal: true,
   mobile_sync: true,
   chats: true,

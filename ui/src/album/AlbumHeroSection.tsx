@@ -1,5 +1,6 @@
 import { type CSSProperties, memo, useCallback, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
+import type { ExportEffects, ExportFormat } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
 import {
@@ -72,10 +73,9 @@ const AlbumPlayButtons = memo(function AlbumPlayButtons({
   );
 });
 
-const AlbumLikeButton = memo(function AlbumLikeButton({ hasUrn }: { hasUrn: boolean }) {
+const AlbumLikeButton = memo(function AlbumLikeButton() {
   const t = useT();
   const like = useSlice('ui.album_like', (s) => s);
-  if (!hasUrn) return null;
   const liked = Boolean(like?.liked);
 
   return (
@@ -101,9 +101,10 @@ const AlbumSaveMenu = memo(function AlbumSaveMenu() {
     void rpc('ui.album_cancel_cache').catch(() => {});
   }, []);
   const onExport = useCallback(
-    (format: 'm4a' | 'mp3') => {
+    (format: ExportFormat, effects?: ExportEffects) => {
       void rpc('ui.album_export', {
         format,
+        effects,
         dialog: { title: t('savePickFolder') },
       }).catch(() => {});
     },
@@ -248,7 +249,7 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
         actions={
           <div className="alb-actions">
             <AlbumPlayButtons disabled={hero.available_count === 0} star={hero.has_star} />
-            <AlbumLikeButton hasUrn={Boolean(hero.sc_playlist_urn)} />
+            <AlbumLikeButton />
             <AlbumSaveMenu />
           </div>
         }

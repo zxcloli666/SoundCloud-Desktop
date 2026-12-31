@@ -44,6 +44,8 @@ fn played(port: &dyn Port, key: Value) -> bool {
         key,
         start: None,
         shuffle: None,
+        genres: None,
+        query: None,
     }) else {
         return false;
     };

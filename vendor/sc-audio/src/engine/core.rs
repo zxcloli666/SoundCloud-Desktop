@@ -2,10 +2,11 @@ use std::ops::Deref;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::sync::mpsc::Sender;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 
 use rodio::Player;
 use rodio::mixer::Mixer;
+use sc_audio_diag::{AudioStats, AudioTraceRing, WavTap};
 use tokio::sync::broadcast;
 
 use crate::analyser::{AnalyserBuffer, Spectrum};
@@ -30,8 +31,15 @@ pub struct LivePlayer {
     pub player: Player,
     pub seek: SeekControl,
     pub id: u64,
+    pub speed_bits: Arc<AtomicU64>,
     pub gain_bits: Arc<AtomicU32>,
     pub stream: Option<StreamHandle>,
+}
+
+#[derive(Clone)]
+pub struct StagedCrossfade {
+    pub sound: Sound,
+    pub speed_bits: Arc<AtomicU64>,
 }
 
 impl LivePlayer {
@@ -63,6 +71,7 @@ pub struct Core {
     pub output_format: Arc<AtomicU64>,
     pub mixer: Arc<Mutex<Mixer>>,
     pub sound: Mutex<Sound>,
+    pub staged_crossfade: Mutex<Option<StagedCrossfade>>,
     pub normalization_enabled: AtomicBool,
     pub normalization_gain: Mutex<f32>,
     pub volume: Mutex<f32>,
@@ -92,6 +101,10 @@ pub struct Core {
     pub cache_dir: Option<PathBuf>,
     pub silent: bool,
     pub simulated: Mutex<Option<Simulated>>,
+    pub stats: Arc<AudioStats>,
+    pub trace: Arc<AudioTraceRing>,
+    pub wav_tap: Arc<WavTap>,
+    pub wake: Arc<(Mutex<bool>, Condvar)>,
 }
 
 pub struct Parts {
@@ -108,6 +121,10 @@ pub struct Parts {
     pub output_format: Arc<AtomicU64>,
     pub cache_dir: Option<PathBuf>,
     pub silent: bool,
+    pub stats: Arc<AudioStats>,
+    pub trace: Arc<AudioTraceRing>,
+    pub wav_tap: Arc<WavTap>,
+    pub wake: Arc<(Mutex<bool>, Condvar)>,
 }
 
 impl Core {
@@ -122,6 +139,7 @@ impl Core {
             output_format: parts.output_format,
             mixer: parts.mixer,
             sound: Mutex::new(Sound::new()),
+            staged_crossfade: Mutex::new(None),
             normalization_enabled: AtomicBool::new(true),
             normalization_gain: Mutex::new(1.0),
             volume: Mutex::new(0.25),
@@ -151,6 +169,18 @@ impl Core {
             cache_dir: parts.cache_dir,
             silent: parts.silent,
             simulated: Mutex::new(None),
+            stats: parts.stats,
+            trace: parts.trace,
+            wav_tap: parts.wav_tap,
+            wake: parts.wake,
+        }
+    }
+
+    pub fn wake_supervisor(&self) {
+        let (lock, cvar) = &*self.wake;
+        if let Ok(mut woken) = lock.lock() {
+            *woken = true;
+            cvar.notify_one();
         }
     }
 
@@ -172,5 +202,6 @@ impl Drop for Core {
             player.shutdown_stream();
         }
         self.commands.send(Command::Shutdown).ok();
+        self.wake_supervisor();
     }
 }

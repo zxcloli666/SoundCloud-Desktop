@@ -4,7 +4,7 @@ import { navigate } from '../router';
 
 let pendingOpen = false;
 
-export type StarTab = 'star' | 'style' | 'tags';
+export type StarTab = 'star' | 'style' | 'tags' | 'gift';
 
 export function openStar(opts?: {
   intent?: PayIntent | null;
@@ -19,6 +19,10 @@ export function openStar(opts?: {
   }
   if (opts?.tab === 'tags') {
     navigate('/star?tab=tags');
+    return;
+  }
+  if (opts?.tab === 'gift') {
+    navigate('/star?tab=gift');
     return;
   }
   pendingOpen = true;

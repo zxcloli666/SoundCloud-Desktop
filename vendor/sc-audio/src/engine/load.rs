@@ -1,12 +1,12 @@
 use std::sync::Arc;
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
 use rodio::Player;
 use tokio::task;
 
 use super::Engine;
 use super::clock::now_ms;
-use super::core::LivePlayer;
+use super::core::{LivePlayer, StagedCrossfade};
 use super::deferred::spawn_stream_completion;
 use crate::clock::OutputFormat;
 use crate::crossfade::{self, Crossfade};
@@ -39,6 +39,7 @@ struct Built {
     player: Player,
     seek: SeekControl,
     duration: Option<f64>,
+    speed_bits: Arc<AtomicU64>,
     gain: f32,
     gain_bits: Arc<AtomicU32>,
     stream: Option<StreamHandle>,
@@ -46,7 +47,63 @@ struct Built {
     needs_deferred_gain: bool,
 }
 
+struct BuildArgs<'a> {
+    generation: u64,
+    source: &'a ActiveSource,
+    volume: f32,
+    cache: Option<&'a AnalysisCache>,
+    sound: Sound,
+    speed_bits: Arc<AtomicU64>,
+    start_at: StartAt,
+}
+
+pub(super) struct SwapArgs {
+    pub(super) expected_id: u64,
+    pub(super) next_id: u64,
+    pub(super) speed_bits: Arc<AtomicU64>,
+    pub(super) gain_bits: Arc<AtomicU32>,
+    pub(super) next: BuiltPlayer,
+    pub(super) volume: f32,
+    pub(super) anchor: f64,
+}
+
 impl Engine {
+    pub fn prepare_crossfade(&self) {
+        let _ = self.ensure_staged_crossfade();
+    }
+
+    fn ensure_staged_crossfade(&self) -> StagedCrossfade {
+        let mut slot = self.core.staged_crossfade.lock().unwrap();
+        if let Some(staged) = slot.as_ref() {
+            return staged.clone();
+        }
+        let sound = Sound::new();
+        sound.copy_from(&self.core.sound.lock().unwrap());
+        let rate_bits = self.core.speed_bits.load(Ordering::Relaxed);
+        let staged = StagedCrossfade {
+            sound,
+            speed_bits: Arc::new(AtomicU64::new(rate_bits)),
+        };
+        *slot = Some(staged.clone());
+        staged
+    }
+
+    pub fn cancel_crossfade_prepare(&self) {
+        self.flush_staged_crossfade();
+    }
+
+    pub(super) fn flush_staged_crossfade(&self) {
+        let Some(staged) = self.core.staged_crossfade.lock().unwrap().take() else {
+            return;
+        };
+        self.core.sound.lock().unwrap().copy_from(&staged.sound);
+        let bits = staged.speed_bits.load(Ordering::Relaxed);
+        self.core.speed_bits.store(bits, Ordering::Relaxed);
+        if let Some(player) = self.core.player.lock().unwrap().as_ref() {
+            player.speed_bits.store(bits, Ordering::Relaxed);
+        }
+    }
+
     pub async fn load(&self, input: Input, options: LoadOptions) -> Result<Loaded, Error> {
         self.load_at(input, options, StartAt::Zero).await
     }
@@ -58,9 +115,25 @@ impl Engine {
         start_at: StartAt,
     ) -> Result<Loaded, Error> {
         let core = &self.core;
+        let started = std::time::Instant::now();
         let generation = core.load_gen.fetch_add(1, Ordering::Relaxed) + 1;
+        core.trace
+            .push(sc_audio_diag::TraceKind::LoadStart, generation, 0);
+        tracing::debug!(
+            generation,
+            start_paused = options.start_paused,
+            "audio load started"
+        );
         core.cancel_pending_load();
-        let source = input.resolve().await?;
+        let source = match input.resolve().await {
+            Ok(source) => source,
+            Err(error) => {
+                if self.ensure_current(generation).is_ok() {
+                    self.flush_staged_crossfade();
+                }
+                return Err(error);
+            }
+        };
         self.ensure_current(generation)?;
 
         let crossfade = options.crossfade.filter(|_| core.is_audible());
@@ -69,23 +142,39 @@ impl Engine {
         }
 
         let cache = self.analysis_cache(options.cache_key);
-        let (sound, volume) = match crossfade {
-            Some(_) => (Sound::new(), 0.0),
-            None => (
-                core.sound.lock().unwrap().clone(),
-                *core.volume.lock().unwrap(),
-            ),
+        let (sound, speed_bits, volume) = match crossfade {
+            Some(_) => {
+                let staged = self.ensure_staged_crossfade();
+                (staged.sound, staged.speed_bits, 0.0)
+            }
+            None => {
+                self.flush_staged_crossfade();
+                let sound = core.sound.lock().unwrap().clone();
+                let rate_bits = core.speed_bits.load(Ordering::Relaxed);
+                let speed_bits = Arc::new(AtomicU64::new(rate_bits));
+                (sound, speed_bits, *core.volume.lock().unwrap())
+            }
         };
-        let built = self
-            .build(
+        let built = match self
+            .build(BuildArgs {
                 generation,
-                &source,
+                source: &source,
                 volume,
-                cache.as_ref(),
-                sound.clone(),
+                cache: cache.as_ref(),
+                sound: sound.clone(),
+                speed_bits: speed_bits.clone(),
                 start_at,
-            )
-            .await?;
+            })
+            .await
+        {
+            Ok(built) => built,
+            Err(error) => {
+                if crossfade.is_some() && self.ensure_current(generation).is_ok() {
+                    self.flush_staged_crossfade();
+                }
+                return Err(error);
+            }
+        };
         if let Err(error) = self.ensure_current(generation) {
             if let Some(stream) = &built.stream {
                 stream.shutdown();
@@ -94,19 +183,16 @@ impl Engine {
             return Err(error);
         }
 
-        if crossfade.is_some() {
-            let mut current = core.sound.lock().unwrap();
-            sound.copy_from(&current);
-            *current = sound;
-        }
         let duration = built.duration;
         let needs_deferred_gain = built.needs_deferred_gain;
+        let promote_sound = crossfade.map(|_| sound);
         let previous = self.commit(
             source.clone(),
             built,
             cache.clone(),
             volume,
             options.start_paused,
+            promote_sound,
         );
         match (previous, crossfade) {
             (Some(previous), Some(crossfade)) => {
@@ -133,6 +219,12 @@ impl Engine {
             }
         }
 
+        let elapsed_ms = started.elapsed().as_millis() as u64;
+        core.stats.set_load_ms(elapsed_ms);
+        core.trace
+            .push(sc_audio_diag::TraceKind::LoadDone, generation, elapsed_ms);
+        core.wake_supervisor();
+        tracing::debug!(generation, elapsed_ms, ?duration, "audio load completed");
         core.emit(Event::Loaded { duration });
         if !options.start_paused {
             core.emit(Event::Playing);
@@ -151,22 +243,22 @@ impl Engine {
         Some(AnalysisCache::new(self.core.cache_dir.clone()?, key?))
     }
 
-    async fn build(
-        &self,
-        generation: u64,
-        source: &ActiveSource,
-        volume: f32,
-        cache: Option<&AnalysisCache>,
-        sound: Sound,
-        start_at: StartAt,
-    ) -> Result<Built, Error> {
+    async fn build(&self, args: BuildArgs<'_>) -> Result<Built, Error> {
+        let BuildArgs {
+            generation,
+            source,
+            volume,
+            cache,
+            sound,
+            speed_bits,
+            start_at,
+        } = args;
         let core = &self.core;
         let weak = Arc::downgrade(core);
         let source = source.clone();
         let cache = cache.cloned();
         let mixer = core.mixer.lock().unwrap().clone();
         let format = OutputFormat::unpack(core.output_format.load(Ordering::Acquire));
-        let speed_bits = core.speed_bits.clone();
         let analyser = core.analyser.clone();
         let normalize = core.normalization_enabled.load(Ordering::Relaxed);
         let id = core.player_seq.fetch_add(1, Ordering::Relaxed) + 1;
@@ -210,7 +302,7 @@ impl Engine {
                 &source,
                 &mixer,
                 format,
-                speed_bits,
+                speed_bits.clone(),
                 volume,
                 gain_bits.clone(),
                 true,
@@ -230,6 +322,7 @@ impl Engine {
                 player: built.player,
                 seek: built.seek,
                 duration: built.duration,
+                speed_bits,
                 gain,
                 gain_bits,
                 stream: built.stream,
@@ -257,8 +350,10 @@ impl Engine {
         cache: Option<AnalysisCache>,
         volume: f32,
         start_paused: bool,
+        promote_sound: Option<Sound>,
     ) -> Option<LivePlayer> {
         let core = &self.core;
+        let speed_bits = built.speed_bits.clone();
         let mut slot = core.player.lock().unwrap();
         built.player.set_volume(volume);
         let id = built.id;
@@ -270,9 +365,18 @@ impl Engine {
             player: built.player,
             seek: built.seek,
             id,
+            speed_bits: built.speed_bits,
             gain_bits: built.gain_bits,
             stream: built.stream,
         });
+        if let Some(sound) = promote_sound {
+            let mut staged_slot = core.staged_crossfade.lock().unwrap();
+            *core.sound.lock().unwrap() = sound;
+            core.speed_bits
+                .store(speed_bits.load(Ordering::Relaxed), Ordering::Relaxed);
+            *staged_slot = None;
+        }
+        drop(slot);
         *core.active_source.lock().unwrap() = Some(source);
         *core.normalization_gain.lock().unwrap() = built.gain;
         *core.duration.lock().unwrap() = built.duration;
@@ -297,6 +401,7 @@ impl Engine {
 
     pub(super) fn stop_current_player(&self) {
         self.suppress_ended();
+        self.flush_staged_crossfade();
         crossfade::finish(&self.core);
         if let Some(old) = self.core.player.lock().unwrap().take() {
             old.seek.cancel();
@@ -310,11 +415,11 @@ impl Engine {
         source: &ActiveSource,
         volume: f32,
         start_at: StartAt,
-    ) -> Result<(u64, Arc<AtomicU32>, BuiltPlayer), Error> {
+    ) -> Result<(u64, Arc<AtomicU64>, Arc<AtomicU32>, BuiltPlayer), Error> {
         let core = &self.core;
         let mixer = core.mixer.lock().unwrap().clone();
         let format = OutputFormat::unpack(core.output_format.load(Ordering::Acquire));
-        let speed_bits = core.speed_bits.clone();
+        let speed_bits = Arc::new(AtomicU64::new(core.speed_bits.load(Ordering::Relaxed)));
         let sound = core.sound.lock().unwrap().clone();
         let gain = match core.normalization_enabled.load(Ordering::Relaxed) {
             true => *core.normalization_gain.lock().unwrap(),
@@ -331,7 +436,7 @@ impl Engine {
             source,
             &mixer,
             format,
-            speed_bits,
+            speed_bits.clone(),
             volume,
             gain_bits.clone(),
             true,
@@ -342,18 +447,19 @@ impl Engine {
             Some(tracker),
             Arc::new(AtomicBool::new(false)),
         )?;
-        Ok((id, gain_bits, built))
+        Ok((id, speed_bits, gain_bits, built))
     }
 
-    pub(super) fn swap_player(
-        &self,
-        expected_id: u64,
-        next_id: u64,
-        gain_bits: Arc<AtomicU32>,
-        next: BuiltPlayer,
-        volume: f32,
-        anchor: f64,
-    ) -> bool {
+    pub(super) fn swap_player(&self, args: SwapArgs) -> bool {
+        let SwapArgs {
+            expected_id,
+            next_id,
+            speed_bits,
+            gain_bits,
+            next,
+            volume,
+            anchor,
+        } = args;
         let mut slot = self.core.player.lock().unwrap();
         if !slot.as_ref().is_some_and(|old| old.id == expected_id) {
             drop(slot);
@@ -377,6 +483,7 @@ impl Engine {
             player: next.player,
             seek: next.seek,
             id: next_id,
+            speed_bits,
             gain_bits,
             stream: next.stream,
         });

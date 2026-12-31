@@ -20,9 +20,10 @@ export const UserEmbed = memo(function UserEmbed({
   const t = useT();
   const lang = useLang();
   const urn = embed.urn;
+  const isNative = urn.startsWith('scd:users:');
   const chatUserId = urn.startsWith('soundcloud:users:')
     ? urn.slice('soundcloud:users:'.length)
-    : urn.startsWith('scd:users:')
+    : isNative
       ? urn.slice('scd:users:'.length)
       : '';
   const profile = useSlice(urn ? `user:${urn}` : 'user:', (u) => (urn ? u : undefined));
@@ -34,14 +35,14 @@ export const UserEmbed = memo(function UserEmbed({
   );
 
   useEffect(() => {
-    if (compact || !urn) return;
+    if (compact || !urn || isNative) return;
     const key = { list: 'user' as const, urn };
     void rpc('library.open', { key }).catch(() => {});
     void rpc('library.check', { urn }).catch(() => {});
     return () => {
       void rpc('library.close', { key }).catch(() => {});
     };
-  }, [compact, urn]);
+  }, [compact, isNative, urn]);
 
   const openProfile = useCallback(() => {
     openUserProfile(urn);
@@ -90,17 +91,23 @@ export const UserEmbed = memo(function UserEmbed({
       </div>
       {!compact && (
         <div className="ch-emb__pills">
-          <button
-            type="button"
-            onClick={toggleFollow}
-            className={following ? 'ch-emb__pill is-active' : 'ch-emb__pill ch-emb__pill--accent'}
-          >
-            {following ? t('chEmbUserFollowing') : t('chEmbUserFollow')}
-          </button>
-          <button type="button" onClick={playTop} className="ch-emb__pill">
-            <PlayIcon size={11} />
-            <span>{t('chEmbUserTop')}</span>
-          </button>
+          {!isNative && (
+            <>
+              <button
+                type="button"
+                onClick={toggleFollow}
+                className={
+                  following ? 'ch-emb__pill is-active' : 'ch-emb__pill ch-emb__pill--accent'
+                }
+              >
+                {following ? t('chEmbUserFollowing') : t('chEmbUserFollow')}
+              </button>
+              <button type="button" onClick={playTop} className="ch-emb__pill">
+                <PlayIcon size={11} />
+                <span>{t('chEmbUserTop')}</span>
+              </button>
+            </>
+          )}
           <button type="button" title={t('chShareAction')} onClick={share} className="ch-emb__pill">
             <SendIcon size={12} />
           </button>

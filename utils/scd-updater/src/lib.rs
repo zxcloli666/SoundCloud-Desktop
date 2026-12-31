@@ -38,6 +38,7 @@ pub use crate::install::{Launch, Runner, Step, SystemRunner};
 pub use crate::kind::InstallKind;
 pub use crate::manual::DOWNLOAD_PAGE_URL;
 pub use crate::mirror::{mirrored, origin_of};
+pub use crate::rpc::SkipVersionArgs;
 pub use crate::status::{
     ManualUpdate, SLICE_KEY, UpdateAsset, UpdateError, UpdatePhase, UpdateRelease, UpdaterInfo,
     UpdaterStatus,
@@ -76,12 +77,14 @@ pub fn register(
     if matches!(kind, InstallKind::Nsis | InstallKind::Msi) {
         install::windows::sweep(&std::env::temp_dir());
     }
+    let initial_skipped = config.initial_skipped;
     let initial = UpdaterStatus {
         info,
         phase: UpdatePhase::Idle,
         release: None,
         checked_at: None,
         prompt: false,
+        skipped_version: initial_skipped.clone(),
     };
     let handle = UpdaterHandle {
         inner: Arc::new(Inner {
@@ -101,8 +104,12 @@ pub fn register(
             args: install::relaunch::restart_args(&config.args),
             parts,
             runner: config.runner,
+            on_skip: config.on_skip,
             ids: AtomicU32::new(0),
-            state: Mutex::new(State::default()),
+            state: Mutex::new(State {
+                skipped: initial_skipped,
+                ..State::default()
+            }),
             ready: watch::channel(false).0,
         }),
     };

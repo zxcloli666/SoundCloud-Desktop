@@ -1,5 +1,7 @@
 mod actions_playlist;
 mod actions_track;
+mod album_menu;
+mod artist_menu;
 mod build_playlist;
 mod build_track;
 pub(crate) mod track_meta;
@@ -10,7 +12,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use sc_app::{App, Builder, Slice, Store};
 use sc_cache::Cache;
-use sc_library::BLOCKED_KEY;
+use sc_library::{BLOCKED_KEY, Library};
 use sc_player::QUEUE_KEY;
 use sc_rpc::RpcError;
 use serde_json::Value;
@@ -22,15 +24,18 @@ use crate::ui_shell::{ToastTone, push_toast};
 use crate::ui_voice::UI_ROUTE_KEY;
 
 pub use self::types::{
-    ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView, MenuCopyDoneArgs,
-    MenuCopyKind, MenuIcon, MenuRunOutcome, OpenPlaylistMenuArgs, OpenTrackMenuArgs, RunMenuArgs,
-    TrackMenuSurface, UI_CONTEXT_MENU_KEY,
+    ArtistMenuKind, ContextMenuGroup, ContextMenuHeader, ContextMenuItem, ContextMenuView,
+    MenuCopyDoneArgs, MenuCopyKind, MenuIcon, MenuRunOutcome, OpenAlbumMenuArgs,
+    OpenArtistMenuArgs, OpenPlaylistMenuArgs, OpenTrackMenuArgs, RunMenuArgs, TrackMenuSurface,
+    UI_CONTEXT_MENU_KEY,
 };
 
 #[derive(Clone)]
 enum OpenTarget {
     Track(OpenTrackMenuArgs),
     Playlist(OpenPlaylistMenuArgs),
+    Album(OpenAlbumMenuArgs),
+    Artist(OpenArtistMenuArgs),
 }
 
 #[derive(Clone)]
@@ -108,6 +113,42 @@ impl MenuController {
         true
     }
 
+    fn open_album(&self, app: &App, args: OpenAlbumMenuArgs) -> bool {
+        let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let Some(view) =
+            album_menu::build_album_menu(app.store(), app.state::<Library>(), id, &args)
+        else {
+            self.close_if_open();
+            return false;
+        };
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.id > id {
+            return false;
+        }
+        guard.id = id;
+        guard.target = Some(OpenTarget::Album(args));
+        guard.last_view = Some(view.clone());
+        guard.publish(Some(view));
+        true
+    }
+
+    fn open_artist(&self, app: &App, args: OpenArtistMenuArgs) -> bool {
+        let id = self.next_id.fetch_add(1, Ordering::Relaxed) + 1;
+        let Some(view) = artist_menu::build_artist_menu(app.store(), id, &args) else {
+            self.close_if_open();
+            return false;
+        };
+        let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        if guard.id > id {
+            return false;
+        }
+        guard.id = id;
+        guard.target = Some(OpenTarget::Artist(args));
+        guard.last_view = Some(view.clone());
+        guard.publish(Some(view));
+        true
+    }
+
     pub(crate) fn close_if_open(&self) -> bool {
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         if guard.target.is_none() && guard.last_view.is_none() {
@@ -119,8 +160,18 @@ impl MenuController {
         true
     }
 
-    fn take_target(&self) -> Option<OpenTarget> {
+    fn take_target(&self, action: &str) -> Option<OpenTarget> {
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
+        let enabled = guard
+            .last_view
+            .as_ref()?
+            .groups
+            .iter()
+            .flat_map(|group| &group.items)
+            .any(|item| item.id == action && !item.disabled);
+        if !enabled {
+            return None;
+        }
         let target = guard.target.take();
         guard.last_view = None;
         guard.publish(None);
@@ -146,6 +197,10 @@ impl MenuController {
             OpenTarget::Playlist(args) => {
                 build_playlist::build_playlist_menu(app.store(), id, args)
             }
+            OpenTarget::Album(args) => {
+                album_menu::build_album_menu(app.store(), app.state::<Library>(), id, args)
+            }
+            OpenTarget::Artist(args) => artist_menu::build_artist_menu(app.store(), id, args),
         };
         let mut guard = self.inner.lock().unwrap_or_else(PoisonError::into_inner);
         if guard.id != id || guard.last_view == next {
@@ -200,6 +255,8 @@ pub(crate) fn register(app: &mut Builder) -> Slice<Option<ContextMenuView>> {
     app.provide(MenuController::new());
     app.method("ui.menu_open_track", open_track);
     app.method("ui.menu_open_playlist", open_playlist);
+    app.method("ui.menu_open_album", open_album);
+    app.method("ui.menu_open_artist", open_artist);
     app.method("ui.menu_close", close_menu);
     app.method("ui.menu_run", run_menu);
     app.method("ui.menu_copy_done", copy_done);
@@ -244,6 +301,7 @@ fn is_menu_data_key(key: &str) -> bool {
             | UI_SELECTION_KEY
             | sc_cache::SAVED_KEY
             | sc_api::HOSTS_KEY
+            | sc_settings::SLICE_KEY
             | scd_settings::SLICE_KEY
     ) || key.starts_with("reaction:")
 }
@@ -258,12 +316,22 @@ async fn open_playlist(app: App, args: OpenPlaylistMenuArgs) -> Result<bool, Rpc
     Ok(app.state::<MenuController>().open_playlist(&app, args))
 }
 
+async fn open_album(app: App, args: OpenAlbumMenuArgs) -> Result<bool, RpcError> {
+    crate::ui_hover::stop_hover(&app, true).await;
+    Ok(app.state::<MenuController>().open_album(&app, args))
+}
+
+async fn open_artist(app: App, args: OpenArtistMenuArgs) -> Result<bool, RpcError> {
+    crate::ui_hover::stop_hover(&app, true).await;
+    Ok(app.state::<MenuController>().open_artist(&app, args))
+}
+
 async fn close_menu(app: App, _: ()) -> Result<bool, RpcError> {
     Ok(app.state::<MenuController>().close_if_open())
 }
 
 async fn run_menu(app: App, args: RunMenuArgs) -> Result<MenuRunOutcome, RpcError> {
-    let Some(target) = app.state::<MenuController>().take_target() else {
+    let Some(target) = app.state::<MenuController>().take_target(&args.id) else {
         return Ok(MenuRunOutcome::default());
     };
     match target {
@@ -272,6 +340,12 @@ async fn run_menu(app: App, args: RunMenuArgs) -> Result<MenuRunOutcome, RpcErro
         }
         OpenTarget::Playlist(pl_args) => {
             actions_playlist::run_playlist_action(&app, &pl_args, &args.id).await
+        }
+        OpenTarget::Album(alb_args) => {
+            album_menu::run_album_action(&app, &alb_args, &args.id).await
+        }
+        OpenTarget::Artist(art_args) => {
+            artist_menu::run_artist_action(&app, &art_args, &args.id).await
         }
     }
 }

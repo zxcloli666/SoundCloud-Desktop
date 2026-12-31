@@ -26,6 +26,7 @@ import { settingsExtraEn } from '../locales/settings/extra/en';
 import { settingsParityEn } from '../locales/settings/parity/en';
 import { soundEn } from '../locales/sound/en';
 import { starCoreEn } from '../locales/star/core/en';
+import { starGiftBoxEn } from '../locales/star/gift-box/en';
 import { starManageEn } from '../locales/star/manage/en';
 import { starPartnerEn } from '../locales/star/partner/en';
 import { starShopEn } from '../locales/star/shop/en';
@@ -52,6 +53,7 @@ export const en = {
   ...starManageEn,
   ...starPartnerEn,
   ...starShopEn,
+  ...starGiftBoxEn,
   ...settingsCoreEn,
   ...settingsExtraEn,
   ...settingsParityEn,

@@ -87,7 +87,7 @@ export const starManageAr = {
   spSourceOther: 'أخرى',
   spDiscordLabel: 'Discord',
   spDiscordUnlinked: 'Discord غير مربوط',
-  spDiscordLinkHint: 'اربط Discord للحصول على رتبة STAR والمزامنة مع Boosty',
+  spDiscordLinkHint: 'اربط Discord لرتب STAR ووسوم Epic/Legendary والمزامنة مع Boosty',
   spDiscordBooster: 'داعم Boost',
   spDiscordStarRole: 'رتبة STAR',
   spDiscordMember: 'عضو',

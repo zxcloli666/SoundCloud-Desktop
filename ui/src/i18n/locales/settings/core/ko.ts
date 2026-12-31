@@ -37,6 +37,8 @@ export const settingsCoreKo = {
   stCloseButton: '닫기 버튼',
   stCloseTray: '트레이로 숨기기',
   stCloseQuit: '앱 종료',
+  stKeepWebview: '최소화 시 인터페이스를 메모리에 유지',
+  stKeepWebviewDesc: '창이 더 빨리 열리지만 메모리를 더 사용합니다.',
   stNotifications: '알림',
   stShowErrorToasts: '오류 알림 표시',
   stShowErrorToastsDesc:

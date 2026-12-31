@@ -1,5 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
-import type { MomentCardView, MomentRailDot } from '../core/gen/rpc';
+import type { MomentCardView, MomentPeekView, MomentRailDot } from '../core/gen/rpc';
+import { useT } from '../i18n';
+import { ChevronDownIcon, ChevronUpIcon, imageProxyUrl, SafeImg } from '../ui';
 import { MomentCard } from './MomentCard';
 import { driveMomentProgress } from './momentClock';
 import { useMomentsGestures } from './useMomentsGestures';
@@ -31,12 +33,29 @@ const LiveRailSegment = memo(function LiveRailSegment({
 const MomentsRail = memo(function MomentsRail({
   rail,
   current,
+  canPrev,
+  canNext,
+  onStep,
 }: {
   rail: ReadonlyArray<MomentRailDot>;
   current: MomentCardView;
+  canPrev: boolean;
+  canNext: boolean;
+  onStep: (delta: -1 | 1) => void;
 }) {
+  const t = useT();
   return (
-    <nav data-ui="moments-rail" className="mo-rail" aria-hidden="true">
+    <nav data-ui="moments-rail" className="mo-rail">
+      <button
+        type="button"
+        className="mo-rail__btn"
+        disabled={!canPrev}
+        title={t('moPrev')}
+        aria-label={t('moPrev')}
+        onClick={() => onStep(-1)}
+      >
+        <ChevronUpIcon size={17} />
+      </button>
       <div className="mo-rail__dots">
         {rail.map((dot) =>
           dot.state === 'current' ? (
@@ -54,12 +73,46 @@ const MomentsRail = memo(function MomentsRail({
           ),
         )}
       </div>
+      <button
+        type="button"
+        className="mo-rail__btn"
+        disabled={!canNext}
+        title={t('moNext')}
+        aria-label={t('moNext')}
+        onClick={() => onStep(1)}
+      >
+        <ChevronDownIcon size={17} />
+      </button>
     </nav>
+  );
+});
+
+const NextPeek = memo(function NextPeek({
+  peek,
+  onNext,
+}: {
+  peek: MomentPeekView;
+  onNext: () => void;
+}) {
+  const t = useT();
+  const cover = imageProxyUrl(peek.cover_raw, 't67x67');
+  return (
+    <button type="button" className="mo-peek" title={t('moNext')} onClick={onNext}>
+      <SafeImg
+        src={cover}
+        alt=""
+        className="mo-peek__img"
+        fallback={<span className="mo-peek__fb" />}
+      />
+      <span className="mo-peek__title">{peek.title}</span>
+      <ChevronDownIcon size={14} />
+    </button>
   );
 });
 
 export const MomentsStage = memo(function MomentsStage({
   current,
+  next,
   rail,
   direction,
   canPrev,
@@ -68,6 +121,7 @@ export const MomentsStage = memo(function MomentsStage({
   onToggle,
 }: {
   current: MomentCardView;
+  next: MomentPeekView | null;
   rail: ReadonlyArray<MomentRailDot>;
   direction: number;
   canPrev: boolean;
@@ -91,7 +145,14 @@ export const MomentsStage = memo(function MomentsStage({
           <MomentCard card={current} onToggle={onToggle} />
         </div>
       </div>
-      <MomentsRail rail={rail} current={current} />
+      <MomentsRail
+        rail={rail}
+        current={current}
+        canPrev={canPrev}
+        canNext={canNext}
+        onStep={onStep}
+      />
+      {next && <NextPeek peek={next} onNext={() => onStep(1)} />}
     </div>
   );
 });

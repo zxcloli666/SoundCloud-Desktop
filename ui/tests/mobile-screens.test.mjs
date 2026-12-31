@@ -219,7 +219,7 @@ test('mobile now playing does not switch the window to fullscreen', () => {
   assert.doesNotMatch(src, /set_fullscreen/);
 });
 
-test('moments rail keeps progress only and has no next peek', async () => {
+test('moments rail includes previous and next controls and the next peek', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });
   const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
@@ -244,20 +244,27 @@ test('moments rail keeps progress only and has no next peek', async () => {
   const html = renderToStaticMarkup(
     createElement(MomentsStage, {
       current: card,
+      next: {
+        urn: 'soundcloud:tracks:201',
+        title: 'Next Track',
+        cover_raw: null,
+      },
       rail: [
         { urn: 'soundcloud:tracks:199', state: 'past' },
         { urn: card.urn, state: 'current' },
         { urn: 'soundcloud:tracks:201', state: 'future' },
       ],
       direction: 0,
+      canPrev: true,
+      canNext: true,
       onStep: () => {},
       onToggle: () => {},
     }),
   );
   assert.match(html, /data-ui="moments-rail"/);
   assert.match(html, /mo-rail__live/);
-  assert.doesNotMatch(html, /mo-rail__btn/);
-  assert.doesNotMatch(html, /class="mo-peek"/);
+  assert.match(html, /mo-rail__btn/);
+  assert.match(html, /class="mo-peek"/);
 });
 
 test('mobile moments drops the heading and moves filters to the bottom', async () => {

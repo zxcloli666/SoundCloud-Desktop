@@ -1,5 +1,5 @@
 import { memo, type ReactNode } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useMobileUi, useSlice } from '../core';
 import type { LyricsEntry, Source } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { LoaderIcon, PencilIcon, RotateCcwIcon, UserIcon, WifiOffIcon } from '../ui';
@@ -56,6 +56,8 @@ export const LyricsBar = memo(function LyricsBar({
   children?: ReactNode;
 }) {
   const t = useT();
+  const caps = useCapabilities();
+  const mobile = useMobileUi();
   const resetting = useSlice('ui.lyrics_editor', (e) => e?.urn === urn && e.busy.kind === 'reset');
 
   const reset = () => {
@@ -67,7 +69,9 @@ export const LyricsBar = memo(function LyricsBar({
       <SourceMark entry={entry} />
       {children}
       <div className="ly-bar__actions">
-        <LyricsAlignButton urn={urn} entry={entry} variant="bar" />
+        {caps.lyrics_align && !mobile && (
+          <LyricsAlignButton urn={urn} entry={entry} variant="bar" />
+        )}
         {entry.own && (
           <button
             type="button"

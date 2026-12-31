@@ -1635,5 +1635,122 @@
     "connecter apple",
     "connexion rapide",
     "dissocier compte"
+  ],
+  "settings.keepWebview": [
+    "garder en mémoire",
+    "conserver WebView",
+    "ouvrir rapidement",
+    "mémoire en arrière-plan",
+    "éviter le déchargement"
+  ],
+  "hotkeys.actions.dislike": [
+    "Je n’aime pas",
+    "raccourci dislike",
+    "pouce en bas",
+    "rejet du titre",
+    "touche dislike"
+  ],
+  "hotkeys.actions.addToPlaylist": [
+    "Ajouter à la playlist",
+    "raccourci playlist",
+    "enregistrer le titre",
+    "choisir une playlist",
+    "ajouter un morceau"
+  ],
+  "settings.trayLeftClick": [
+    "clic gauche barre d'état",
+    "cliquer icône tray",
+    "tray ouvre mini lecteur",
+    "tray ouvre fenêtre principale",
+    "action clic icône système",
+    "comportement clic gauche tray"
+  ],
+  "hotkeys.actions.equalizer": [
+    "raccourci égaliseur",
+    "touche eq",
+    "activer égaliseur clavier",
+    "raccourci global égaliseur",
+    "combinaison égaliseur",
+    "basculer égaliseur"
+  ],
+  "settings.disableLocalHotkeys": [
+    "désactiver raccourcis internes",
+    "couper raccourcis dans la fenêtre",
+    "raccourcis locaux désactivés",
+    "espace ne met pas en pause",
+    "empêcher capture clavier",
+    "sans raccourcis dans l'app"
+  ],
+  "settings.volumeBoost200": [
+    "volume 200 pour cent",
+    "amplifier volume",
+    "plus fort que 100%",
+    "boost sonore",
+    "augmenter titres faibles",
+    "volume maximum doublé"
+  ],
+  "settings.soundwaveNoRemixes": [
+    "sans remixes ma vague",
+    "ignorer remixes",
+    "masquer remixes",
+    "uniquement titres originaux",
+    "exclure edits de la vague",
+    "filtrer les remixes"
+  ],
+  "settings.miniPlayerKaraoke": [
+    "karaoké mini lecteur",
+    "paroles dans le mini lecteur",
+    "ligne de paroles synchronisées",
+    "afficher texte petite fenêtre",
+    "mini fenêtre karaoké",
+    "paroles flottantes"
+  ],
+  "settings.hideClickThroughBorder": [
+    "masquer bordure clic traversant",
+    "retirer contour mini lecteur",
+    "sans cadre mode jeu",
+    "bordure pointillée overlay",
+    "cacher cadre transparent",
+    "overlay sans bordure"
+  ],
+  "settings.showStarsBackground": [
+    "fond étoilé",
+    "étoiles animées",
+    "ciel étoilé arrière-plan",
+    "particules étoiles",
+    "effet nuit étoilée",
+    "étoiles scintillantes"
+  ],
+  "settings.hideFlowdeckSides": [
+    "masquer côtés flowdeck",
+    "pochette centrale uniquement",
+    "retirer pochettes latérales",
+    "flowdeck sans aperçus voisins",
+    "une seule pochette accueil",
+    "flowdeck épuré"
+  ],
+  "settings.queuePanelPinned": [
+    "épingler file d'attente",
+    "garder file ouverte",
+    "panneau latéral file fixe",
+    "ne pas fermer la file",
+    "file d'attente toujours visible",
+    "fixer le panneau queue"
+  ],
+  "settings.lyricsVisualizerStyle": [
+    "style visualiseur paroles",
+    "visualiseur trap nation",
+    "barres de fréquence",
+    "changer spectre paroles",
+    "animation derrière les paroles",
+    "visualiseur circulaire"
+  ],
+  "settings.searchTilesAlwaysShowLabels": [
+    "libellés tuiles recherche",
+    "toujours afficher genres",
+    "texte visible sans survol",
+    "titres sur cartes recherche",
+    "noms fixes sur explorer",
+    "étiquettes permanentes recherche"
   ]
 }

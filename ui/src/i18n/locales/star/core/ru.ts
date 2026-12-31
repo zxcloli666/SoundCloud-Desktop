@@ -143,4 +143,11 @@ export const starCoreRu = {
   spContinuePaidBindSub: 'Привязка {price}, следующее продление {date}. Оплаченные дни сохранятся.',
   spContinuePrepaySub: 'Оплаченные дни до {date} сохранятся, новый месяц добавится поверх.',
   spContinueChooseSub: 'Выберите новый способ оплаты. Оплаченные дни до {date} сохранятся.',
+  spPromoBonusTagChip: '+ случайный тег',
+  spPromoBonusLineLabel: 'Бонус акции',
+  spPromoBonusLineValue: 'Случайный тег',
+  spPromoBonusDroppedTitle: 'Бонусный тег по акции',
+  spPromoBonusOpenStyle: 'Открыть стиль профиля',
+  spPromoBonusFallbackDays: '+{days} дн. STAR',
+  spPromoBonusFallbackHint: 'Все теги из акции уже есть в твоей коллекции.',
 };

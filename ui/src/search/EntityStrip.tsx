@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { rpc } from '../core';
 import type { SearchEntityChip } from '../core/gen/rpc';
 import { useT } from '../i18n';
-import { openPlaylistMenu } from '../menu';
+import { openAlbumMenu, openArtistMenu, openPlaylistMenu } from '../menu';
 import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { imageProxyUrl, PlayIcon, SafeImg, Shelf } from '../ui';
@@ -37,7 +37,27 @@ const ChipItem = memo(function ChipItem({
     <div
       className="sr-echip"
       data-ui={item.kind === 'playlist' ? 'playlist-card' : undefined}
-      onContextMenu={item.kind === 'playlist' ? (e) => openPlaylistMenu(e, item.id) : undefined}
+      onContextMenu={
+        item.kind === 'playlist'
+          ? (e) => openPlaylistMenu(e, item.id)
+          : item.kind === 'album'
+            ? (e) =>
+                openAlbumMenu(e, {
+                  id: item.id,
+                  title: item.label,
+                  artist: item.sub ?? undefined,
+                  coverRaw: item.image_raw,
+                })
+            : item.kind === 'artist' || item.kind === 'user'
+              ? (e) =>
+                  openArtistMenu(e, {
+                    id: item.id,
+                    kind: item.kind === 'artist' ? 'artist' : 'user',
+                    name: item.label,
+                    avatarRaw: item.image_raw,
+                  })
+              : undefined
+      }
     >
       <button
         type="button"

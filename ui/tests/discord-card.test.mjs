@@ -5,7 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createUiVite, uiPath } from './harness.mjs';
 
-const LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk'];
+const LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk', 'zh'];
 
 let vite;
 let sliceVersion = 0;
@@ -94,7 +94,10 @@ test('DiscordCard shows in-app connect button when unlinked and pending state wh
 
   const unlinkedHtml = renderToStaticMarkup(createElement(DiscordCard));
   assert.match(unlinkedHtml, /Discord not linked/);
-  assert.match(unlinkedHtml, /Link Discord for the STAR role and Boosty sync/);
+  assert.match(
+    unlinkedHtml,
+    /Link Discord for STAR and Epic\/Legendary tag roles, plus Boosty sync/,
+  );
   assert.match(unlinkedHtml, /data-star-act="discord-connect"/);
   assert.match(unlinkedHtml, />Connect</);
   assert.doesNotMatch(unlinkedHtml, /\/sc-link/);

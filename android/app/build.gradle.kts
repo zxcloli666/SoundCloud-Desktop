@@ -85,7 +85,6 @@ val syncNativeRuntimeLibs by tasks.registering {
     group = "build"
     description = "Copies native runtime libraries required by the Android host into jniLibs"
     doLast {
-        val repoRoot = rootProject.projectDir.parentFile
         val ndkHome = System.getenv("ANDROID_NDK_HOME")?.let(::File)
             ?: System.getenv("ANDROID_HOME")?.let { File(it, "ndk/27.2.12479018") }
             ?: error("ANDROID_NDK_HOME or ANDROID_HOME must point to an Android NDK")
@@ -99,19 +98,10 @@ val syncNativeRuntimeLibs by tasks.registering {
             val cxx = File(clangRoot, "sysroot/usr/lib/$triple/libc++_shared.so")
             check(cxx.isFile) { "Missing NDK C++ runtime: $cxx" }
             cxx.copyTo(dest.resolve("libc++_shared.so"), overwrite = true)
-            // Android voice/recognition is disabled and sherpa-onnx's C API is
-            // not linked; remove stale copies left by older builds.
+            // Android has no local model or microphone features; remove native
+            // libraries left over from older builds.
             dest.resolve("libsherpa-onnx-c-api.so").delete()
-            // scd-lyrics-align still links ONNX Runtime through ort/sherpa-onnx-sys,
-            // so libonnxruntime.so remains a required APK prerequisite. This is
-            // independent of the disabled voice/ASR feature.
-            val prebuilt = repoRoot.resolve("target/sherpa-onnx-prebuilt/jniLibs/$abi")
-            val onnx = prebuilt.resolve("libonnxruntime.so")
-            check(onnx.isFile) {
-                "Missing prebuilt ONNX Runtime: $onnx (required by scd-lyrics-align; " +
-                    "voice is disabled on Android, but local lyrics alignment links libonnxruntime.so)"
-            }
-            onnx.copyTo(dest.resolve("libonnxruntime.so"), overwrite = true)
+            dest.resolve("libonnxruntime.so").delete()
         }
     }
 }

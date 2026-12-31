@@ -8,3 +8,4 @@ export { queuePt } from './pt';
 export { queueRu } from './ru';
 export { queueTr } from './tr';
 export { queueUk } from './uk';
+export { queueZh } from './zh';

@@ -1,6 +1,7 @@
 mod args;
 mod columns;
 mod enums;
+mod folders;
 mod hotkeys;
 mod import;
 mod layouts;
@@ -25,9 +26,10 @@ pub use args::{HotkeyArgs, ScaleNotice};
 pub use columns::{TRACK_COLUMN_MAX, TRACK_COLUMN_MIN, TrackColumnId, TrackColumns};
 pub use enums::{
     CloseAction, DiscordRpcMode, DiscordRpcStatus, HomeAside, HomeShelfTab, InterfaceFont,
-    MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, Scheme, StartupPage, ThemePreset,
-    WallpaperRotationOrder,
+    LyricsVisualizerStyle, MiniPlayerGameLook, MiniPlayerMode, ObsTheme, PerfMode, PlayerSeekStyle,
+    Scheme, StartupPage, ThemePreset, TrayLeftClick, WallpaperRotationOrder,
 };
+pub use folders::PlaylistFolder;
 pub use hotkeys::{GlobalHotkeys, HotkeyAction};
 pub use layouts::{
     DECK_ZONES, LayoutEntry, LayoutScope, Layouts, PLAYER_ZONES, Zone, ZoneIds, default_hidden,

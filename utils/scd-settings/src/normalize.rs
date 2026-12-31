@@ -1,5 +1,6 @@
-use std::collections::HashSet;
+use std::collections::{BTreeMap, HashSet};
 
+use crate::folders::clean_folders;
 use crate::hotkeys;
 use crate::pins::{clean_artists, clean_playlists};
 use crate::types::{
@@ -49,6 +50,22 @@ pub fn normalize(settings: &mut DesktopSettings) {
     if !port_is_valid(settings.obs_port) {
         settings.obs_port = DEFAULT_OBS_PORT;
     }
+    settings.playlist_folders = clean_folders(std::mem::take(&mut settings.playlist_folders));
+    settings.local_hotkeys = clean_local_hotkeys(std::mem::take(&mut settings.local_hotkeys));
+    settings.skipped_update_version = settings
+        .skipped_update_version
+        .take()
+        .map(|v| v.trim().to_owned())
+        .filter(|v| !v.is_empty());
+}
+
+fn clean_local_hotkeys(map: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    map.into_iter()
+        .filter_map(|(k, v)| {
+            let key = k.trim().to_owned();
+            (!key.is_empty()).then(|| (key, v.trim().to_owned()))
+        })
+        .collect()
 }
 
 pub fn port_is_valid(port: u16) -> bool {

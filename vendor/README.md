@@ -9,7 +9,7 @@ Desktop-specific fixes that are not part of the upstream workspace crates yet.
 ## Pinned upstream
 
 - Repository: `https://github.com/zxcloli666/SoundCloud-Core`
-- Commit: `63d425203db716535a481a7dc7d730cb90eb1037`
+- Commit: `84eb5d16aace9c7556a50b8b225cd7d2c9e69b92`
 - The same commit is recorded in `vendor/upstream.commit` and must match the
   `SoundCloud-Core` source entry in `Cargo.lock` after dependency updates.
 
@@ -22,6 +22,9 @@ remain byte-identical to the pinned upstream commit.
 - `vendor/sc-audio`:
   - `Cargo.toml` is standalone (`edition`/`license`/`repository` are literal
     instead of workspace-inherited) because it is compiled from a `[patch]` path.
+    It pulls the upstream `sc-dsp`, `sc-audio-diag` and `sc-byte-stream` crates
+    from the same Core git source because sibling path dependencies are not
+    vendored.
   - `src/engine/deferred.rs` keeps the live player gain unchanged when deferred
     analysis arrives, so a track does not suddenly get quieter after playback
     starts.

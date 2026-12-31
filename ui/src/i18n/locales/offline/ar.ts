@@ -123,4 +123,5 @@ export const offlineAr = {
   offNetCheck: 'فحص الشبكة',
   offDownloadedTitle: 'تم التنزيل',
   offDownloadedEmpty: 'لا توجد مقاطع تم تنزيلها بعد.',
+  offExportCached: 'تصدير الذاكرة المؤقتة',
 };

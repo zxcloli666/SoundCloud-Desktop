@@ -1,7 +1,8 @@
-import { memo, useCallback, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useState } from 'react';
 import { useOpenChat } from '../chat/openChat';
 import { ShareButton } from '../chat/share/ShareButton';
 import { rpc, useCapabilities, useSlice } from '../core';
+import { latestRequest } from '../core/latestRequest';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
@@ -87,7 +88,6 @@ export const UserHeroSection = memo(function UserHeroSection() {
   const t = useT();
   const caps = useCapabilities();
   const lang = useLang();
-  const openChat = useOpenChat();
   const chatShown = useSlice('ui.chat_shell', (s) => s?.shown ?? false);
   const hero = useSlice('ui.user_hero', (h) => h);
   const [bioOpenFor, setBioOpenFor] = useState<string | null>(null);
@@ -196,20 +196,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
           <>
             <UserPlayAllButton />
             {!hero.is_own_profile && <UserFollowButton />}
-            {!hero.is_own_profile && chatShown && (
-              <button
-                type="button"
-                onClick={() => {
-                  void rpc('ui.chat_start_direct', { user_id: hero.urn })
-                    .then((convId) => openChat(convId))
-                    .catch(() => navigate('/chats'));
-                }}
-                className="pp-act-pill"
-              >
-                <MessageCircleIcon size={14} />
-                <span>{t('usrMessage')}</span>
-              </button>
-            )}
+            {!hero.is_own_profile && chatShown && <DirectMessage key={hero.urn} urn={hero.urn} />}
             {!hero.is_own_profile && (
               <button
                 type="button"
@@ -279,5 +266,31 @@ export const UserHeroSection = memo(function UserHeroSection() {
         <ProfileEditModal open={editOpen} onClose={() => setEditOpen(false)} />
       )}
     </>
+  );
+});
+
+const DirectMessage = memo(function DirectMessage({ urn }: { urn: string }) {
+  const t = useT();
+  const openChat = useOpenChat();
+  const [direct] = useState(latestRequest);
+  useLayoutEffect(() => direct.invalidate, [direct]);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const current = direct.start();
+        void rpc('ui.chat_start_direct', { user_id: urn })
+          .then((convId) => {
+            if (current()) openChat(convId);
+          })
+          .catch(() => {
+            if (current()) navigate('/chats');
+          });
+      }}
+      className="pp-act-pill"
+    >
+      <MessageCircleIcon size={14} />
+      <span>{t('usrMessage')}</span>
+    </button>
   );
 });

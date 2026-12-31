@@ -5,8 +5,6 @@ use serde_json::Value;
 
 use crate::native_menu::actions::{MenuBadge, MenuNowPlaying};
 
-const LOCAL_PREFIX: &str = "local:track:";
-
 pub(crate) fn read_now_playing(store: &Store, lang: Lang, now_ms: u64) -> Option<MenuNowPlaying> {
     let now = store.get("player.now")?;
     let urn = now.value.get("track")?.as_str()?.to_owned();
@@ -17,7 +15,7 @@ pub(crate) fn read_now_playing(store: &Store, lang: Lang, now_ms: u64) -> Option
         .unwrap_or(false);
     let quality = now.value.get("quality").and_then(Value::as_str);
     let source = now.value.get("source").and_then(Value::as_str);
-    let is_local = urn.starts_with(LOCAL_PREFIX);
+    let is_local = sc_local::is_local_urn(&urn);
 
     let (title, artist, cover_url, fallback_dur) = resolve_track(store, &urn);
     let deck_dur = store

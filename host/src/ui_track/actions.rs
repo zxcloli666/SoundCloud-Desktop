@@ -1,7 +1,6 @@
 use std::time::Duration;
 
 use sc_app::{App, PickText};
-use sc_cache::Cache;
 use sc_library::{Library, LibraryToggle, ListKey, TrackDetails};
 use sc_lyrics::Lyrics;
 use sc_player::Player;
@@ -15,7 +14,7 @@ use super::args::{
 use super::build_hero::read_track;
 use super::controller::TrackController;
 use super::watch::Dirty;
-use crate::ui_collection::save::preload_hover_track;
+use crate::ui_collection::bulk::schedule_hover;
 
 const HOVER_DELAY: Duration = Duration::from_millis(120);
 
@@ -102,12 +101,16 @@ pub async fn save_offline(app: App, _: ()) -> Result<bool, RpcError> {
         .await)
 }
 
-pub async fn download(app: App, _: ()) -> Result<bool, RpcError> {
+pub async fn download(
+    app: App,
+    args: Option<super::args::TrackSaveArgs>,
+) -> Result<bool, RpcError> {
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(false);
     };
     #[cfg(target_os = "android")]
     {
+        let _ = args;
         let downloader = crate::track_download::TrackDownloader::from_app(&app);
         let download_urn = urn.clone();
         let already_saved = downloader.is_saved(&urn);
@@ -133,7 +136,7 @@ pub async fn download(app: App, _: ()) -> Result<bool, RpcError> {
             label: Some("Audio".to_owned()),
         };
         app.state::<Library>()
-            .save_track_pick(&urn, text)
+            .save_track_pick(&urn, args.and_then(|a| a.effects), text)
             .await
             .map(|saved| saved.is_some())
     }
@@ -257,19 +260,7 @@ pub async fn play_related(app: App, args: TrackUrnArg) -> Result<bool, RpcError>
 
 pub async fn hover(app: App, args: TrackHoverArgs) -> Result<(), RpcError> {
     let controller = app.state::<TrackController>().clone();
-    let Some(urn) = args.urn.filter(|u| !u.trim().is_empty()) else {
-        controller.set_hover_task(None);
-        return Ok(());
-    };
-    let app_bg = app.clone();
-    let task = app
-        .runtime()
-        .spawn(async move {
-            tokio::time::sleep(HOVER_DELAY).await;
-            preload_hover_track(app_bg.state::<Cache>(), app_bg.store(), &urn);
-        })
-        .abort_handle();
-    controller.set_hover_task(Some(task));
+    controller.set_hover_task(schedule_hover(&app, args.urn, HOVER_DELAY));
     Ok(())
 }
 

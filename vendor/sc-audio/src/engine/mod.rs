@@ -19,15 +19,16 @@ mod transport;
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicU64};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Condvar, Mutex};
 
+use sc_audio_diag::{AudioSnapshot, AudioStats, AudioTraceRing, TraceEntry, WavTap};
 use tokio::sync::broadcast;
 
 use crate::analyser::Frame;
 use crate::clock::{AudioClock, OutputFormat};
 use crate::event::Event;
 use crate::master::Master;
-use crate::output::{self, Handles, OutputProbe, StepConfig};
+use crate::output::{self, Handles, OutputProbe, PowerMode, StepConfig};
 use crate::preview::Preview;
 use core::{EVENT_BACKLOG, Parts};
 
@@ -48,7 +49,11 @@ pub struct Engine {
 
 impl Engine {
     pub fn start(config: EngineConfig) -> Self {
-        Self::start_inner(config, None, None)
+        Self::start_inner(config, PowerMode::Interactive, None, None)
+    }
+
+    pub fn start_with_power(config: EngineConfig, power_mode: PowerMode) -> Self {
+        Self::start_inner(config, power_mode, None, None)
     }
 
     pub fn start_stepping(
@@ -56,11 +61,12 @@ impl Engine {
         step: StepConfig,
         probe: Option<OutputProbe>,
     ) -> Self {
-        Self::start_inner(config, Some(step), probe)
+        Self::start_inner(config, PowerMode::Interactive, Some(step), probe)
     }
 
     fn start_inner(
         config: EngineConfig,
+        power_mode: PowerMode,
         step: Option<StepConfig>,
         probe: Option<OutputProbe>,
     ) -> Self {
@@ -75,6 +81,10 @@ impl Engine {
         let speed_bits = Arc::new(AtomicU64::new(1.0f64.to_bits()));
         let output_format = Arc::new(AtomicU64::new(OutputFormat::SILENT.pack()));
         let silent = config.silent || step.is_some();
+        let stats = Arc::new(AudioStats::new());
+        let trace = Arc::new(AudioTraceRing::default());
+        let wav_tap = Arc::new(WavTap::new());
+        let wake = Arc::new((Mutex::new(false), Condvar::new()));
 
         let mixer = output::spawn(
             Handles {
@@ -86,11 +96,16 @@ impl Engine {
                 active_output: active_output.clone(),
                 master: master.clone(),
                 silent,
+                power_mode,
                 step,
                 clock: audio_clock.clone(),
                 speed_bits: speed_bits.clone(),
                 output_format: output_format.clone(),
                 probe,
+                stats: stats.clone(),
+                trace: trace.clone(),
+                wav_tap: wav_tap.clone(),
+                wake: wake.clone(),
             },
             command_rx,
         );
@@ -109,12 +124,36 @@ impl Engine {
             output_format,
             cache_dir: config.cache_dir,
             silent,
+            stats,
+            trace,
+            wav_tap,
+            wake,
         }));
         supervisor::spawn(Arc::downgrade(&core));
         if !silent {
             devices::watch_default_output(Arc::downgrade(&core));
         }
         Self { core }
+    }
+
+    pub fn debug_snapshot(&self) -> AudioSnapshot {
+        self.core.stats.snapshot()
+    }
+
+    pub fn dump_trace(&self) -> Vec<TraceEntry> {
+        self.core.trace.dump()
+    }
+
+    pub fn stats(&self) -> Arc<AudioStats> {
+        self.core.stats.clone()
+    }
+
+    pub fn trace(&self) -> Arc<AudioTraceRing> {
+        self.core.trace.clone()
+    }
+
+    pub fn wav_tap(&self) -> Arc<WavTap> {
+        self.core.wav_tap.clone()
     }
 
     pub fn subscribe(&self) -> broadcast::Receiver<Event> {

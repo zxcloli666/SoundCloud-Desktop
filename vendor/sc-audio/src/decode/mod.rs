@@ -1,11 +1,13 @@
 mod buffered;
 mod cache;
+mod file_stream;
 mod input;
 mod mono16k;
 mod mp4;
 mod mp4_stream;
 mod mpeg;
 mod normalization;
+#[cfg(feature = "decode-opus")]
 mod opus;
 mod player;
 mod resample;
@@ -14,7 +16,6 @@ mod resample_tests;
 mod seek;
 #[cfg(test)]
 mod seek_tests;
-mod sinc;
 mod stream;
 #[cfg(test)]
 mod stream_test_helpers;
@@ -31,20 +32,35 @@ use rodio::{Decoder, Source};
 
 use crate::error::Error;
 use mpeg::is_mpeg_audio;
+#[cfg(feature = "decode-opus")]
 use opus::OpusSource;
 
 pub use buffered::StreamHandle;
 pub use cache::AnalysisCache;
+pub use file_stream::FileByteStream;
 pub(crate) use input::ActiveSource;
 pub use input::Input;
-pub use mono16k::{DecodeMonoError, MONO_16K_RATE, decode_mono_16k, decode_mono_16k_bytes};
+pub use mono16k::{
+    DecodeMonoError, MONO_16K_RATE, decode_mono_16k, decode_mono_16k_bytes, decode_mono_16k_head,
+    decode_mono_16k_head_bytes,
+};
 pub use normalization::{read_cached_gain, resolve_gain_checked};
+#[cfg(feature = "decode-opus")]
 pub use opus::is_ogg_opus;
 pub(crate) use player::create_player;
 pub use player::{BuiltPlayer, StartAt};
 pub use resample::SourceTracker;
 pub use seek::{InPlaceSeek, SeekControl, TransportState};
 pub use stream::ByteStream;
+
+#[cfg(not(feature = "decode-opus"))]
+pub fn is_ogg_opus(bytes: &[u8]) -> bool {
+    bytes.len() >= 36
+        && &bytes[0..4] == b"OggS"
+        && bytes[..bytes.len().min(64)]
+            .windows(8)
+            .any(|w| w == b"OpusHead")
+}
 
 pub type Bytes = Arc<[u8]>;
 
@@ -66,8 +82,15 @@ pub fn open_source(bytes: &Bytes) -> Result<Box<dyn Source + Send>, Error> {
     {
         return Ok(Box::new(decoder));
     }
-    let source = OpusSource::new(bytes.clone()).map_err(Error::Decode)?;
-    Ok(Box::new(source))
+    #[cfg(feature = "decode-opus")]
+    {
+        let source = OpusSource::new(bytes.clone()).map_err(Error::Decode)?;
+        Ok(Box::new(source))
+    }
+    #[cfg(not(feature = "decode-opus"))]
+    {
+        Err(Error::Decode("ogg opus decoder feature is disabled".into()))
+    }
 }
 
 pub fn scanned_duration(bytes: &[u8]) -> Option<Duration> {

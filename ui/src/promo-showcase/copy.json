@@ -1,0 +1,149 @@
+{
+  "ny2027": {
+    "ru": {
+      "badge": "Новый год · Скидки",
+      "title": "Купи Star Box и Star по новогодней скидке",
+      "subtitle": "Подарочный бокс с подпиской и стилем профиля или Star для себя по праздничной цене.",
+      "primaryCta": "Купить Star Box",
+      "secondaryCta": "Star со скидкой"
+    },
+    "en": {
+      "badge": "New Year · Sale",
+      "title": "Get Star Box and Star at New Year prices",
+      "subtitle": "A gift box with subscription and profile style, or Star for yourself on holiday sale.",
+      "primaryCta": "Buy Star Box",
+      "secondaryCta": "Star on sale"
+    },
+    "uk": {
+      "badge": "Новий рік · Знижки",
+      "title": "Купуй Star Box і Star за новорічною знижкою",
+      "subtitle": "Подарунковий бокс із підпискою та стилем профілю або Star для себе за святковою ціною.",
+      "primaryCta": "Купити Star Box",
+      "secondaryCta": "Star зі знижкою"
+    },
+    "de": {
+      "badge": "Neujahr · Rabatt",
+      "title": "Star Box und Star zum Neujahrspreis",
+      "subtitle": "Geschenkbox mit Abo und Profilstil oder Star für dich zum Feiertagspreis.",
+      "primaryCta": "Star Box kaufen",
+      "secondaryCta": "Star mit Rabatt"
+    },
+    "es": {
+      "badge": "Año Nuevo · Oferta",
+      "title": "Consigue Star Box y Star con descuento de Año Nuevo",
+      "subtitle": "Caja de regalo con suscripción y estilo de perfil, o Star para ti a precio festivo.",
+      "primaryCta": "Comprar Star Box",
+      "secondaryCta": "Star en oferta"
+    },
+    "fr": {
+      "badge": "Nouvel An · Promo",
+      "title": "Star Box et Star à prix de Nouvel An",
+      "subtitle": "Coffret cadeau avec abonnement et style de profil, ou Star pour toi en promo.",
+      "primaryCta": "Acheter Star Box",
+      "secondaryCta": "Star en promo"
+    },
+    "pt": {
+      "badge": "Ano Novo · Oferta",
+      "title": "Compre Star Box e Star com desconto de Ano Novo",
+      "subtitle": "Caixa de presente com assinatura e estilo de perfil, ou Star para você em promoção.",
+      "primaryCta": "Comprar Star Box",
+      "secondaryCta": "Star com desconto"
+    },
+    "tr": {
+      "badge": "Yeni Yıl · İndirim",
+      "title": "Star Box ve Star yılbaşı indirimiyle",
+      "subtitle": "Abonelik ve profil stili hediye kutusu ya da kendin için indirimli Star.",
+      "primaryCta": "Star Box al",
+      "secondaryCta": "İndirimli Star"
+    },
+    "ko": {
+      "badge": "새해 · 할인",
+      "title": "Star Box와 Star 새해 특별 할인",
+      "subtitle": "구독과 프로필 스타일이 담긴 선물 박스 또는 할인가로 즐기는 Star.",
+      "primaryCta": "Star Box 구매",
+      "secondaryCta": "Star 할인 보기"
+    },
+    "ar": {
+      "badge": "رأس السنة · خصم",
+      "title": "احصل على Star Box و Star بخصم رأس السنة",
+      "subtitle": "صندوق هدية باشتراك ونمط للملف الشخصي، أو اشتراك Star لك بسعر العيد.",
+      "primaryCta": "شراء Star Box",
+      "secondaryCta": "Star بخصم"
+    },
+    "zh": {
+      "badge": "新年 · 特惠",
+      "title": "新年特惠入手 Star Box 与 Star",
+      "subtitle": "含会员与主页装扮的礼盒，或以节日优惠价为自己开通 Star。",
+      "primaryCta": "购买 Star Box",
+      "secondaryCta": "特惠开通 Star"
+    }
+  },
+  "chrome": {
+    "ru": {
+      "until": "До {date}",
+      "left": "Осталось {time}",
+      "close": "Скрыть баннер",
+      "boxLabel": "Покрутить Star Box"
+    },
+    "en": {
+      "until": "Until {date}",
+      "left": "{time} left",
+      "close": "Dismiss banner",
+      "boxLabel": "Inspect Star Box"
+    },
+    "uk": {
+      "until": "До {date}",
+      "left": "Залишилось {time}",
+      "close": "Сховати банер",
+      "boxLabel": "Покрутити Star Box"
+    },
+    "de": {
+      "until": "Bis {date}",
+      "left": "Noch {time}",
+      "close": "Banner ausblenden",
+      "boxLabel": "Star Box ansehen"
+    },
+    "es": {
+      "until": "Hasta el {date}",
+      "left": "Quedan {time}",
+      "close": "Ocultar banner",
+      "boxLabel": "Ver Star Box"
+    },
+    "fr": {
+      "until": "Jusqu'au {date}",
+      "left": "Reste {time}",
+      "close": "Masquer la bannière",
+      "boxLabel": "Voir Star Box"
+    },
+    "pt": {
+      "until": "Até {date}",
+      "left": "Restam {time}",
+      "close": "Ocultar banner",
+      "boxLabel": "Ver Star Box"
+    },
+    "tr": {
+      "until": "{date} tarihine kadar",
+      "left": "{time} kaldı",
+      "close": "Bannerı gizle",
+      "boxLabel": "Star Box incele"
+    },
+    "ko": {
+      "until": "{date}까지",
+      "left": "{time} 남음",
+      "close": "배너 닫기",
+      "boxLabel": "Star Box 보기"
+    },
+    "ar": {
+      "until": "حتى {date}",
+      "left": "متبقي {time}",
+      "close": "إخفاء الشعار",
+      "boxLabel": "معاينة Star Box"
+    },
+    "zh": {
+      "until": "截止 {date}",
+      "left": "剩余 {time}",
+      "close": "隐藏横幅",
+      "boxLabel": "互动查看 Star Box"
+    }
+  }
+}

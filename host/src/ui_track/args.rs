@@ -103,3 +103,11 @@ pub struct TrackEditArgs {
 pub struct TrackSharingArgs {
     pub sharing: Visibility,
 }
+
+#[derive(Debug, Clone, Default, Deserialize, TS)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub struct TrackSaveArgs {
+    #[serde(default)]
+    #[ts(optional)]
+    pub effects: Option<sc_cache::ExportEffects>,
+}

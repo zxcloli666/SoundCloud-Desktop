@@ -40,6 +40,8 @@ export const settingsCoreUk: Record<keyof typeof settingsCoreEn, string> = {
   stCloseButton: 'Кнопка закриття',
   stCloseTray: 'Згорнути в трей',
   stCloseQuit: 'Закрити застосунок',
+  stKeepWebview: "Залишати інтерфейс у пам'яті при згортанні",
+  stKeepWebviewDesc: "Вікно швидше відкривається з трея, але займає більше пам'яті.",
   stNotifications: 'Сповіщення',
   stShowErrorToasts: 'Показувати сповіщення про помилки',
   stShowErrorToastsDesc:

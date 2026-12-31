@@ -5,7 +5,7 @@ import { test } from 'node:test';
 
 const ROOT = join(import.meta.dirname, '..', '..');
 const UI_SRC = join(ROOT, 'ui', 'src');
-const LANGS = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk'];
+const LANGS = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk', 'zh'];
 
 function read(rel) {
   return readFileSync(join(ROOT, rel), 'utf8');
@@ -43,7 +43,7 @@ test('settings search catalog and all 10 phrase banks include auto-sync and loca
   assert.ok(ids.has('settings.lyricsAutoSync'));
   assert.ok(ids.has('settings.lyricsLocalModel'));
 
-  for (const lang of LANGS) {
+  for (const lang of Object.keys(catalog.texts)) {
     const texts = catalog.texts[lang];
     assert.ok(texts['settings.lyricsAutoSync'], `catalog texts.${lang} missing lyricsAutoSync`);
     assert.ok(texts['settings.lyricsLocalModel'], `catalog texts.${lang} missing lyricsLocalModel`);
@@ -57,6 +57,23 @@ test('settings search catalog and all 10 phrase banks include auto-sync and loca
       `phrases_${lang} needs >= 5 entries for lyricsLocalModel`,
     );
   }
+});
+
+test('mobile and Android hide local lyrics alignment entry points', () => {
+  const alignBtn = readFileSync(join(UI_SRC, 'lyrics', 'LyricsAlignButton.tsx'), 'utf8');
+  assert.match(alignBtn, /if \(mobile \|\| !caps\.lyrics_align\)/);
+
+  const bar = readFileSync(join(UI_SRC, 'lyrics', 'LyricsBar.tsx'), 'utf8');
+  assert.match(bar, /caps\.lyrics_align && !mobile/);
+
+  const trackLyrics = readFileSync(join(UI_SRC, 'track', 'TrackLyrics.tsx'), 'utf8');
+  assert.match(trackLyrics, /caps\.lyrics_align && !mobile/);
+
+  const dialog = readFileSync(join(UI_SRC, 'lyrics', 'LyricsSyncDialog.tsx'), 'utf8');
+  assert.match(dialog, /caps\.lyrics_align && !mobile/);
+
+  const settings = readFileSync(join(UI_SRC, 'settings', 'audio', 'LyricsLocalRows.tsx'), 'utf8');
+  assert.match(settings, /if \(!caps\.lyrics_align \|\| mobile\) return null/);
 });
 
 test('local lyrics sync components wire dialog, settings rows, activity, toasts, and hooks', () => {

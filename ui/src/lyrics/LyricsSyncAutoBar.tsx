@@ -1,11 +1,12 @@
 import { memo, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import { useT } from '../i18n';
 import { openSettings } from '../settings/openSettings';
 import { AlertCircleIcon, Button, CpuIcon, IconButton, SettingsIcon, Switch } from '../ui';
 
 export const LyricsSyncAutoBar = memo(function LyricsSyncAutoBar() {
   const t = useT();
+  const caps = useCapabilities();
   const autoEnabled = useSlice('settings.desktop', (s) => s?.lyrics_local_autosync ?? true);
   const modelState = useSlice('lyrics_align.model', (m) => m?.state ?? 'missing');
   const pausedHighLoad = useSlice(
@@ -15,6 +16,8 @@ export const LyricsSyncAutoBar = memo(function LyricsSyncAutoBar() {
   const cpuPct = useSlice('lyrics_align.jobs', (j) => j?.load?.cpu_percent ?? null);
   const gpuPct = useSlice('lyrics_align.jobs', (j) => j?.load?.gpu_percent ?? null);
   const [confirming, setConfirming] = useState(false);
+
+  if (!caps.lyrics_align) return null;
 
   const toggle = (next: boolean) => {
     if (next) {
