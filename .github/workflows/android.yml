@@ -1,0 +1,445 @@
+name: Android
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'host/**'
+      - 'shell/**'
+      - 'ui/**'
+      - 'utils/**'
+      - 'vendor/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - 'scripts/android-build.sh'
+      - '.github/actions/apt-packages/**'
+      - '.github/workflows/android.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'host/**'
+      - 'shell/**'
+      - 'ui/**'
+      - 'utils/**'
+      - 'vendor/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+      - '.cargo/**'
+      - 'scripts/android-build.sh'
+      - '.github/actions/apt-packages/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  ANDROID_API: 35
+  ANDROID_BUILD_TOOLS: 35.0.0
+  ANDROID_NDK_VERSION: 27.2.12479018
+
+jobs:
+  ui:
+    name: UI dist
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Install and build
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+
+      - name: Upload UI dist
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-ui-dist
+          path: ui/dist/
+          retention-days: 1
+          if-no-files-found: error
+
+  native-debug:
+    name: Native ${{ matrix.abi }} (debug)
+    needs: ui
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64-v8a
+            triple: aarch64-linux-android
+          - abi: x86_64
+            triple: x86_64-linux-android
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      SCD_ANDROID_PROFILE: dev
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download UI dist
+        uses: actions/download-artifact@v8
+        with:
+          name: android-ui-dist
+          path: ui/dist
+
+      - name: System packages
+        uses: ./.github/actions/apt-packages
+        with:
+          packages: autoconf automake libtool make clang cmake pkg-config unzip
+
+      - name: Toolchain
+        run: |
+          bash scripts/ci-toolchain.sh
+          rustup target add ${{ matrix.triple }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$sdk" --install \
+            "platforms;android-${ANDROID_API}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "platform-tools" \
+            "ndk;${ANDROID_NDK_VERSION}"
+          {
+            echo "ANDROID_HOME=$sdk"
+            echo "ANDROID_SDK_ROOT=$sdk"
+            echo "ANDROID_NDK_HOME=$sdk/ndk/${ANDROID_NDK_VERSION}"
+            echo "ANDROID_NDK_ROOT=$sdk/ndk/${ANDROID_NDK_VERSION}"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore Cargo cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cargo/bin/cargo-ndk
+            target/android-opus/${{ matrix.abi }}
+          key: android-cargo-${{ matrix.abi }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            android-cargo-${{ matrix.abi }}-
+
+      - name: Install cargo-ndk
+        run: |
+          if ! command -v cargo-ndk >/dev/null 2>&1; then
+            cargo install cargo-ndk --version 4.1.2 --locked
+          fi
+
+      - name: Build Android host library
+        run: ./scripts/android-build.sh ${{ matrix.abi }}
+
+      - name: Verify native dependencies
+        run: |
+          readelf="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          so="android/app/src/main/jniLibs/${{ matrix.abi }}/libscd_shell_android.so"
+          test -f "$so"
+          "$readelf" -d "$so" > "$RUNNER_TEMP/needed.txt"
+          if grep -qE 'libonnxruntime\.so|libsherpa-onnx' "$RUNNER_TEMP/needed.txt"; then
+            cat "$RUNNER_TEMP/needed.txt"
+            exit 1
+          fi
+          test ! -e "android/app/src/main/jniLibs/${{ matrix.abi }}/libonnxruntime.so"
+          test ! -e "android/app/src/main/jniLibs/${{ matrix.abi }}/libsherpa-onnx-c-api.so"
+
+      - name: Upload Android native library
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-jni-${{ matrix.abi }}
+          path: android/app/src/main/jniLibs/${{ matrix.abi }}
+          retention-days: 1
+          if-no-files-found: error
+
+  apk-debug:
+    name: Debug APK
+    needs: native-debug
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download arm64 native library
+        uses: actions/download-artifact@v8
+        with:
+          name: android-jni-arm64-v8a
+          path: android/app/src/main/jniLibs/arm64-v8a
+
+      - name: Download x86_64 native library
+        uses: actions/download-artifact@v8
+        with:
+          name: android-jni-x86_64
+          path: android/app/src/main/jniLibs/x86_64
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$sdk" --install \
+            "platforms;android-${ANDROID_API}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "platform-tools" \
+            "ndk;${ANDROID_NDK_VERSION}"
+          {
+            echo "ANDROID_HOME=$sdk"
+            echo "ANDROID_SDK_ROOT=$sdk"
+            echo "ANDROID_NDK_HOME=$sdk/ndk/${ANDROID_NDK_VERSION}"
+            echo "ANDROID_NDK_ROOT=$sdk/ndk/${ANDROID_NDK_VERSION}"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: android-gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Assemble debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Verify debug APKs
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
+          aapt="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
+          for abi in arm64-v8a x86_64; do
+            apk="android/app/build/outputs/apk/debug/app-${abi}-debug.apk"
+            test -f "$apk"
+            unzip -l "$apk" > "$RUNNER_TEMP/apk.txt"
+            if grep -qE 'onnxruntime|sherpa-onnx' "$RUNNER_TEMP/apk.txt"; then
+              cat "$RUNNER_TEMP/apk.txt"
+              exit 1
+            fi
+            grep -q "lib/${abi}/libscd_shell_android.so" "$RUNNER_TEMP/apk.txt"
+            "$aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+            grep -q "versionName='${version}'" "$RUNNER_TEMP/badging.txt"
+            if grep -q 'RECORD_AUDIO' "$RUNNER_TEMP/badging.txt"; then
+              exit 1
+            fi
+          done
+
+  native-release:
+    name: Native ${{ matrix.abi }} (release)
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: ui
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64-v8a
+            triple: aarch64-linux-android
+          - abi: x86_64
+            triple: x86_64-linux-android
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    env:
+      SCD_ANDROID_PROFILE: release
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download UI dist
+        uses: actions/download-artifact@v8
+        with:
+          name: android-ui-dist
+          path: ui/dist
+
+      - name: System packages
+        uses: ./.github/actions/apt-packages
+        with:
+          packages: autoconf automake libtool make clang cmake pkg-config unzip
+
+      - name: Toolchain
+        run: |
+          bash scripts/ci-toolchain.sh
+          rustup target add ${{ matrix.triple }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$sdk" --install \
+            "platforms;android-${ANDROID_API}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "platform-tools" \
+            "ndk;${ANDROID_NDK_VERSION}"
+          {
+            echo "ANDROID_HOME=$sdk"
+            echo "ANDROID_SDK_ROOT=$sdk"
+            echo "ANDROID_NDK_HOME=$sdk/ndk/${ANDROID_NDK_VERSION}"
+            echo "ANDROID_NDK_ROOT=$sdk/ndk/${ANDROID_NDK_VERSION}"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore Cargo cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            ~/.cargo/bin/cargo-ndk
+            target/android-opus/${{ matrix.abi }}
+          key: android-release-cargo-${{ matrix.abi }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: |
+            android-release-cargo-${{ matrix.abi }}-
+
+      - name: Install cargo-ndk
+        run: |
+          if ! command -v cargo-ndk >/dev/null 2>&1; then
+            cargo install cargo-ndk --version 4.1.2 --locked
+          fi
+
+      - name: Build Android release host library
+        run: ./scripts/android-build.sh ${{ matrix.abi }}
+
+      - name: Verify native dependencies
+        run: |
+          readelf="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          so="android/app/src/main/jniLibs/${{ matrix.abi }}/libscd_shell_android.so"
+          test -f "$so"
+          "$readelf" -d "$so" > "$RUNNER_TEMP/needed.txt"
+          if grep -qE 'libonnxruntime\.so|libsherpa-onnx' "$RUNNER_TEMP/needed.txt"; then
+            cat "$RUNNER_TEMP/needed.txt"
+            exit 1
+          fi
+          test ! -e "android/app/src/main/jniLibs/${{ matrix.abi }}/libonnxruntime.so"
+          test ! -e "android/app/src/main/jniLibs/${{ matrix.abi }}/libsherpa-onnx-c-api.so"
+
+      - name: Upload Android release native library
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-release-jni-${{ matrix.abi }}
+          path: android/app/src/main/jniLibs/${{ matrix.abi }}
+          retention-days: 1
+          if-no-files-found: error
+
+  apk-release:
+    name: Release APK
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: native-release
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download arm64 release native library
+        uses: actions/download-artifact@v8
+        with:
+          name: android-release-jni-arm64-v8a
+          path: android/app/src/main/jniLibs/arm64-v8a
+
+      - name: Download x86_64 release native library
+        uses: actions/download-artifact@v8
+        with:
+          name: android-release-jni-x86_64
+          path: android/app/src/main/jniLibs/x86_64
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          test -d "$sdk"
+          yes | sdkmanager --sdk_root="$sdk" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$sdk" --install \
+            "platforms;android-${ANDROID_API}" \
+            "build-tools;${ANDROID_BUILD_TOOLS}" \
+            "platform-tools" \
+            "ndk;${ANDROID_NDK_VERSION}"
+          {
+            echo "ANDROID_HOME=$sdk"
+            echo "ANDROID_SDK_ROOT=$sdk"
+            echo "ANDROID_NDK_HOME=$sdk/ndk/${ANDROID_NDK_VERSION}"
+            echo "ANDROID_NDK_ROOT=$sdk/ndk/${ANDROID_NDK_VERSION}"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore Gradle cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: android-gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
+
+      - name: Assemble release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verify release APKs
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
+          aapt="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
+          for abi in arm64-v8a x86_64; do
+            apk="android/app/build/outputs/apk/release/app-${abi}-release-unsigned.apk"
+            test -f "$apk"
+            unzip -l "$apk" > "$RUNNER_TEMP/apk.txt"
+            if grep -qE 'onnxruntime|sherpa-onnx' "$RUNNER_TEMP/apk.txt"; then
+              cat "$RUNNER_TEMP/apk.txt"
+              exit 1
+            fi
+            grep -q "lib/${abi}/libscd_shell_android.so" "$RUNNER_TEMP/apk.txt"
+            "$aapt" dump badging "$apk" > "$RUNNER_TEMP/badging.txt"
+            grep -q "versionName='${version}'" "$RUNNER_TEMP/badging.txt"
+            if grep -q 'RECORD_AUDIO' "$RUNNER_TEMP/badging.txt"; then
+              exit 1
+            fi
+          done
