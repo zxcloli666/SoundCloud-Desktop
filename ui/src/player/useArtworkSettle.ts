@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-const ART_SETTLE_MS = 240;
+const ART_SETTLE_MS = 260;
 const ART_SETTLE_FALLBACK_MS = 1200;
 
 export type ArtSettle = {
@@ -48,32 +48,50 @@ export function useArtworkSettle(currentUrn: string | null) {
     const raf = requestAnimationFrame(() => {
       setSettle((prev) => (prev && prev.id === id ? { ...prev, moved: true } : prev));
     });
-    const animTimer = window.setTimeout(() => {
+    return () => cancelAnimationFrame(raf);
+  }, [activeId]);
+
+  // Start the finish clock only after the browser has actually painted the
+  // "moved" frame. A timer started before that can clear the settle frames while
+  // the CSS transition is still running (a visible blink on slow frames).
+  const movedId = settle?.moved ? settle.id : undefined;
+  const animDone = settle?.animDone ?? true;
+  useEffect(() => {
+    if (movedId === undefined || animDone) return;
+    const id = movedId;
+    const timer = window.setTimeout(() => {
       setSettle((prev) => (prev && prev.id === id ? { ...prev, animDone: true } : prev));
     }, ART_SETTLE_MS);
-    const fallbackTimer = window.setTimeout(() => {
+    return () => window.clearTimeout(timer);
+  }, [movedId, animDone]);
+
+  const fallbackId = settle && !settle.dataReady ? settle.id : undefined;
+  useEffect(() => {
+    if (fallbackId === undefined) return;
+    const id = fallbackId;
+    const timer = window.setTimeout(() => {
       setSettle((prev) =>
         prev && prev.id === id ? { ...prev, animDone: true, dataReady: true } : prev,
       );
     }, ART_SETTLE_FALLBACK_MS);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(animTimer);
-      window.clearTimeout(fallbackTimer);
-    };
-  }, [activeId]);
+    return () => window.clearTimeout(timer);
+  }, [fallbackId]);
 
+  const settleId = settle?.id;
+  const settleUrn = settle?.outgoingUrn;
+  const waitingForUrn = settle ? !settle.dataReady : false;
   useEffect(() => {
-    if (!settle || settle.dataReady) return;
-    if (currentUrn !== settle.outgoingUrn) {
-      setSettle((prev) => (prev && prev.id === settle.id ? { ...prev, dataReady: true } : prev));
+    if (settleId === undefined || !waitingForUrn) return;
+    if (currentUrn !== settleUrn) {
+      setSettle((prev) => (prev && prev.id === settleId ? { ...prev, dataReady: true } : prev));
     }
-  }, [currentUrn, settle]);
+  }, [currentUrn, settleId, settleUrn, waitingForUrn]);
 
+  const ready = Boolean(settle?.animDone && settle?.dataReady);
   useEffect(() => {
-    if (!settle?.animDone || !settle.dataReady) return;
+    if (!ready) return;
     setSettle(null);
-  }, [settle]);
+  }, [ready]);
 
   return { settle, startSettle, clearSettle };
 }

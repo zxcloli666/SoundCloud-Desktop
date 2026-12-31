@@ -53,7 +53,7 @@ export const DeckFrame = memo(function DeckFrame({ children }: { children: React
 
   return (
     <div data-ui="deck-frame" className="dk-frame">
-      <DeckScene />
+      <DeckScene pauseForMobilePlayer />
       <div className="dk-frame__inner" style={{ opacity }}>
         {children}
       </div>

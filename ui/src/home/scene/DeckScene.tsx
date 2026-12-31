@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from 'react';
 import { usePageVisible, useSlice } from '../../core';
 import type { DeckSceneView } from '../../core/gen/rpc';
+import { useMobilePlayerOpen } from '../../player/mobilePlayerOpen';
 import { usePerfGates } from '../../ui';
 import type { SceneColors } from './ambientMatter';
 import { SceneCanvas } from './SceneCanvas';
@@ -20,10 +21,17 @@ function sameDeckScene(a: DeckSceneView | undefined, b: DeckSceneView | undefine
   );
 }
 
-export const DeckScene = memo(function DeckScene() {
+export const DeckScene = memo(function DeckScene({
+  paused = false,
+  pauseForMobilePlayer = false,
+}: {
+  paused?: boolean;
+  pauseForMobilePlayer?: boolean;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const scrollPauseRef = useRef(createScrollPause());
   const visible = usePageVisible();
+  const mobilePlayerOpen = useMobilePlayerOpen();
   const { canvasAllowed } = usePerfGates();
   const scene = useSlice('ui.scene_deck', (s) => s, sameDeckScene);
   const settleMsRef = useRef(scene?.motion.scroll_settle_ms ?? 110);
@@ -61,7 +69,9 @@ export const DeckScene = memo(function DeckScene() {
 
   const colors = scene?.colors as SceneColors | null | undefined;
   const live = Boolean(scene?.live && canvasAllowed && colors);
-  const running = Boolean(live && scene?.animate && visible);
+  const running = Boolean(
+    live && scene?.animate && visible && !paused && !(pauseForMobilePlayer && mobilePlayerOpen),
+  );
 
   return (
     <div

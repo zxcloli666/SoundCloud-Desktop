@@ -26,6 +26,7 @@ import {
   QueueIcon,
   SafeImg,
 } from '../ui';
+import { setMobilePlayerOpen } from './mobilePlayerOpen';
 import { DownloadBtn } from './PlayerDownload';
 import { AddToPlaylistBtn, DislikeBtn, LikeBtn } from './PlayerReactions';
 import { PlayPauseBtn, RepeatBtn, ShuffleBtn } from './PlayerTransport';
@@ -125,7 +126,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   );
   const artStageRef = useRef<HTMLDivElement | null>(null);
   const currentArtRef = useRef<HTMLDivElement | null>(null);
-  const adjacentArtRef = useRef<HTMLDivElement | null>(null);
+  const nextArtRef = useRef<HTMLDivElement | null>(null);
+  const prevArtRef = useRef<HTMLDivElement | null>(null);
   const swipeRef = useRef<'next' | 'prev' | null>(null);
   const dragXRef = useRef(0);
   const stageWidthRef = useRef(0);
@@ -144,7 +146,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     swipeRef.current = null;
     rootRef.current?.style.removeProperty('transform');
     artStageRef.current?.style.removeProperty('transform');
-    for (const el of [currentArtRef.current, adjacentArtRef.current]) {
+    for (const el of [currentArtRef.current, nextArtRef.current, prevArtRef.current]) {
       if (!el) continue;
       el.style.removeProperty('transform');
       el.style.removeProperty('opacity');
@@ -287,15 +289,27 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   }, [urn, resetDragStyles]);
 
   useEffect(() => {
+    setMobilePlayerOpen(Boolean(open || rendered));
+  }, [open, rendered]);
+
+  useEffect(() => () => setMobilePlayerOpen(false), []);
+
+  useEffect(() => {
     if (!open) return;
-    for (const raw of [nextCoverRaw, prevCoverRaw]) {
-      const url = imageProxyUrl(raw, 't500x500');
-      if (!url) continue;
+    const urls = new Set<string>();
+    for (const raw of [view?.cover_raw ?? null, nextCoverRaw, prevCoverRaw]) {
+      for (const size of ['t500x500', 't200x200'] as const) {
+        const url = imageProxyUrl(raw, size);
+        if (url) urls.add(url);
+      }
+    }
+    for (const url of urls) {
       const img = new Image();
       img.decoding = 'async';
       img.src = url;
+      void img.decode?.().catch(() => {});
     }
-  }, [open, nextCoverRaw, prevCoverRaw]);
+  }, [open, view?.cover_raw, nextCoverRaw, prevCoverRaw]);
 
   useEffect(() => {
     if (!open) return;
@@ -332,9 +346,15 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       currentArtRef.current.style.transform = `scale(${1 - 0.18 * ratio})`;
       currentArtRef.current.style.opacity = String(1 - 0.12 * ratio);
     }
-    if (adjacentArtRef.current) {
-      adjacentArtRef.current.style.transform = `scale(${0.68 + 0.32 * ratio})`;
-      adjacentArtRef.current.style.opacity = String(Math.min(1, ratio * 1.35));
+    const adjacent =
+      swipeRef.current === 'next'
+        ? nextArtRef.current
+        : swipeRef.current === 'prev'
+          ? prevArtRef.current
+          : null;
+    if (adjacent) {
+      adjacent.style.transform = `scale(${0.68 + 0.32 * ratio})`;
+      adjacent.style.opacity = String(Math.min(1, ratio * 1.35));
     }
   };
 
@@ -454,8 +474,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
   const title = view?.title || t('nothingPlaying');
   const artist = view?.artist ?? '';
-  const adjacentRaw = swipe === 'next' ? nextCoverRaw : swipe === 'prev' ? prevCoverRaw : null;
-  const adjacentCover = imageProxyUrl(adjacentRaw, 't500x500');
+  const nextCover = imageProxyUrl(nextCoverRaw, 't500x500');
+  const prevCover = imageProxyUrl(prevCoverRaw, 't500x500');
   const trackTo = view?.is_local ? '/offline' : urn ? `/track/${encodeURIComponent(urn)}` : null;
   const artistTo = view?.primary_artist_id
     ? `/artist/${encodeURIComponent(view.primary_artist_id)}`
@@ -557,7 +577,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
         <div className="mnp-body">
           <div className="mnp-art">
-            <DeckScene />
+            <DeckScene paused={dragging || Boolean(artSettle)} />
             <div
               ref={artStageRef}
               className={artSettle ? 'mnp-art-stage is-settling' : 'mnp-art-stage'}
@@ -581,21 +601,40 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
               >
                 <ArtImage cover={cover} />
               </div>
-              {!artSettle && adjacentCover && (
+              {!artSettle && nextCover && (
                 <div
-                  key="mnp-art-adjacent"
-                  ref={adjacentArtRef}
+                  key="mnp-art-adjacent-next"
+                  ref={nextArtRef}
                   className={
                     swipe === 'next'
-                      ? 'mnp-art-frame mnp-art-adjacent is-next'
+                      ? 'mnp-art-frame mnp-art-adjacent is-next is-active'
+                      : 'mnp-art-frame mnp-art-adjacent is-next'
+                  }
+                  style={
+                    swipe === 'next'
+                      ? { transform: `scale(${adjacentScale})`, opacity: adjacentOpacity }
+                      : undefined
+                  }
+                >
+                  <ArtImage cover={nextCover} />
+                </div>
+              )}
+              {!artSettle && prevCover && (
+                <div
+                  key="mnp-art-adjacent-prev"
+                  ref={prevArtRef}
+                  className={
+                    swipe === 'prev'
+                      ? 'mnp-art-frame mnp-art-adjacent is-prev is-active'
                       : 'mnp-art-frame mnp-art-adjacent is-prev'
                   }
-                  style={{
-                    transform: `scale(${adjacentScale})`,
-                    opacity: adjacentOpacity,
-                  }}
+                  style={
+                    swipe === 'prev'
+                      ? { transform: `scale(${adjacentScale})`, opacity: adjacentOpacity }
+                      : undefined
+                  }
                 >
-                  <ArtImage cover={adjacentCover} />
+                  <ArtImage cover={prevCover} />
                 </div>
               )}
               {artSettle && (
