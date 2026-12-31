@@ -44,11 +44,14 @@
 
 .pl-ribbon__progress {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 0%;
+  inset: 0;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
   background: rgb(var(--accent-rgb) / 0.16);
   pointer-events: none;
   z-index: 0;
+  will-change: transform;
 }
 
 .pl-ribbon__bars {

@@ -1,6 +1,7 @@
 import {
   memo,
   type PointerEvent as ReactPointerEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
@@ -29,6 +30,7 @@ import { DownloadBtn } from './PlayerDownload';
 import { AddToPlaylistBtn, DislikeBtn, LikeBtn } from './PlayerReactions';
 import { PlayPauseBtn, RepeatBtn, ShuffleBtn } from './PlayerTransport';
 import { artSettleStyles, useArtworkSettle } from './useArtworkSettle';
+import { useCoverCrossfade } from './useCoverCrossfade';
 import { useQueueNeighborCovers } from './useQueueNeighborCovers';
 import '../home/DeckCenter.css';
 import './MobileNowPlaying.css';
@@ -82,12 +84,14 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   onOpenQueue,
   pullDistance = 0,
   pullState = 'idle',
+  pullRootRef,
 }: {
   open: boolean;
   onClose: () => void;
   onOpenQueue?: () => void;
   pullDistance?: number;
   pullState?: MobilePullState;
+  pullRootRef?: RefObject<HTMLDivElement | null>;
 }) {
   const t = useT();
   const pathname = usePathname();
@@ -101,11 +105,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const [rendered, setRendered] = useState(open);
   const [closing, setClosing] = useState(false);
   const [opening, setOpening] = useState(open);
-  const [background, setBackground] = useState<{ current: string | null; previous: string | null }>(
-    () => ({ current: backgroundCover, previous: null }),
-  );
+  const background = useCoverCrossfade(backgroundCover);
   const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(urn);
-  const bgTimerRef = useRef<number | null>(null);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -115,6 +116,13 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     y: number;
   } | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const setRoot = useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      if (pullRootRef) pullRootRef.current = node;
+    },
+    [pullRootRef],
+  );
   const artStageRef = useRef<HTMLDivElement | null>(null);
   const currentArtRef = useRef<HTMLDivElement | null>(null);
   const adjacentArtRef = useRef<HTMLDivElement | null>(null);
@@ -266,27 +274,12 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     () => () => {
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
       if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
-      if (bgTimerRef.current !== null) window.clearTimeout(bgTimerRef.current);
     },
     [],
   );
 
   useEffect(() => {
-    setBackground((prev) => {
-      if (prev.current === backgroundCover) return prev;
-      return { current: backgroundCover, previous: prev.current };
-    });
-    if (bgTimerRef.current !== null) {
-      window.clearTimeout(bgTimerRef.current);
-      bgTimerRef.current = null;
-    }
-    bgTimerRef.current = window.setTimeout(() => {
-      bgTimerRef.current = null;
-      setBackground((prev) => (prev.previous ? { ...prev, previous: null } : prev));
-    }, 460);
-  }, [backgroundCover]);
-
-  useEffect(() => {
+    void urn;
     setDragging(false);
     setSwipe(null);
     resetDragStyles();
@@ -486,7 +479,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
   return createPortal(
     <div
-      ref={rootRef}
+      ref={setRoot}
       data-ui="mobile-now-playing"
       data-dragging={dragging ? '' : undefined}
       className={

@@ -30,6 +30,8 @@ export const RecognizeVisualizer = memo(function RecognizeVisualizer({
   onToggle,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
+  const dprRef = useRef(1);
   const targetBandsRef = useRef<Float32Array>(new Float32Array(RECOGNIZE_BANDS));
   const smoothBandsRef = useRef<Float32Array>(new Float32Array(RECOGNIZE_BANDS));
   const targetRmsRef = useRef(0);
@@ -78,6 +80,7 @@ export const RecognizeVisualizer = memo(function RecognizeVisualizer({
     if (!useCanvas) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
+    ctxRef.current = canvas.getContext('2d');
     const readColors = () => {
       const style = getComputedStyle(canvas);
       colorsRef.current = {
@@ -89,6 +92,7 @@ export const RecognizeVisualizer = memo(function RecognizeVisualizer({
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dprRef.current = dpr;
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
     };
@@ -98,15 +102,17 @@ export const RecognizeVisualizer = memo(function RecognizeVisualizer({
       readColors();
     });
     ro.observe(canvas);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      ctxRef.current = null;
+    };
   }, [useCanvas]);
 
   useVisibleRaf(useCanvas && active, (now) => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const ctx = ctxRef.current;
+    if (!canvas || !ctx) return;
+    const dpr = dprRef.current;
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
     const cx = w / 2;

@@ -45,7 +45,7 @@
 }
 
 html[data-perf="light"] .msheet .msheet__panel.is-entering {
-  animation: msheet-in 320ms var(--ease-apple);
+  animation: none;
 }
 
 .msheet .msheet__panel.is-dragging {

@@ -53,6 +53,16 @@
   transform: translateZ(0);
 }
 
+html[data-mobile] .mnp-bg {
+  inset: -12%;
+  filter: blur(28px) saturate(1.2);
+}
+
+html[data-perf="medium"] .mnp-bg {
+  inset: -12%;
+  filter: blur(36px) saturate(1.2);
+}
+
 html[data-perf="light"] .mnp-bg {
   inset: -12%;
   filter: blur(24px) saturate(1.15);

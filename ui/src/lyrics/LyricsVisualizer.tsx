@@ -184,7 +184,7 @@ export const LyricsVisualizer = memo(function LyricsVisualizer() {
     let lastEventTs = 0;
     let lastDecayTs = performance.now();
     let lastDrawTs = 0;
-    const drawEveryMs = gates.glow ? 0 : FFT_FRAME_MS;
+    const drawEveryMs = FFT_FRAME_MS;
 
     const stopLoop = () => {
       if (stopRaf) {

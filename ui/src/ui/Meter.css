@@ -16,8 +16,11 @@
 
 .ui-meter__fill {
   height: 100%;
+  width: 100%;
   border-radius: 999px;
-  transition: width 180ms var(--ease-apple);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 180ms var(--ease-apple);
 }
 
 .ui-meter__fill--info {
@@ -46,6 +49,8 @@
 
 .ui-meter__fill.is-indeterminate {
   width: 38%;
+  transform: none;
+  transition: none;
   background: linear-gradient(
     90deg,
     transparent,

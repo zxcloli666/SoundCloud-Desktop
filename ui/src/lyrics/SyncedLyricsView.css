@@ -113,19 +113,15 @@
 
 .lyric-pause-bar {
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
   border-radius: 9999px;
   background: rgb(var(--ink) / 0.7);
-  transition: none;
-}
-
-.lyric-pause-bar[data-state="active"] {
-  width: 100%;
-  transition: width var(--pause-duration, 2s) linear;
 }
 
 .lyric-pause-bar[data-state="past"] {
-  width: 100%;
+  transform: scaleX(1);
 }
 
 @keyframes noteGradientFlow {
@@ -149,7 +145,6 @@
   transition:
     color 0.3s var(--ease-apple),
     filter 0.3s var(--ease-apple);
-  will-change: background-position, color;
 }
 
 .ly-sync--compact .note-gradient-text {
@@ -181,8 +176,14 @@
   filter: drop-shadow(0 0 8px rgb(255 255 255 / 0.08));
 }
 
-html[data-perf="light"] .lyric-line[data-state="active"] .note-gradient-text {
+html[data-perf="light"] .lyric-line[data-state="active"] .note-gradient-text,
+html[data-perf="medium"] .lyric-line[data-state="active"] .note-gradient-text {
   animation: none;
+}
+
+html[data-perf="light"] .lyric-line[data-state="active"],
+html[data-perf="medium"] .lyric-line[data-state="active"] {
+  filter: none;
 }
 
 .lyric-fill {
@@ -211,9 +212,6 @@ html[data-perf="light"] .lyric-line[data-state="active"] .note-gradient-text {
     0 0 calc(10px * var(--char-progress, 0)) rgb(255 255 255 / calc(0.18 * var(--char-progress, 0))),
     0 0 calc(24px * var(--char-progress, 0)) rgb(255 255 255 / calc(0.1 * var(--char-progress, 0)));
   transform-origin: center 80%;
-  transition:
-    color 90ms linear,
-    text-shadow 130ms linear;
 }
 
 .lyric-line[data-state="active"] .lyric-char {

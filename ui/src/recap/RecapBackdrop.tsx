@@ -1,5 +1,5 @@
 import { type CSSProperties, memo, useEffect, useRef } from 'react';
-import { usePageVisible } from '../core';
+import { startVisibleRaf } from '../core';
 import type { DeckSceneMotion } from '../core/gen/rpc';
 import {
   type AmbientMatter,
@@ -77,7 +77,6 @@ export const RecapBackdrop = memo(function RecapBackdrop({
   palette: RecapPalette;
   animate: boolean;
 }) {
-  const visible = usePageVisible();
   const gates = usePerfGates();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rendererRef = useRef<AmbientMatter | null>(null);
@@ -87,7 +86,7 @@ export const RecapBackdrop = memo(function RecapBackdrop({
   targetRef.current = palette.scene;
 
   const canWebgl = !gates.reduced;
-  const shouldRun = canWebgl && visible && animate;
+  const shouldRun = canWebgl && animate;
 
   useEffect(() => {
     if (!canWebgl) return;
@@ -138,28 +137,29 @@ export const RecapBackdrop = memo(function RecapBackdrop({
       rendererRef.current?.draw(phaseRef.current, stillReaction, 0.25, 0.92);
       return;
     }
-    let raf = 0;
-    let last = performance.now();
+    let last = 0;
     const minStep = RECAP_MOTION.frame_ms;
-
-    const frame = (now: number) => {
-      raf = requestAnimationFrame(frame);
-      const dt = now - last;
-      if (dt < minStep) return;
-      last = now;
-      const sec = Math.min(0.1, dt / 1000);
-      phaseRef.current += sec * RECAP_MOTION.phase_base;
-      currentRef.current = lerpColors(
-        currentRef.current,
-        targetRef.current,
-        Math.min(1, sec * 3.5),
-      );
-      rendererRef.current?.setColors(currentRef.current);
-      rendererRef.current?.draw(phaseRef.current, stillReaction, 0.28, 0.94);
-    };
-
-    raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return startVisibleRaf(
+      (now) => {
+        const dt = last === 0 ? minStep : now - last;
+        if (dt < minStep) return;
+        last = now;
+        const sec = Math.min(0.1, dt / 1000);
+        phaseRef.current += sec * RECAP_MOTION.phase_base;
+        currentRef.current = lerpColors(
+          currentRef.current,
+          targetRef.current,
+          Math.min(1, sec * 3.5),
+        );
+        rendererRef.current?.setColors(currentRef.current);
+        rendererRef.current?.draw(phaseRef.current, stillReaction, 0.28, 0.94);
+      },
+      {
+        onHide: () => {
+          last = 0;
+        },
+      },
+    );
   }, [shouldRun]);
 
   const style = {

@@ -9,7 +9,6 @@
 .au-orb {
   position: absolute;
   border-radius: 999px;
-  mix-blend-mode: screen;
   transition:
     opacity 1200ms ease,
     background 1200ms ease;
@@ -18,38 +17,47 @@
 .au-orb--a {
   top: -22%;
   left: -12%;
-  width: 78vw;
-  height: 78vw;
-  background: radial-gradient(circle, var(--color-accent) 0%, transparent 62%);
+  width: 86vw;
+  height: 86vw;
+  background: radial-gradient(
+    circle,
+    var(--color-accent) 0%,
+    color-mix(in srgb, var(--color-accent) 62%, transparent) 28%,
+    color-mix(in srgb, var(--color-accent) 24%, transparent) 50%,
+    transparent 74%
+  );
   opacity: 0.34;
-  filter: blur(120px);
   animation: au-orb-drift 26.4s ease-in-out infinite;
 }
 
 .au-orb--b {
   top: -6%;
   right: -24%;
-  width: 72vw;
-  height: 72vw;
-  background: radial-gradient(circle, var(--color-accent-hover) 0%, transparent 66%);
+  width: 80vw;
+  height: 80vw;
+  background: radial-gradient(
+    circle,
+    var(--color-accent-hover) 0%,
+    color-mix(in srgb, var(--color-accent-hover) 58%, transparent) 30%,
+    color-mix(in srgb, var(--color-accent-hover) 20%, transparent) 52%,
+    transparent 76%
+  );
   opacity: 0.24;
-  filter: blur(150px);
   animation: au-orb-drift 33s ease-in-out -10s infinite;
 }
 
 .au-orb--c {
   bottom: -22%;
   left: 16%;
-  width: 72vw;
-  height: 72vw;
+  width: 80vw;
+  height: 80vw;
   background: radial-gradient(
     circle,
     var(--color-accent) 0%,
-    rgb(var(--ink) / 0.4) 45%,
-    transparent 60%
+    color-mix(in srgb, var(--color-accent) 35%, rgb(var(--ink) / 0.4)) 32%,
+    transparent 70%
   );
   opacity: 0.16;
-  filter: blur(160px);
   animation: au-orb-drift 39.6s ease-in-out -18s infinite;
 }
 
@@ -63,13 +71,8 @@
   opacity: 0.08;
 }
 
-html[data-perf="medium"] .au-orb--a {
-  filter: blur(60px);
-  animation-name: au-orb-drift-lite;
-}
-
+html[data-perf="medium"] .au-orb--a,
 html[data-perf="medium"] .au-orb--b {
-  filter: blur(75px);
   animation-name: au-orb-drift-lite;
 }
 

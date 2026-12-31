@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
-import { rpc, startVisibleRaf, useSlice } from '../core';
+import { isPageVisible, rpc, startVisibleInterval, useSlice } from '../core';
 import type { PlayerClock } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { useT } from '../i18n';
@@ -52,7 +52,8 @@ export const CommentComposer = memo(function CommentComposer({
         lastSec = sec;
       }
     };
-    return startVisibleRaf(paint, { onShow: paint });
+    if (isPageVisible()) paint();
+    return startVisibleInterval(paint, 250, { onShow: paint });
   }, [isCurrent]);
 
   const submit = useCallback(() => {
