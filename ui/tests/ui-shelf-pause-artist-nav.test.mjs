@@ -103,12 +103,13 @@ test('Shelves release vertical gestures and wheel input at their edges', async (
     clientWidth: 200,
     scrollLeft: 0,
   });
-  const wheel = (element, deltaY, shiftKey = false) => {
+  const wheel = (element, deltaY, shiftKey = false, extra = {}) => {
     const event = Object.assign(new Event('wheel', { cancelable: true }), {
       deltaY,
       deltaMode: 0,
       deltaX: 0,
       shiftKey,
+      ...extra,
     });
     element.dispatchEvent(event);
     return event.defaultPrevented;
@@ -133,11 +134,29 @@ test('Shelves release vertical gestures and wheel input at their edges', async (
   row.scrollLeft = 100;
   const activity = new EventTarget();
   const release = bindShelfWheel(row, activity);
+  assert.equal(wheel(activity, 20, false, { metaKey: true }), false);
   assert.equal(wheel(activity, 150), true);
+  assert.equal(wheel(activity, 20), false);
+  row.scrollLeft = 249.2;
   assert.equal(wheel(activity, 20), false);
   assert.equal(wheel(activity, -20), true);
   release();
   assert.equal(wheel(activity, -20), false);
+});
+
+test('ActivityShelf and TabDock use non-passive horizontal wheel scroller instead of passive onWheel', () => {
+  const actTsx = readFileSync(uiPath('src/home/ActivityShelf.tsx'), 'utf8');
+  const actCss = readFileSync(uiPath('src/home/activity.css'), 'utf8');
+  assert.match(actTsx, /useChipScroller\(railRef,\s*items\.length\s*>\s*0\)/);
+  assert.doesNotMatch(actTsx, /onWheel/);
+  assert.match(actCss, /overflow-y:\s*hidden;/);
+  assert.match(actCss, /overscroll-behavior-x:\s*contain;/);
+  assert.match(actCss, /\.hm-act__rail\[data-after\]/);
+  assert.match(actCss, /\.hm-act__rail\[data-before\]/);
+
+  const dockTsx = readFileSync(uiPath('src/people/TabDock.tsx'), 'utf8');
+  assert.match(dockTsx, /useChipScroller\(dockRef,\s*tabs\.length\s*>\s*0\)/);
+  assert.doesNotMatch(dockTsx, /onWheel/);
 });
 
 test('Window controls stay unfocusable so Space toggles playback instead of minimizing', () => {
