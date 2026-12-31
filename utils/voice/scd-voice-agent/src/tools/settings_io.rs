@@ -111,6 +111,26 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
             SettingValue::Switch(bool_field(&core, "soundwave_no_remixes", false)),
         ),
         (
+            "wave_discovery",
+            SettingValue::Number((num_field(&core, "soundwave_discovery", 0.5) * 100.0).round()),
+        ),
+        (
+            "wave_popularity",
+            SettingValue::Number((num_field(&core, "soundwave_popularity", 0.5) * 100.0).round()),
+        ),
+        (
+            "wave_versions",
+            SettingValue::Choice(str_field(&core, "soundwave_versions", "all")),
+        ),
+        (
+            "wave_anchor",
+            SettingValue::Choice(str_field(&core, "soundwave_anchor", "library")),
+        ),
+        (
+            "wave_preset",
+            SettingValue::Choice(str_field(&core, "soundwave_active_preset", "default")),
+        ),
+        (
             "lyrics_highlight",
             SettingValue::Choice(str_field(&core, "lyrics_highlight", "word")),
         ),
@@ -235,6 +255,27 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
         ("wave_no_remixes", SettingValue::Switch(v)) => {
             ("settings.patch", json!({ "soundwave_no_remixes": v }))
         }
+        ("wave_discovery", SettingValue::Number(v)) => (
+            "settings.patch",
+            json!({ "soundwave_discovery": v / 100.0, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_popularity", SettingValue::Number(v)) => (
+            "settings.patch",
+            json!({ "soundwave_popularity": v / 100.0, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_versions", SettingValue::Choice(v)) => (
+            "settings.patch",
+            json!({
+                "soundwave_versions": v,
+                "soundwave_no_remixes": v != "all",
+                "soundwave_active_preset": Value::Null
+            }),
+        ),
+        ("wave_anchor", SettingValue::Choice(v)) => (
+            "settings.patch",
+            json!({ "soundwave_anchor": v, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_preset", SettingValue::Choice(v)) => ("settings.patch", wave_preset_patch(v)),
         ("lyrics_highlight", SettingValue::Choice(v)) => {
             ("settings.patch", json!({ "lyrics_highlight": v }))
         }
@@ -292,4 +333,38 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
         _ => return Err("bad_setting".to_owned()),
     };
     invoke(port, method, args).map(drop)
+}
+
+fn wave_preset_patch(preset: &str) -> Value {
+    match preset {
+        "discover" => json!({
+            "soundwave_discovery": 0.85,
+            "soundwave_popularity": 0.45,
+            "soundwave_versions": "all",
+            "soundwave_no_remixes": false,
+            "soundwave_active_preset": "discover"
+        }),
+        "hits" => json!({
+            "soundwave_discovery": 0.35,
+            "soundwave_popularity": 0.85,
+            "soundwave_versions": "all",
+            "soundwave_no_remixes": false,
+            "soundwave_active_preset": "hits"
+        }),
+        "underground" => json!({
+            "soundwave_discovery": 0.75,
+            "soundwave_popularity": 0.15,
+            "soundwave_versions": "originals",
+            "soundwave_no_remixes": true,
+            "soundwave_active_preset": "underground"
+        }),
+        _ => json!({
+            "soundwave_discovery": 0.5,
+            "soundwave_popularity": 0.5,
+            "soundwave_versions": "all",
+            "soundwave_no_remixes": false,
+            "soundwave_anchor": "library",
+            "soundwave_active_preset": Value::Null
+        }),
+    }
 }
