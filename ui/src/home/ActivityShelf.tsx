@@ -1,4 +1,4 @@
-import { memo, useRef, type WheelEvent } from 'react';
+import { memo, useRef } from 'react';
 import { openUserProfile } from '../chat';
 import { rpc, useSlice } from '../core';
 import type { HomeActivityItem } from '../core/gen/rpc';
@@ -15,6 +15,7 @@ import {
   RefreshIcon,
   SafeImg,
   UsersIcon,
+  useChipScroller,
 } from '../ui';
 import './activity.css';
 
@@ -40,14 +41,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
   };
 
   const railRef = useRef<HTMLDivElement | null>(null);
-
-  const onRailWheel = (e: WheelEvent<HTMLDivElement>) => {
-    const el = railRef.current;
-    if (!el || el.scrollWidth <= el.clientWidth) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      el.scrollLeft += e.deltaY;
-    }
-  };
+  useChipScroller(railRef, items.length > 0);
 
   return (
     <section className="hm-act" data-ui="home-activity">
@@ -91,7 +85,7 @@ export const ActivityShelf = memo(function ActivityShelf() {
           </button>
         </div>
       ) : (
-        <div ref={railRef} className="hm-act__rail" onWheel={onRailWheel}>
+        <div ref={railRef} className="hm-act__rail">
           {items.map((item) => {
             const isRoom = Boolean(item.room_host_id);
             const coverSrc = imageProxyUrl(item.artwork_url, 't200x200');
