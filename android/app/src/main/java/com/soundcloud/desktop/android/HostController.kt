@@ -73,7 +73,7 @@ class HostController(private val app: SoundCloudApplication) {
         }
         if (send) {
             Log.d(TAG, "active visible=$visible focused=$focused")
-            HostBridge.setActive(visible, focused)
+            worker.execute { HostBridge.setActive(visible, focused) }
         }
     }
 
@@ -89,7 +89,7 @@ class HostController(private val app: SoundCloudApplication) {
         }
         if (send) {
             Log.i(TAG, "dispatching app link")
-            HostBridge.openUrl(url)
+            worker.execute { HostBridge.openUrl(url) }
         }
     }
 
@@ -123,51 +123,74 @@ class HostController(private val app: SoundCloudApplication) {
 
     private fun startTask(token: Int) {
         val result = runCatching { startHost() }
+        if (result.isFailure) {
+            failStart(token, result.exceptionOrNull()?.message ?: "host failed to start")
+            return
+        }
+        var appliedVisible: Boolean? = null
+        var appliedFocused: Boolean? = null
         var pending = ArrayList<(Result<String>) -> Unit>()
-        var stale = false
-        var visible = false
-        var focused = false
-        var link: String? = null
         var notifications: List<String> = emptyList()
-        synchronized(lock) {
-            stale = token != generation
-            if (!stale) {
-                starting = false
-                pending = callbacks
-                callbacks = ArrayList()
-                if (result.isSuccess) {
-                    ready = true
+        while (true) {
+            var stale = false
+            var readyNow = false
+            var visible = false
+            var focused = false
+            var link: String? = null
+            synchronized(lock) {
+                if (token != generation) {
+                    stale = true
+                } else {
                     visible = lastVisible
                     focused = lastFocused
                     link = pendingLink
                     pendingLink = null
-                    notifications = ArrayList(pendingNotifications)
-                    pendingNotifications.clear()
-                } else {
-                    ready = false
+                    if (appliedVisible == visible && appliedFocused == focused && link == null) {
+                        ready = true
+                        starting = false
+                        pending = callbacks
+                        callbacks = ArrayList()
+                        notifications = ArrayList(pendingNotifications)
+                        pendingNotifications.clear()
+                        readyNow = true
+                    }
                 }
             }
-        }
-        if (stale) {
-            HostBridge.stop()
-            return
-        }
-        if (result.isFailure) {
-            val error = result.exceptionOrNull()?.message ?: "host failed to start"
-            Log.e(TAG, "host start failed: $error")
-            for (callback in pending) {
-                mainHandler.post { callback(Result.failure(Exception(error))) }
+            if (stale) return
+            if (readyNow) break
+            if (appliedVisible != visible || appliedFocused != focused) {
+                HostBridge.setActive(visible, focused)
+                appliedVisible = visible
+                appliedFocused = focused
             }
-            return
+            if (link != null) HostBridge.openUrl(link)
         }
         Log.i(TAG, "host ready")
-        HostBridge.setActive(visible, focused)
-        if (link != null) HostBridge.openUrl(link)
         for (id in notifications) {
-            worker.execute { HostBridge.notificationClick(id) }
+            HostBridge.notificationClick(id)
         }
         for (callback in pending) {
-            worker.execute { deliverNewUrl(callback) }
+            deliverNewUrl(callback)
+        }
+    }
+
+    private fun failStart(token: Int, error: String) {
+        var pending = ArrayList<(Result<String>) -> Unit>()
+        var stale = false
+        synchronized(lock) {
+            if (token != generation) {
+                stale = true
+            } else {
+                starting = false
+                ready = false
+                pending = callbacks
+                callbacks = ArrayList()
+            }
+        }
+        if (stale) return
+        Log.e(TAG, "host start failed: $error")
+        for (callback in pending) {
+            mainHandler.post { callback(Result.failure(Exception(error))) }
         }
     }
 

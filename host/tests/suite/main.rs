@@ -22,6 +22,7 @@ mod ui_search_support;
 #[allow(dead_code)]
 mod ui_track_support;
 
+mod android_lifecycle_contract;
 mod android_token_contract;
 mod app_icon;
 mod appearance_settings_propagation;

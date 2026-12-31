@@ -102,6 +102,7 @@ class PayActivity : Activity() {
             ) {
                 if (!request.isForMainFrame) return
                 Log.e(TAG, "page error: ${error.errorCode} ${error.description}")
+                fail()
             }
 
             override fun onRenderProcessGone(
@@ -193,7 +194,11 @@ object PayWindowHost {
             canceledId = 0L
         }
         mainHandler.post {
-            if (isCanceled(id)) return@post
+            if (isCanceled(id)) {
+                Log.i(TAG, "pay open canceled id=$id")
+                HostBridge.payClosed(id)
+                return@post
+            }
             val app = application
             if (app == null) {
                 HostBridge.payFailed(id)

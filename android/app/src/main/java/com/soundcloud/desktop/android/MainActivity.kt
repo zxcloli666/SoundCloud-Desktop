@@ -1,6 +1,5 @@
 package com.soundcloud.desktop.android
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -33,8 +32,6 @@ class MainActivity : Activity() {
         const val TAG = "SCD-Android"
         const val STATE_FULLSCREEN = "scd.fullscreen"
         const val STATE_PENDING_NOTIFICATION = "scd.notification.pending"
-        const val MEDIA_PERMISSION_REQUEST = 0x5CD4
-        const val NOTIFICATION_PERMISSION_REQUEST = 0x5CD5
         const val BACK_BRIDGE_SCRIPT =
             "(function(){try{return !!(window.__scdBack&&window.__scdBack());}catch(e){return false;}})()"
     }
@@ -46,8 +43,6 @@ class MainActivity : Activity() {
     private var errorView: View? = null
     private var fullscreen = false
     private var backPending = false
-    private var mediaPermissionRequested = false
-    private var notificationPermissionRequested = false
     private var pageLoaded = false
     private var pendingNotificationId: String? = null
 
@@ -103,6 +98,7 @@ class MainActivity : Activity() {
     }
 
     private fun dispatchNotification(intent: Intent?) {
+        if (!isTrustedNotificationIntent(intent)) return
         val id = intent?.getStringExtra(ChatNotifications.EXTRA_ID)?.trim().orEmpty()
         if (id.isEmpty()) return
         if (webView != null && pageLoaded) {
@@ -111,6 +107,14 @@ class MainActivity : Activity() {
         } else {
             pendingNotificationId = id
         }
+    }
+
+    private fun isTrustedNotificationIntent(intent: Intent?): Boolean {
+        if (intent == null) return false
+        if (intent.action != ChatNotifications.ACTION_OPEN_NOTIFICATION) return false
+        val component = intent.component ?: return false
+        return component.packageName == packageName &&
+            component.className == MainActivity::class.java.name
     }
 
     private fun deliverPendingNotification() {
@@ -125,42 +129,16 @@ class MainActivity : Activity() {
         super.onResume()
         Log.i(TAG, "activity resume")
         val application = application as SoundCloudApplication
-        application.attachActivity(this)
+        application.markResumed(this)
         application.hostController.setActive(true, true)
         webView?.onResume()
         applyFullscreen()
-        if (!ensureMediaPermission()) ensureNotificationPermission()
-    }
-
-    private fun ensureMediaPermission(): Boolean {
-        if (Build.VERSION.SDK_INT < 23) return false
-        val permission =
-            if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_AUDIO
-            else Manifest.permission.READ_EXTERNAL_STORAGE
-        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) return false
-        val prefs = getSharedPreferences("scd_permissions", MODE_PRIVATE)
-        if (mediaPermissionRequested || prefs.getBoolean("media_audio_asked", false)) return false
-        mediaPermissionRequested = true
-        prefs.edit().putBoolean("media_audio_asked", true).apply()
-        requestPermissions(arrayOf(permission), MEDIA_PERMISSION_REQUEST)
-        return true
-    }
-
-    private fun ensureNotificationPermission() {
-        if (Build.VERSION.SDK_INT < 33) return
-        if (ChatNotifications.notificationsAllowed(this)) return
-        val prefs = getSharedPreferences("scd_permissions", MODE_PRIVATE)
-        if (notificationPermissionRequested || prefs.getBoolean("notifications_asked", false)) return
-        notificationPermissionRequested = true
-        prefs.edit().putBoolean("notifications_asked", true).apply()
-        requestPermissions(
-            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            NOTIFICATION_PERMISSION_REQUEST,
-        )
+        NotificationPermission.request(application)
     }
 
     override fun onPause() {
         Log.i(TAG, "activity pause")
+        (application as SoundCloudApplication).markPaused(this)
         CookieManager.getInstance().flush()
         (application as SoundCloudApplication).hostController.setActive(true, false)
         super.onPause()
@@ -202,19 +180,14 @@ class MainActivity : Activity() {
         grantResults: IntArray,
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        if (requestCode == DownloadNotifications.PERMISSION_REQUEST) {
-            val granted =
-                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            DownloadNotifications.onPermissionResult(granted)
-        } else if (requestCode == MEDIA_PERMISSION_REQUEST) {
-            val granted =
-                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            Log.i(TAG, "media audio permission granted=$granted")
-            window.decorView.post { ensureNotificationPermission() }
-        } else if (requestCode == NOTIFICATION_PERMISSION_REQUEST) {
-            val granted =
-                grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-            Log.i(TAG, "notification permission granted=$granted")
+        if (requestCode == NotificationPermission.REQUEST_CODE) {
+            val decided = grantResults.isNotEmpty()
+            val granted = decided && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            NotificationPermission.onRequestPermissionsResult(
+                application as SoundCloudApplication,
+                granted,
+                decided,
+            )
         }
     }
 
@@ -346,9 +319,12 @@ class MainActivity : Activity() {
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val uri = request.url ?: return false
-                val host = uri.host
-                if (host == "127.0.0.1" || host == "localhost") return false
-                return when (uri.scheme?.lowercase()) {
+                val scheme = uri.scheme?.lowercase() ?: return true
+                if (!request.isForMainFrame) return false
+                val host = uri.host?.lowercase()
+                val loopback = host == "127.0.0.1" || host == "localhost" || host == "::1"
+                if ((scheme == "http" || scheme == "https") && loopback) return false
+                return when (scheme) {
                     "sc" -> {
                         (application as SoundCloudApplication).hostController.openLink(uri.toString())
                         true

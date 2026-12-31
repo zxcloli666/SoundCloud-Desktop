@@ -54,7 +54,6 @@ class MediaPlaybackService : Service() {
     private var keepFocusWhilePaused = false
     private var resumeOnFocusGain = false
     private var foregroundRunning = false
-    private var destroyed = false
     private var noisyRegistered = false
 
     private val noisyReceiver = object : BroadcastReceiver() {
@@ -114,6 +113,9 @@ class MediaPlaybackService : Service() {
             ACTION_PREV -> HostBridge.mediaEvent("previous")
             ACTION_DISMISS -> {
                 HostBridge.mediaEvent("pause")
+                if (!foregroundRunning) {
+                    promoteForeground(emptyNotification())
+                }
                 shutdown()
                 return START_NOT_STICKY
             }
@@ -140,14 +142,19 @@ class MediaPlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
-        cleanup()
+        deactivate()
+        unregisterNoisyReceiver()
+        try {
+            session.release()
+        } catch (error: Throwable) {
+            Log.w(TAG, "session release failed: ${error.message}")
+        }
         MediaPlayback.serviceDestroyed(this)
         Log.i(TAG, "service destroyed")
         super.onDestroy()
     }
 
     fun refresh() {
-        if (destroyed) return
         val meta = MediaPlayback.meta
         if (meta == null) {
             shutdown()
@@ -169,17 +176,13 @@ class MediaPlaybackService : Service() {
     }
 
     fun shutdown() {
-        if (destroyed) return
-        cleanup()
+        deactivate()
         stopSelf()
     }
 
-    private fun cleanup() {
-        if (destroyed) return
-        destroyed = true
+    private fun deactivate() {
         abandonFocus()
         releaseWakeLock()
-        unregisterNoisyReceiver()
         try {
             session.isActive = false
             session.setPlaybackState(
@@ -187,9 +190,8 @@ class MediaPlaybackService : Service() {
                     .setState(PlaybackState.STATE_NONE, 0L, 0f)
                     .build(),
             )
-            session.release()
         } catch (error: Throwable) {
-            Log.w(TAG, "session release failed: ${error.message}")
+            Log.w(TAG, "session update failed: ${error.message}")
         }
         if (foregroundRunning) {
             stopForeground(STOP_FOREGROUND_REMOVE)

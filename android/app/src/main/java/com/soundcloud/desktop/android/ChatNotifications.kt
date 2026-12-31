@@ -1,14 +1,11 @@
 package com.soundcloud.desktop.android
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -25,6 +22,7 @@ object ChatNotifications {
     private const val TAG = "SCD-Notify"
     private const val CHANNEL_ID = "scd_messages"
     private const val CHANNEL_SILENT_ID = "scd_messages_silent"
+    const val ACTION_OPEN_NOTIFICATION = "com.soundcloud.desktop.android.action.OPEN_NOTIFICATION"
     const val EXTRA_ID = "scd.notification.id"
 
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -37,11 +35,8 @@ object ChatNotifications {
         createChannel(application)
     }
 
-    fun notificationsAllowed(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return true
-        return context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-    }
+    fun notificationsAllowed(context: Context): Boolean =
+        NotificationPermission.allowed(context)
 
     fun createChannel(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -97,7 +92,7 @@ object ChatNotifications {
 
     private fun contentIntent(context: Context, id: String): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
-            action = "com.soundcloud.desktop.android.action.OPEN_NOTIFICATION"
+            action = ACTION_OPEN_NOTIFICATION
             putExtra(EXTRA_ID, id)
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }

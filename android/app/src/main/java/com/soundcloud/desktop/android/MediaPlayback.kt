@@ -1,20 +1,18 @@
 package com.soundcloud.desktop.android
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.util.Base64
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Base64
 import android.util.Log
 import org.json.JSONObject
-import java.net.HttpURLConnection
 import java.io.File
+import java.lang.ref.WeakReference
+import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
@@ -33,7 +31,6 @@ data class MediaMeta(
  */
 object MediaPlayback {
     private const val TAG = "SCD-Media"
-    private const val NOTIF_PERMISSION_REQUEST = 0x5CD2
 
     private val mainHandler = Handler(Looper.getMainLooper())
     private val coverWorker = Executors.newSingleThreadExecutor { runnable ->
@@ -44,8 +41,7 @@ object MediaPlayback {
     private var app: SoundCloudApplication? = null
 
     @Volatile
-    var service: MediaPlaybackService? = null
-        private set
+    private var serviceRef: WeakReference<MediaPlaybackService>? = null
 
     var meta: MediaMeta? = null
         private set
@@ -58,7 +54,8 @@ object MediaPlayback {
 
     private var coverUrl: String? = null
     private var cover: Bitmap? = null
-    private var permissionAsked = false
+
+    private fun currentService(): MediaPlaybackService? = serviceRef?.get()
 
     fun attach(application: SoundCloudApplication) {
         app = application
@@ -110,27 +107,27 @@ object MediaPlayback {
             positionMs = 0L
             coverUrl = null
             cover = null
-            service?.shutdown()
+            currentService()?.shutdown()
         }
     }
 
     fun serviceCreated(created: MediaPlaybackService) {
-        service = created
+        serviceRef = WeakReference(created)
     }
 
     fun serviceDestroyed(destroyed: MediaPlaybackService) {
-        if (service === destroyed) {
-            service = null
+        if (serviceRef?.get() === destroyed) {
+            serviceRef = null
         }
     }
 
     private fun publish() {
         val context = app ?: return
         if (meta == null) {
-            service?.shutdown()
+            currentService()?.shutdown()
             return
         }
-        val running = service
+        val running = currentService()
         if (running == null) {
             try {
                 context.startForegroundService(Intent(context, MediaPlaybackService::class.java))
@@ -141,23 +138,8 @@ object MediaPlayback {
             running.refresh()
         }
         if (playing) {
-            requestNotificationPermission(context)
+            NotificationPermission.request(context)
         }
-    }
-
-    private fun requestNotificationPermission(context: SoundCloudApplication) {
-        if (Build.VERSION.SDK_INT < 33 || permissionAsked) return
-        if (context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            return
-        }
-        val activity = context.currentActivity() ?: return
-        permissionAsked = true
-        activity.requestPermissions(
-            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            NOTIF_PERMISSION_REQUEST,
-        )
     }
 
     private fun loadCover(url: String?) {
@@ -179,7 +161,7 @@ object MediaPlayback {
             mainHandler.post {
                 if (coverUrl == url) {
                     cover = bitmap
-                    service?.refresh()
+                    currentService()?.refresh()
                 }
             }
         }

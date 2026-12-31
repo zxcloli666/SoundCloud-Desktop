@@ -1,6 +1,5 @@
 package com.soundcloud.desktop.android
 
-import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -8,7 +7,6 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
@@ -23,11 +21,10 @@ object DownloadNotifications {
     const val PROGRESS_NOTIF_ID = 0x5CD2
     private const val DONE_NOTIF_ID = 0x5CD3
     private const val REQ_CONTENT = 20
-    const val PERMISSION_REQUEST = 0x5CD3
 
     private val mainHandler = Handler(Looper.getMainLooper())
     @Volatile private var app: SoundCloudApplication? = null
-    private var permissionAsked = false
+    @Volatile private var listenerRegistered = false
     @Volatile private var activeCount = 0
     @Volatile private var activePercent = 0
     @Volatile private var activeIndeterminate = false
@@ -37,6 +34,10 @@ object DownloadNotifications {
     fun attach(application: SoundCloudApplication) {
         app = application
         createChannel(application)
+        if (!listenerRegistered) {
+            listenerRegistered = true
+            NotificationPermission.addListener { granted -> onPermissionResult(granted) }
+        }
     }
 
     fun onPermissionResult(granted: Boolean) {
@@ -88,8 +89,13 @@ object DownloadNotifications {
                                 val done = pendingDoneCount
                                 pendingDoneCount = 0
                                 showDone(context, done)
-                            } else {
-                                requestPermission(context)
+                            } else if (NotificationPermission.request(context)) {
+                                // Wait for the coordinator result listener.
+                            } else if (
+                                NotificationPermission.wasAsked(context) &&
+                                !NotificationPermission.hasRequestInFlight()
+                            ) {
+                                pendingDoneCount = 0
                             }
                         }
                     }
@@ -100,11 +106,8 @@ object DownloadNotifications {
         }
     }
 
-    private fun notificationsAllowed(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < 33) return true
-        return context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-            PackageManager.PERMISSION_GRANTED
-    }
+    private fun notificationsAllowed(context: Context): Boolean =
+        NotificationPermission.allowed(context)
 
     private fun showProgress(
         context: SoundCloudApplication,
@@ -146,14 +149,7 @@ object DownloadNotifications {
     }
 
     private fun requestPermission(context: SoundCloudApplication) {
-        if (Build.VERSION.SDK_INT < 33 || permissionAsked) return
-        if (notificationsAllowed(context)) return
-        val activity = context.currentActivity() ?: return
-        permissionAsked = true
-        activity.requestPermissions(
-            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-            PERMISSION_REQUEST,
-        )
+        NotificationPermission.request(context)
     }
 
     fun createChannel(context: Context) {

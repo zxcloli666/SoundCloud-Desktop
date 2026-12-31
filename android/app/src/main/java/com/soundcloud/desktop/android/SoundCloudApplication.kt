@@ -10,6 +10,9 @@ class SoundCloudApplication : Application() {
     @Volatile
     private var activity: WeakReference<MainActivity>? = null
 
+    @Volatile
+    private var resumedActivity: WeakReference<MainActivity>? = null
+
     override fun onCreate() {
         super.onCreate()
         HostBridge.attach(this)
@@ -21,11 +24,29 @@ class SoundCloudApplication : Application() {
         this.activity = WeakReference(activity)
     }
 
+    fun markResumed(activity: MainActivity) {
+        this.activity = WeakReference(activity)
+        this.resumedActivity = WeakReference(activity)
+    }
+
+    fun markPaused(activity: MainActivity) {
+        if (this.resumedActivity?.get() === activity) {
+            this.resumedActivity = null
+        }
+    }
+
     fun detachActivity(activity: MainActivity) {
         if (this.activity?.get() === activity) {
             this.activity = null
         }
+        markPaused(activity)
     }
 
     fun currentActivity(): MainActivity? = activity?.get()
+
+    fun currentResumedActivity(): MainActivity? {
+        val activity = resumedActivity?.get() ?: return null
+        if (activity.isFinishing || activity.isDestroyed) return null
+        return activity
+    }
 }

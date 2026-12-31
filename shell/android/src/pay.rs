@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use async_trait::async_trait;
 use sc_pay::{PayPageJudge, PayWindow, PayWindowEnd};
 use tokio::runtime::Handle;
+use tokio::sync::Mutex as AsyncMutex;
 use tokio::sync::mpsc::{self, UnboundedSender};
 
 use crate::jni_bridge::JniBridge;
@@ -19,6 +20,8 @@ struct PaySession {
     judge: PayPageJudge,
     runtime: Handle,
     events: UnboundedSender<PayEvent>,
+    gate: Arc<AsyncMutex<()>>,
+    sequence: Arc<AtomicU64>,
 }
 
 static SESSIONS: OnceLock<Mutex<HashMap<u64, PaySession>>> = OnceLock::new();
@@ -41,7 +44,10 @@ fn send_event(id: u64, event: PayEvent) {
         .lock()
         .unwrap_or_else(PoisonError::into_inner)
         .get(&id)
-        .map(|session| session.events.clone());
+        .map(|session| {
+            session.sequence.fetch_add(1, Ordering::SeqCst);
+            session.events.clone()
+        });
     if let Some(sender) = sender {
         let _ = sender.send(event);
     }
@@ -72,6 +78,8 @@ impl PayWindow for AndroidPayWindow {
                     judge,
                     runtime: self.runtime.clone(),
                     events: sender,
+                    gate: Arc::new(AsyncMutex::new(())),
+                    sequence: Arc::new(AtomicU64::new(0)),
                 },
             );
         CURRENT_ID.store(id, Ordering::SeqCst);
@@ -82,13 +90,15 @@ impl PayWindow for AndroidPayWindow {
             return PayWindowEnd::Failed;
         }
         let end = match receiver.recv().await {
-            Some(PayEvent::Done) => PayWindowEnd::Done,
+            Some(PayEvent::Done) => {
+                let _ = self.bridge.pay_close(id);
+                PayWindowEnd::Done
+            }
             Some(PayEvent::Failed) => PayWindowEnd::Failed,
             _ => PayWindowEnd::Closed,
         };
         remove_session(id);
         let _ = CURRENT_ID.compare_exchange(id, 0, Ordering::SeqCst, Ordering::SeqCst);
-        let _ = self.bridge.pay_close(id);
         end
     }
 
@@ -114,18 +124,29 @@ pub(crate) fn loaded(id: u64, url: String) {
     let session = {
         let guard = sessions().lock().unwrap_or_else(PoisonError::into_inner);
         guard.get(&id).map(|session| {
+            let sequence = session.sequence.fetch_add(1, Ordering::SeqCst) + 1;
             (
                 session.judge.clone(),
                 session.runtime.clone(),
                 session.events.clone(),
+                Arc::clone(&session.gate),
+                Arc::clone(&session.sequence),
+                sequence,
             )
         })
     };
-    let Some((judge, runtime, events)) = session else {
+    let Some((judge, runtime, events, gate, sequence_counter, current)) = session else {
         return;
     };
     runtime.spawn(async move {
-        if judge.check(url).await {
+        let _guard = gate.lock().await;
+        if sequence_counter.load(Ordering::SeqCst) != current {
+            return;
+        }
+        if !judge.check(url).await {
+            return;
+        }
+        if sequence_counter.load(Ordering::SeqCst) == current {
             let _ = events.send(PayEvent::Done);
         }
     });
