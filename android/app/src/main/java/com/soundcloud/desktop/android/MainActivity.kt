@@ -456,7 +456,7 @@ class MainActivity : Activity() {
             setPadding(48, 48, 48, 48)
         }
         val messageView = TextView(context).apply {
-            this.text = "SoundCloud Desktop\n\n$message"
+            this.text = "SoundCloud\n\n$message"
             textSize = 16f
             gravity = Gravity.CENTER
         }

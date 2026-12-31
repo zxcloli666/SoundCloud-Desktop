@@ -18,7 +18,7 @@
         android:enableOnBackInvokedCallback="true"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher_ember"
-        android:label="SoundCloud Desktop"
+        android:label="SoundCloud"
         android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_ember"
         android:supportsRtl="true"
@@ -48,7 +48,7 @@
             android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_ember"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_ember"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -61,7 +61,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_mono"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_mono"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -74,7 +74,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_glass"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_glass"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -87,7 +87,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_dusk"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_dusk"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -100,7 +100,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_wave"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_wave"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -113,7 +113,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_porcelain"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_porcelain"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -126,7 +126,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sakura"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_sakura"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -139,7 +139,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_vinyl"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_vinyl"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -152,7 +152,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_aurora"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_aurora"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -165,7 +165,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_neon"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_neon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -178,7 +178,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_moon"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_moon"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -191,7 +191,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_holo"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_holo"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -204,7 +204,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_paper"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_paper"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -217,7 +217,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pixel"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_pixel"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -230,7 +230,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_jelly"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_jelly"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -243,7 +243,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_gold"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_gold"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -256,7 +256,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_phones"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_phones"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -269,7 +269,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_cat"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_cat"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -282,7 +282,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_synthwave"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_synthwave"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -295,7 +295,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_cassette"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_cassette"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -308,7 +308,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_classic"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_classic"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -321,7 +321,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_frost"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_frost"
             android:targetActivity=".MainActivity">
             <intent-filter>
@@ -334,7 +334,7 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_polar_night"
-            android:label="SoundCloud Desktop"
+            android:label="SoundCloud"
             android:roundIcon="@mipmap/ic_launcher_polar_night"
             android:targetActivity=".MainActivity">
             <intent-filter>

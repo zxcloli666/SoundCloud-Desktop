@@ -22,8 +22,8 @@ import java.util.concurrent.Executors
 object OfflineMediaStore {
     private const val TAG = "SCD-MediaStore"
     private const val PREFS = "scd_offline_media"
-    private const val ALBUM = "SoundCloud Desktop"
-    private const val MUSIC_FOLDER = "SoundCloud Desktop"
+    private const val ALBUM = "SoundCloud"
+    private const val MUSIC_FOLDER = "SoundCloud"
 
     private val worker = Executors.newSingleThreadExecutor { runnable ->
         Thread(runnable, "scd-mediastore").apply { isDaemon = true }

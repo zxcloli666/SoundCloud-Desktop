@@ -1,0 +1,95 @@
+import type { Language } from '../core/gen/rpc';
+import type { MessageKey } from './lang/en';
+
+const MOBILE_OVERRIDES: Partial<Record<MessageKey, Record<Language, string>>> = {
+  discChartsTitle: {
+    en: 'Top Charts',
+    ru: 'Топ-чарт',
+    tr: 'En İyiler',
+    ko: '인기 차트',
+    pt: 'Top Charts',
+    es: 'Top Charts',
+    fr: 'Top Charts',
+    uk: 'Топ-чарт',
+    de: 'Top-Charts',
+    ar: 'الأفضل',
+  },
+  recapTopTrackDesktopShare: {
+    en: '{pct}% of all plays',
+    ru: '{pct}% всех прослушиваний',
+    tr: 'Tüm dinlemelerin %{pct} kadarı',
+    ko: '전체 재생의 {pct}%',
+    pt: '{pct}% de todas as reproduções',
+    es: '{pct}% de todas las reproducciones',
+    fr: '{pct}% de toutes les écoutes',
+    uk: '{pct}% усіх прослуховувань',
+    de: '{pct}% aller Wiedergaben',
+    ar: '{pct}% من كل التشغيلات',
+  },
+  recapCrownEyebrow: {
+    en: 'Crown',
+    ru: 'Корона',
+    tr: 'Taç',
+    ko: '왕관',
+    pt: 'Coroa',
+    es: 'Corona',
+    fr: 'Couronne',
+    uk: 'Корона',
+    de: 'Krone',
+    ar: 'التاج',
+  },
+  recapBadgeCrown: {
+    en: 'Crown',
+    ru: 'Корона',
+    tr: 'Taç',
+    ko: '왕관',
+    pt: 'Coroa',
+    es: 'Corona',
+    fr: 'Couronne',
+    uk: 'Корона',
+    de: 'Krone',
+    ar: 'التاج',
+  },
+  recapCrownCounts: {
+    en: '{user} of {total} plays',
+    ru: '{user} из {total} прослушиваний',
+    tr: '{total} dinlemenin {user} kadarı',
+    ko: '전체 {total}회 중 {user}회',
+    pt: '{user} de {total} reproduções',
+    es: '{user} de {total} reproducciones',
+    fr: '{user} sur {total} écoutes',
+    uk: '{user} з {total} прослуховувань',
+    de: '{user} von {total} Wiedergaben',
+    ar: '{user} من {total} تشغيل',
+  },
+  recapTwinSubClub: {
+    en: 'Only {count} listeners share this close taste zone',
+    ru: 'Только {count} слушателей так близки по вкусу',
+    tr: 'Bu kadar yakın zevki yalnızca {count} kişi paylaşıyor',
+    ko: '이만큼 비슷한 취향을 가진 리스너는 {count}명뿐이에요',
+    pt: 'Apenas {count} ouvintes compartilham esse gosto tão próximo',
+    es: 'Solo {count} oyentes comparten este gusto tan cercano',
+    fr: 'Seuls {count} auditeurs partagent cette zone de goûts',
+    uk: 'Лише {count} слухачів поділяють цю близьку зону смаку',
+    de: 'Nur {count} Hörer teilen diese enge Geschmackszone',
+    ar: 'فقط {count} مستمعين يشاركون هذا النطاق القريب من الذوق',
+  },
+  recapTwinClueSince: {
+    en: 'Listening since {year}',
+    ru: 'Слушает с {year}',
+    tr: '{year} yılından beri dinliyor',
+    ko: '{year}년부터 감상',
+    pt: 'Ouve desde {year}',
+    es: 'Escucha desde {year}',
+    fr: 'Écoute depuis {year}',
+    uk: 'Слухає з {year}',
+    de: 'Hört seit {year}',
+    ar: 'يستمع منذ {year}',
+  },
+};
+
+export function mobileText(lang: Language, key: MessageKey, raw: string): string {
+  const override = MOBILE_OVERRIDES[key]?.[lang];
+  if (override !== undefined) return override;
+  return raw.replaceAll('SoundCloud Desktop', 'SoundCloud');
+}

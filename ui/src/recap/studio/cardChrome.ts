@@ -1,4 +1,5 @@
 import type { RecapCardAspect, RecapData } from '../../core/gen/rpc';
+import { isMobileUi } from '../../core/mobile';
 import {
   drawImageCover,
   drawPill,
@@ -203,7 +204,7 @@ export function drawChrome(
 
   ctx.textAlign = 'right';
   ctx.fillStyle = 'rgba(255,255,255,0.56)';
-  ctx.fillText(`sc-desktop // ${data.year}`, w - pad, footY);
+  ctx.fillText(`${isMobileUi() ? 'sc' : 'sc-desktop'} // ${data.year}`, w - pad, footY);
   ctx.restore();
 }
 

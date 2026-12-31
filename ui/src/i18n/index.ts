@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
+import { isMobileUi } from '../core/mobile';
 import type { MessageKey, Messages } from './lang/en';
+import { mobileText } from './mobileText';
 
 export type { MessageKey, Messages } from './lang/en';
 
@@ -68,7 +70,8 @@ export function translate(
   vars?: Record<string, string | number>,
 ): string {
   const table = loaded.get(lang) ?? loaded.get('en');
-  const raw = table?.[key] ?? loaded.get('en')?.[key] ?? String(key);
+  const base = table?.[key] ?? loaded.get('en')?.[key] ?? String(key);
+  const raw = isMobileUi() ? mobileText(lang, key, base) : base;
   if (!vars) return raw;
   return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vars[name] ?? ''));
 }
