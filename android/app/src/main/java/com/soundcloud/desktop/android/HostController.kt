@@ -238,9 +238,9 @@ class HostController(private val app: SoundCloudApplication) {
     }
 
     private fun appVersion(): String = try {
-        app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "0.1.0"
+        app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "10.2.1"
     } catch (_: Throwable) {
-        "0.1.0"
+        "10.2.1"
     }
 
     private companion object {
