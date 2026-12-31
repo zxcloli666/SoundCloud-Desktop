@@ -3,6 +3,23 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+fun workspaceVersion(): String {
+    val cargoToml = rootProject.projectDir.parentFile.resolve("Cargo.toml")
+    val lines = cargoToml.readLines()
+    val start = lines.indexOfFirst { it.trim() == "[workspace.package]" }
+    require(start >= 0) { "${cargoToml.path} has no [workspace.package] section" }
+    val line = lines.asSequence()
+        .drop(start + 1)
+        .takeWhile { !it.trim().startsWith("[") }
+        .firstOrNull { it.trimStart().startsWith("version") }
+        ?: error("${cargoToml.path} [workspace.package] has no version")
+    val match = Regex("^version\\s*=\\s*\"([^\"]+)\"\\s*(?:#.*)?$").find(line.trim())
+        ?: error("Invalid workspace version line in ${cargoToml.path}: $line")
+    return match.groupValues[1]
+}
+
+val workspaceVersionName = workspaceVersion()
+
 android {
     namespace = "com.soundcloud.desktop.android"
     compileSdk = 35
@@ -12,8 +29,12 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "10.2.1"
+        versionName = workspaceVersionName
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
@@ -78,11 +99,18 @@ val syncNativeRuntimeLibs by tasks.registering {
             val cxx = File(clangRoot, "sysroot/usr/lib/$triple/libc++_shared.so")
             check(cxx.isFile) { "Missing NDK C++ runtime: $cxx" }
             cxx.copyTo(dest.resolve("libc++_shared.so"), overwrite = true)
-            // Voice ASR/TTS is disabled on Android, so sherpa-onnx is not linked.
+            // Android voice/recognition is disabled and sherpa-onnx's C API is
+            // not linked; remove stale copies left by older builds.
             dest.resolve("libsherpa-onnx-c-api.so").delete()
+            // scd-lyrics-align still links ONNX Runtime through ort/sherpa-onnx-sys,
+            // so libonnxruntime.so remains a required APK prerequisite. This is
+            // independent of the disabled voice/ASR feature.
             val prebuilt = repoRoot.resolve("target/sherpa-onnx-prebuilt/jniLibs/$abi")
             val onnx = prebuilt.resolve("libonnxruntime.so")
-            check(onnx.isFile) { "Missing prebuilt ONNX runtime: $onnx" }
+            check(onnx.isFile) {
+                "Missing prebuilt ONNX Runtime: $onnx (required by scd-lyrics-align; " +
+                    "voice is disabled on Android, but local lyrics alignment links libonnxruntime.so)"
+            }
             onnx.copyTo(dest.resolve("libonnxruntime.so"), overwrite = true)
         }
     }

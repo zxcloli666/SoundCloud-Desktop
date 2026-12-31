@@ -114,8 +114,9 @@ when debugging the WebView shell alone.
 
 - `cargo ndk -P 26 -t arm64-v8a -t x86_64 build --release -p scd-shell-android --features full-host`
   links both native libraries with the static Android `libopus`;
-- `./gradlew assembleDebug` builds the APK and syncs runtime libraries
-  (`libc++_shared.so`, `libonnxruntime.so`, `libsherpa-onnx-c-api.so`);
+- `./gradlew assembleDebug` builds the APK and syncs the NDK runtime library
+  (`libc++_shared.so`) plus `libonnxruntime.so` for local lyrics alignment;
+  `libsherpa-onnx-c-api.so` is not linked and is removed if left over;
 - on the API 35 x86_64 emulator the app starts the full host
   (`host ready: http://127.0.0.1:<port>`), loads the real login page with
   `/rpc/login.providers_refresh 200`, reports zero JS errors, and creates host
@@ -217,13 +218,22 @@ when debugging the WebView shell alone.
   directly through `Net::fetch_hop`; this avoids relay timeouts and makes the
   plans/subscription/checkout API reachable. The Star page, Star moments, tag
   shop and recap Pay sync are enabled again on Android.
-- `sc-audio`/`sc-audio` decoding still needs `audiopus` → `audiopus_sys`, whose
-  build script uses autotools and does not cross-compile. `scripts/android-build.sh`
-  builds a static Android `libopus.a` per ABI and passes `LIBOPUS_STATIC=1` /
+- `sc-audio` decoding needs `audiopus` → `audiopus_sys`, whose build script uses
+  autotools and does not cross-compile. `scripts/android-build.sh` builds a
+  static Android `libopus.a` per ABI and passes `LIBOPUS_STATIC=1` /
   `LIBOPUS_LIB_DIR` so `audiopus_sys` links it instead of building for the host.
 - `android/app/build.gradle.kts` has a `syncNativeRuntimeLibs` task that copies
-  the NDK C++ runtime and prebuilt voice libraries into `jniLibs` before the APK
-  is packaged.
+  the NDK C++ runtime (`libc++_shared.so`) and `libonnxruntime.so` into
+  `jniLibs` before the APK is packaged, and deletes any stale
+  `libsherpa-onnx-c-api.so` left by older builds. Voice ASR/TTS and track
+  recognition are disabled on Android, and `sherpa-onnx` is target-gated out in
+  `voice-speech`/`voice-tts` for `target_os = "android"`; however
+  `scd-lyrics-align` still links ONNX Runtime through `ort` +
+  `sherpa-onnx-sys` and `libscd_shell_android.so` has a `NEEDED` entry for
+  `libonnxruntime.so`. The APK prerequisite is therefore
+  `target/sherpa-onnx-prebuilt/jniLibs/<abi>/libonnxruntime.so` (the check error
+  names it). If local lyrics alignment is disabled on Android later, remove the
+  `ort`/`sherpa-onnx-sys` linkage and this Gradle prerequisite together.
 
 ## Verified in stage 4
 
@@ -256,9 +266,16 @@ when debugging the WebView shell alone.
 - Chat attachments use the existing Android document picker (images are copied
   into app storage and uploaded through the chat media pipeline), while the
   Android Keystore backs chat keys.
-- Android Back closes modal dialogs and the chat lightbox through
-  `window.__scdBack`; notification permission is requested after media
-  permission on first launch.
+- Android Back closes the topmost handler from the UI back-handler stack
+  (mobile sheets, modal dialogs, the chat lightbox, Now Playing, queue and
+  lyrics overlays) through `window.__scdBack`; notification permission is
+  requested after media permission on first launch.
+- Mobile sheets and context menus use the shared `MobileSheet` portal: dragging
+  down dismisses them, `pointercancel` snaps the card back without closing, and
+  Back closes the topmost sheet first. Offline download progress is rendered
+  live from `download:` slices and forwarded to `DownloadNotifications`, which
+  drives the foreground `DownloadService` notification and the completion
+  notification through the shared `NotificationPermission` coordinator.
 - On a debug x86_64 build the app starts with `errors: []`, the mobile shell
   renders, and the host exposes the trimmed Android capability set with
   payments enabled through `PayActivity`.
@@ -276,6 +293,24 @@ when debugging the WebView shell alone.
   wallpaper, autostart, call proxy) are not registered on Android.
 - Release builds are split per ABI; release minification is still disabled.
 
+## Version and native dependencies
+
+- The single version source is `[workspace.package].version` in the root
+  `Cargo.toml`. `android/app/build.gradle.kts` reads it and sets the APK
+  `versionName`; `HostController` passes `BuildConfig.VERSION_NAME` to
+  `HostBridge.start` with no hardcoded fallback.
+- `syncNativeRuntimeLibs` copies the NDK `libc++_shared.so` runtime and
+  `libonnxruntime.so` into `jniLibs`. Voice ASR/TTS and recognition are disabled
+  on Android and `libsherpa-onnx-c-api.so` is not linked (stale copies are
+  removed), but `scd-lyrics-align` links ONNX Runtime through
+  `ort`/`sherpa-onnx-sys`, so `libonnxruntime.so` from
+  `target/sherpa-onnx-prebuilt/jniLibs/<abi>/` is still a required prerequisite
+  for the APK. The Gradle error message and Android build docs state this
+  condition explicitly.
+- `sc-audio` and `sc-auth` are vendored from SoundCloud-Core at the commit in
+  `vendor/upstream.commit`; see [vendor/README.md](../vendor/README.md) and run
+  `scripts/vendor-sync.sh --check` after touching those crates.
+
 ## Prerequisites
 
 - JDK 17 and `JAVA_HOME`;
@@ -284,6 +319,9 @@ when debugging the WebView shell alone.
 - `cargo-ndk` and Rust targets `aarch64-linux-android`, `x86_64-linux-android`;
 - autotools (`autoconf`, `automake`, `libtool`) plus `make` and a C compiler for
   the static `libopus` build;
+- prebuilt ONNX Runtime at
+  `target/sherpa-onnx-prebuilt/jniLibs/<abi>/libonnxruntime.so` for
+  `scd-lyrics-align` (voice itself is disabled on Android);
 - `pnpm build` in `ui/` so `ui/dist` exists before compiling the Rust library.
 
 ## Build

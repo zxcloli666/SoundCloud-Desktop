@@ -178,7 +178,10 @@ test('fullscreen mobile player renders track, seek, transport and actions', asyn
       enforce: 'pre',
       transform(code, id) {
         if (id.endsWith('/player/MobileNowPlaying.tsx')) {
-          return code.replace('createPortal(', '((node) => node)(');
+          return code.replace(
+            "import { createPortal } from 'react-dom';",
+            'const createPortal = (node) => node;',
+          );
         }
         return null;
       },

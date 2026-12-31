@@ -260,11 +260,7 @@ class HostController(private val app: SoundCloudApplication) {
         return File(base, "scd").apply { mkdirs() }
     }
 
-    private fun appVersion(): String = try {
-        app.packageManager.getPackageInfo(app.packageName, 0).versionName ?: "10.2.1"
-    } catch (_: Throwable) {
-        "10.2.1"
-    }
+    private fun appVersion(): String = BuildConfig.VERSION_NAME
 
     private companion object {
         const val TAG = "SCD-Android"

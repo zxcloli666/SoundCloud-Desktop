@@ -14,6 +14,14 @@ class MiniNode {
     return this.childNodes[this.childNodes.length - 1] ?? null;
   }
 
+  get children() {
+    return this.childNodes.filter((child) => child.nodeType === 1);
+  }
+
+  get childElementCount() {
+    return this.children.length;
+  }
+
   get nextSibling() {
     const parent = this.parentNode;
     if (!parent) return null;
@@ -92,6 +100,40 @@ class MiniElement extends MiniNode {
         delete this[name];
       },
     };
+    this.capturedPointers = new Set();
+  }
+
+  get id() {
+    return this.attributes.get('id') ?? '';
+  }
+
+  set id(value) {
+    this.attributes.set('id', String(value));
+  }
+
+  get classList() {
+    const classes = () => new Set(this.className.split(/\s+/).filter(Boolean));
+    return {
+      contains: (name) => classes().has(name),
+      add: (...names) => {
+        const next = classes();
+        for (const name of names) next.add(name);
+        this.className = [...next].join(' ');
+      },
+      remove: (...names) => {
+        const next = classes();
+        for (const name of names) next.delete(name);
+        this.className = [...next].join(' ');
+      },
+      toggle: (name, force) => {
+        const next = classes();
+        const on = force === undefined ? !next.has(name) : Boolean(force);
+        if (on) next.add(name);
+        else next.delete(name);
+        this.className = [...next].join(' ');
+        return on;
+      },
+    };
   }
 
   get className() {
@@ -166,6 +208,72 @@ class MiniElement extends MiniNode {
     }
   }
 
+  matches(selector) {
+    return selector.split(',').some((part) => {
+      const token = part.trim();
+      if (!token) return false;
+      if (token.startsWith('.')) {
+        return this.className.split(/\s+/).includes(token.slice(1));
+      }
+      if (token.startsWith('#')) return this.id === token.slice(1);
+      const attribute = token.match(/^\[([^=\]]+)(?:="([^"]*)")?\]$/);
+      if (attribute) {
+        const [, name, value] = attribute;
+        if (!this.hasAttribute(name)) return false;
+        return value === undefined || this.getAttribute(name) === value;
+      }
+      return this.tagName.toLowerCase() === token.toLowerCase();
+    });
+  }
+
+  closest(selector) {
+    for (let node = this; node && node.nodeType === 1; node = node.parentNode) {
+      if (node.matches(selector)) return node;
+    }
+    return null;
+  }
+
+  setPointerCapture(pointerId) {
+    this.capturedPointers.add(pointerId);
+  }
+
+  hasPointerCapture(pointerId) {
+    return this.capturedPointers.has(pointerId);
+  }
+
+  releasePointerCapture(pointerId) {
+    this.capturedPointers.delete(pointerId);
+  }
+
+  getBoundingClientRect() {
+    return { left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 };
+  }
+
+  canPlayType() {
+    return '';
+  }
+
+  querySelectorAll(selector) {
+    const out = [];
+    const visit = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType !== 1) continue;
+        if (child.matches?.(selector)) out.push(child);
+        visit(child);
+      }
+    };
+    visit(this);
+    return out;
+  }
+
+  querySelector(selector) {
+    return this.querySelectorAll(selector)[0] ?? null;
+  }
+
+  remove() {
+    this.parentNode?.removeChild(this);
+  }
+
   focus() {}
   blur() {}
 }
@@ -219,8 +327,18 @@ class MiniDocument extends MiniNode {
     );
   }
 
-  getElementById() {
-    return null;
+  getElementById(id) {
+    const visit = (node) => {
+      for (const child of node.childNodes) {
+        if (child.nodeType === 1) {
+          if (child.getAttribute('id') === id) return child;
+          const nested = visit(child);
+          if (nested) return nested;
+        }
+      }
+      return null;
+    };
+    return visit(this);
   }
 }
 
@@ -237,6 +355,9 @@ export class MiniEvent {
     this.timeStamp = Date.now();
     this._stopped = false;
     this._immediateStopped = false;
+    for (const [key, value] of Object.entries(init)) {
+      if (key !== 'bubbles' && key !== 'cancelable') this[key] = value;
+    }
   }
 
   preventDefault() {

@@ -145,7 +145,10 @@ test('mobile now playing puts queue on top and like/download beside the title', 
       enforce: 'pre',
       transform(code, id) {
         if (id.endsWith('/player/MobileNowPlaying.tsx')) {
-          return code.replace('createPortal(', '((node) => node)(');
+          return code.replace(
+            "import { createPortal } from 'react-dom';",
+            'const createPortal = (node) => node;',
+          );
         }
         return null;
       },
@@ -346,12 +349,11 @@ test('mobile row menu opens as a bottom sheet', async () => {
       name: 'inline-portal',
       enforce: 'pre',
       transform(code, id) {
-        if (
-          id.endsWith('/menu/TrackContextMenuHost.tsx') ||
-          id.endsWith('/menu/DesktopContextMenu.tsx') ||
-          id.endsWith('/ui/MobileSheet.tsx')
-        ) {
-          return code.replaceAll('createPortal(', '((node) => node)(');
+        if (id.endsWith('/menu/DesktopContextMenu.tsx') || id.endsWith('/ui/MobileSheet.tsx')) {
+          return code.replace(
+            "import { createPortal } from 'react-dom';",
+            'const createPortal = (node) => node;',
+          );
         }
         return null;
       },
