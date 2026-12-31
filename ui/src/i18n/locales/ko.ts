@@ -112,6 +112,7 @@ export const ko: Messages = {
   starConfirm: '갱신 확인',
   freePlan: 'SoundCloud Free',
   trialDays: '{days}일 체험',
+  navTabs: '기본 탐색',
   navHome: '홈',
   navMoments: '모멘트',
   navSearch: '검색',

@@ -6,7 +6,13 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createUiVite, uiPath } from './harness.mjs';
 
 const LOCALES = ['ar', 'de', 'en', 'es', 'fr', 'ko', 'pt', 'ru', 'tr', 'uk'];
-const MOBILE_KEYS = ['stMobileTitle', 'stMobileDesc', 'stMobileToggle', 'stMobileToggleDesc'];
+const MOBILE_KEYS = [
+  'stMobileTitle',
+  'stMobileDesc',
+  'stMobileToggle',
+  'stMobileToggleDesc',
+  'navTabs',
+];
 
 let vite;
 let sliceVersion = 10;
@@ -47,10 +53,14 @@ test('mobile tab bar uses sidebar order for the primary tabs', async () => {
       { id: 'chats', hidden: false },
     ],
   });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
   const { MobileTabBar } = await vite.ssrLoadModule('/src/shell/MobileTabBar.tsx');
   const html = renderToStaticMarkup(createElement(MobileTabBar));
 
   assert.match(html, /data-ui="mobile-tabbar"/);
+  assert.match(html, /aria-label="Main navigation"/);
+  assert.doesNotMatch(html, /aria-label="Home"/);
   assert.equal([...html.matchAll(/data-ui="mobile-tab"/g)].length, 5);
   const order = ['/home', '/moments', '/discover', '/chats', '/library'].map((href) =>
     html.indexOf(`href="${href}"`),

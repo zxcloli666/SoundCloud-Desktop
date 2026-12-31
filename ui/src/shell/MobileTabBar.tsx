@@ -65,7 +65,7 @@ export const MobileTabBar = memo(function MobileTabBar() {
   const ids = tabIds(items);
 
   return (
-    <nav data-ui="mobile-tabbar" className="m-tabbar" aria-label={t('navHome')}>
+    <nav data-ui="mobile-tabbar" className="m-tabbar" aria-label={t('navTabs')}>
       {ids.map((id) => {
         const tab = TAB_MAP[id];
         if (!tab) return null;

@@ -138,16 +138,12 @@ export function useMomentsGestures({
       paint(dy * (touch ? 0.82 : 0.6), false);
     };
 
-    const finish = (e: PointerEvent, cancelled: boolean) => {
+    const finish = (e: PointerEvent) => {
       if (e.pointerId !== pointer) return;
       pointer = null;
       if (!dragging) return;
       dragging = false;
       if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-      if (cancelled && Math.abs(dy) < 16) {
-        paint(0, true);
-        return;
-      }
       swallowClick = true;
       if (swallowTimer !== null) clearTimeout(swallowTimer);
       swallowTimer = setTimeout(() => {
@@ -185,8 +181,21 @@ export function useMomentsGestures({
       cbRef.current.onStep(delta);
     };
 
-    const onUp = (e: PointerEvent) => finish(e, false);
-    const onCancel = (e: PointerEvent) => finish(e, true);
+    const onUp = (e: PointerEvent) => finish(e);
+    const onCancel = (e: PointerEvent) => {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      if (dragging) {
+        dragging = false;
+        if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      }
+      swallowClick = false;
+      if (swallowTimer !== null) {
+        clearTimeout(swallowTimer);
+        swallowTimer = null;
+      }
+      paint(0, true);
+    };
 
     const onClick = (e: MouseEvent) => {
       if (!swallowClick) return;

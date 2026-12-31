@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
-import { isMobileUi } from '../core/mobile';
+import { isMobileUi, useMobileUi } from '../core/mobile';
 import type { MessageKey, Messages } from './lang/en';
 import { mobileText } from './mobileText';
 
@@ -116,6 +116,7 @@ export function useLang(): Language {
 
 export function useT() {
   const lang = useLang();
+  const mobile = useMobileUi();
   const ver = useSyncExternalStore(subscribe, snapshot, snapshot);
   useEffect(() => {
     if (!loaded.has(lang)) {
@@ -125,8 +126,9 @@ export function useT() {
   return useCallback(
     (key: MessageKey, vars?: Record<string, string | number>) => {
       void ver;
+      void mobile;
       return translate(lang, key, vars);
     },
-    [lang, ver],
+    [lang, ver, mobile],
   );
 }

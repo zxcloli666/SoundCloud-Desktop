@@ -112,6 +112,7 @@ export const pt: Messages = {
   starConfirm: 'Confirmar renovação',
   freePlan: 'SoundCloud Free',
   trialDays: 'Teste {days} dias',
+  navTabs: 'Navegação principal',
   navHome: 'Início',
   navMoments: 'Momentos',
   navSearch: 'Buscar',

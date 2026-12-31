@@ -112,6 +112,7 @@ export const tr: Messages = {
   starConfirm: 'Yenilemeyi onayla',
   freePlan: 'SoundCloud Free',
   trialDays: '{days} gün deneme',
+  navTabs: 'Ana gezinme',
   navHome: 'Ana sayfa',
   navMoments: 'Anlar',
   navSearch: 'Ara',

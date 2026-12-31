@@ -110,6 +110,7 @@ export const ar = {
   starConfirm: 'تأكيد التجديد',
   freePlan: 'SoundCloud المجاني',
   trialDays: 'تجربة {days} يوم',
+  navTabs: 'التنقل الرئيسي',
   navHome: 'الرئيسية',
   navMoments: 'اللحظات',
   navSearch: 'بحث',

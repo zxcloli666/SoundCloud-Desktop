@@ -29,7 +29,7 @@ export function imageProxyUrl(
       // Android WebView loads SoundCloud images directly from our mirror (same
       // path the native notification cover loader uses). Storage/user-media
       // URLs still need the local proxy, which routes them through relays.
-      return `${upstream}/x-target/${btoa(sized)}`;
+      return `${upstream}/x-target/${encodeURIComponent(btoa(sized))}`;
     }
     const payload = encodeURIComponent(btoa(JSON.stringify([sized, ...IMAGES_UPSTREAMS])));
     return `/m/img/${payload}`;

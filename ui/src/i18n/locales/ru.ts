@@ -112,6 +112,7 @@ export const ru: Messages = {
   starConfirm: 'Подтвердите продление',
   freePlan: 'SoundCloud Free',
   trialDays: 'Триал {days} дн.',
+  navTabs: 'Основная навигация',
   navHome: 'Главная',
   navMoments: 'Моменты',
   navSearch: 'Поиск',

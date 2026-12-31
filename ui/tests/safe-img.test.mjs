@@ -482,12 +482,12 @@ test('mobile imageProxyUrl uses the direct mirror x-target path', async () => {
     const url = imageProxyUrl(raw, 't300x300');
     assert.equal(
       url,
-      `https://images.scnative.dev/x-target/${btoa('https://i1.sndcdn.com/artworks-abc-t300x300.jpg')}`,
+      `https://images.scnative.dev/x-target/${encodeURIComponent(btoa('https://i1.sndcdn.com/artworks-abc-t300x300.jpg'))}`,
     );
     const alt = imageProxyUrl(raw, 't200x200', 'https://images.scnative.space');
     assert.equal(
       alt,
-      `https://images.scnative.space/x-target/${btoa('https://i1.sndcdn.com/artworks-abc-t200x200.jpg')}`,
+      `https://images.scnative.space/x-target/${encodeURIComponent(btoa('https://i1.sndcdn.com/artworks-abc-t200x200.jpg'))}`,
     );
     const avatar = imageProxyUrl(
       'https://storage.scnative.dev/user-media/avatars/1/avatar.jpg',

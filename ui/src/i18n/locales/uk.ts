@@ -110,6 +110,7 @@ export const uk = {
   starConfirm: 'Підтвердити продовження',
   freePlan: 'SoundCloud Free',
   trialDays: 'Пробний період {days} дн.',
+  navTabs: 'Основна навігація',
   navHome: 'Головна',
   navMoments: 'Моменти',
   navSearch: 'Пошук',

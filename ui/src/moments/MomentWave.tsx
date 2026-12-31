@@ -3,6 +3,11 @@ import { rpc } from '../core';
 import { formatTime } from '../ui';
 import { driveMomentProgress } from './momentClock';
 
+function releasePointer(target: Element | null | undefined, pointerId: number | undefined) {
+  if (pointerId === undefined || !target?.hasPointerCapture?.(pointerId)) return;
+  target.releasePointerCapture?.(pointerId);
+}
+
 export const MomentWave = memo(function MomentWave({
   urn,
   startMs,
@@ -33,6 +38,15 @@ export const MomentWave = memo(function MomentWave({
       }
     });
   }, [urn, startMs, lengthMs]);
+
+  useEffect(() => {
+    return () => {
+      scrubRef.current = false;
+      const gesture = gestureRef.current;
+      gestureRef.current = null;
+      if (gesture?.active) releasePointer(rootRef.current, gesture.pointerId);
+    };
+  }, []);
 
   const seekAt = (event: React.PointerEvent<HTMLDivElement>, commit = false) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -99,8 +113,13 @@ export const MomentWave = memo(function MomentWave({
           }
           if (Math.abs(dx) < 8 && Math.abs(dy) < 8) seekAt(event, true);
         }}
-        onPointerCancel={() => {
+        onPointerCancel={(event) => {
+          const gesture = gestureRef.current;
           gestureRef.current = null;
+          if (gesture && gesture.pointerId === event.pointerId && gesture.active) {
+            releasePointer(event.currentTarget, event.pointerId);
+          }
+          scrubRef.current = false;
         }}
         className="mo-wave"
       >

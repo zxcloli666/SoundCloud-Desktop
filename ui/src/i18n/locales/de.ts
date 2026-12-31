@@ -110,6 +110,7 @@ export const de = {
   starConfirm: 'Verlängerung bestätigen',
   freePlan: 'SoundCloud Free',
   trialDays: '{days}-Tage-Test',
+  navTabs: 'Hauptnavigation',
   navHome: 'Start',
   navMoments: 'Momente',
   navSearch: 'Suche',

@@ -226,7 +226,7 @@ test('Moments pointercancel under the threshold snaps the card back without step
   assert.equal(stage.listenerCount(), 0);
 });
 
-test('Moments pointercancel after a long drag follows the current commit path', async () => {
+test('Moments pointercancel after a long drag always snaps back without stepping or swallowing click', async () => {
   useMomentsGesturesModule = await vite.ssrLoadModule('/src/moments/useMomentsGestures.ts');
   const previousInnerHeight = globalThis.window.innerHeight;
   globalThis.window.innerHeight = 900;
@@ -238,8 +238,11 @@ test('Moments pointercancel after a long drag follows the current commit path', 
     assert.match(card.style.transform, /translate3d\(0, -114\.8px, 0\)/);
 
     stage.dispatch('pointercancel', pointerEvent({ clientY: 360 }));
-    assert.deepEqual(calls.steps, [1]);
-    assert.equal(card.style.transform, 'translate3d(0, -964px, 0)');
+    assert.deepEqual(calls.steps, []);
+    assert.equal(stage.captured.has(1), false);
+    assert.equal(card.style.transform, '');
+    assert.equal(card.style.opacity, '');
+    assert.equal(card.style.transition, 'transform 260ms var(--ease-apple), opacity 260ms ease');
 
     let clickStopped = false;
     stage.dispatch('click', {
@@ -248,7 +251,7 @@ test('Moments pointercancel after a long drag follows the current commit path', 
       },
       preventDefault() {},
     });
-    assert.equal(clickStopped, true);
+    assert.equal(clickStopped, false);
   } finally {
     cleanup();
     globalThis.window.innerHeight = previousInnerHeight;
@@ -304,11 +307,16 @@ test('MomentWave pointercancel clears the gesture without seeking and a later ta
     assert.equal(globalThis.__momentWaveDrive.urn, 'soundcloud:tracks:1');
     const wave = out.props.children[0];
     const box = { left: 0, width: 200 };
+    const captured = new Set();
     const target = {
       getBoundingClientRect: () => box,
-      setPointerCapture() {},
-      hasPointerCapture: () => false,
-      releasePointerCapture() {},
+      setPointerCapture(id) {
+        captured.add(id);
+      },
+      hasPointerCapture: (id) => captured.has(id),
+      releasePointerCapture(id) {
+        captured.delete(id);
+      },
     };
     const event = (overrides = {}) => ({
       pointerId: 7,
@@ -328,12 +336,15 @@ test('MomentWave pointercancel clears the gesture without seeking and a later ta
     assert.equal(clock.textContent, '0:09');
     assert.equal(globalThis.__momentWaveRpc.length, 0);
     assert.equal(runtime.refs[2].current, true, 'drag holds progress updates');
+    assert.equal(captured.has(7), true);
 
     globalThis.__momentWaveDrive.onShare(0.25);
     assert.equal(root.style.values['--sw-progress'], '95%');
 
     wave.props.onPointerCancel(event({ clientX: 190 }));
     assert.equal(globalThis.__momentWaveRpc.length, 0);
+    assert.equal(runtime.refs[2].current, false, 'cancel releases the scrub hold');
+    assert.equal(captured.has(7), false, 'cancel releases pointer capture');
 
     wave.props.onPointerMove(event({ clientX: 40 }));
     assert.equal(root.style.values['--sw-progress'], '95%');
@@ -354,6 +365,73 @@ test('MomentWave pointercancel clears the gesture without seeking and a later ta
   } finally {
     cleanup();
     assert.equal(globalThis.__momentWaveDriveStopped, true);
+    delete globalThis.__momentWaveRuntime;
+    delete globalThis.__momentWaveRpc;
+    delete globalThis.__momentWaveDrive;
+    delete globalThis.__momentWaveDriveStopped;
+  }
+});
+
+test('MomentWave unmount clears the scrub hold and releases pointer capture', async () => {
+  const runtime = { index: 0, refs: [], effects: [] };
+  globalThis.__momentWaveRuntime = runtime;
+  globalThis.__momentWaveRpc = [];
+  globalThis.__momentWaveDrive = null;
+  globalThis.__momentWaveDriveStopped = false;
+  const { MomentWave } = await vite.ssrLoadModule('/src/moments/MomentWave.tsx');
+
+  const out = MomentWave({
+    urn: 'soundcloud:tracks:2',
+    startMs: 0,
+    lengthMs: 10000,
+    bars: [0.5],
+  });
+  const captured = new Set();
+  const root = {
+    style: {
+      values: {},
+      setProperty(name, value) {
+        this.values[name] = value;
+      },
+    },
+    getBoundingClientRect: () => ({ left: 0, width: 100 }),
+    setPointerCapture(id) {
+      captured.add(id);
+    },
+    hasPointerCapture: (id) => captured.has(id),
+    releasePointerCapture(id) {
+      captured.delete(id);
+    },
+  };
+  const clock = { textContent: '' };
+  runtime.refs[0].current = root;
+  runtime.refs[1].current = clock;
+  const cleanup = flushEffects(runtime);
+  const target = root;
+  const event = (overrides = {}) => ({
+    pointerId: 9,
+    pointerType: 'touch',
+    button: 0,
+    clientX: 10,
+    clientY: 10,
+    currentTarget: target,
+    preventDefault() {},
+    stopPropagation() {},
+    ...overrides,
+  });
+  try {
+    const wave = out.props.children[0];
+    wave.props.onPointerDown(event());
+    wave.props.onPointerMove(event({ clientX: 80 }));
+    assert.equal(runtime.refs[2].current, true);
+    assert.equal(captured.has(9), true);
+
+    cleanup();
+    assert.equal(runtime.refs[2].current, false);
+    assert.equal(captured.has(9), false);
+    assert.equal(globalThis.__momentWaveDriveStopped, true);
+  } finally {
+    cleanup();
     delete globalThis.__momentWaveRuntime;
     delete globalThis.__momentWaveRpc;
     delete globalThis.__momentWaveDrive;

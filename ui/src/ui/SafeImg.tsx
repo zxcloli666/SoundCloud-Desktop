@@ -47,8 +47,10 @@ export function SafeImg({
   const failed = state.key === primary && state.failed;
   const current = sources[sourceIndex] ?? null;
 
+  const lastSource = sourceIndex >= sources.length - 1;
+
   useEffect(() => {
-    if (!current || !failed || attempt >= RETRY_DELAYS_MS.length) return;
+    if (!current || !failed || !lastSource || attempt >= RETRY_DELAYS_MS.length) return;
     const delay = RETRY_DELAYS_MS[attempt] ?? RETRY_DELAYS_MS[RETRY_DELAYS_MS.length - 1];
     const timer = setTimeout(() => {
       setState((prev) =>
@@ -58,7 +60,7 @@ export function SafeImg({
       );
     }, delay);
     return () => clearTimeout(timer);
-  }, [current, primary, failed, attempt]);
+  }, [current, primary, failed, attempt, lastSource]);
 
   if (!current || failed) {
     return <>{fallback}</>;
@@ -82,8 +84,8 @@ export function SafeImg({
       }}
       onError={(event) => {
         onError?.(event);
-        if (sourceIndex === 0 && sources.length > 1) {
-          setState({ key: primary, sourceIndex: 1, attempt: 0, failed: false });
+        if (sourceIndex + 1 < sources.length) {
+          setState({ key: primary, sourceIndex: sourceIndex + 1, attempt: 0, failed: false });
           return;
         }
         setState({ key: primary, sourceIndex, attempt, failed: true });
