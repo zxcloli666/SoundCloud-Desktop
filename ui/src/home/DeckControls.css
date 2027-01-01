@@ -91,7 +91,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 12px 24px;
+  gap: 12px 10px;
 }
 
 .dk-controls__group {

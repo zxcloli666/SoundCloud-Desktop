@@ -394,6 +394,62 @@ test('mobile library shows profile card, toolbar without Soundprint and loading 
   assert.doesNotMatch(desktopHtml, /data-ui="mobile-library-toolbar"/);
 });
 
+test('mobile sound console opens as a bottom sheet like queue', async () => {
+  const portalVite = await createUiVite([
+    {
+      name: 'inline-portal',
+      enforce: 'pre',
+      transform(code, id) {
+        if (id.endsWith('/sound/SoundConsole.tsx') || id.endsWith('/ui/MobileSheet.tsx')) {
+          return code.replace(
+            "import { createPortal } from 'react-dom';",
+            'const createPortal = (node) => node;',
+          );
+        }
+        return null;
+      },
+    },
+  ]);
+  try {
+    const store = await portalVite.ssrLoadModule('/src/core/store.ts');
+    const mobile = await portalVite.ssrLoadModule('/src/core/mobile.ts');
+    store.apply({ key: 'settings.core', version: 9001, value: { language: 'en' } });
+    store.apply({
+      key: 'ui.shell',
+      version: 9002,
+      value: { sound_open: true, sound_section: 'main' },
+    });
+    const { ensureLocale } = await portalVite.ssrLoadModule('/src/i18n/index.ts');
+    await ensureLocale('en');
+    const { SoundConsole } = await portalVite.ssrLoadModule('/src/sound/SoundConsole.tsx');
+
+    mobile.setMobileUi(true);
+    try {
+      const html = renderToStaticMarkup(createElement(SoundConsole));
+      assert.match(html, /class="msheet"/);
+      assert.match(html, /data-ui="sound-console"/);
+      assert.match(html, /sound-sheet-panel/);
+      assert.match(html, /class="sound-sheet-scroll"/);
+      assert.match(html, /class="msheet__grab"/);
+      assert.doesNotMatch(html, /class="sound-overlay"/);
+    } finally {
+      mobile.setMobileUi(false);
+    }
+
+    const desktop = renderToStaticMarkup(createElement(SoundConsole));
+    assert.match(desktop, /class="sound-overlay"/);
+    assert.doesNotMatch(desktop, /sound-sheet-panel/);
+  } finally {
+    await portalVite.close();
+  }
+
+  const deckCss = readFileSync(uiPath('src/home/DeckControls.css'), 'utf8');
+  const tray = deckCss.match(/\.dk-controls__tray\s*\{([^}]*)\}/)?.[1] ?? '';
+  const group = deckCss.match(/\.dk-controls__group\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(tray, /gap:\s*12px 10px\s*;/);
+  assert.match(group, /gap:\s*10px\s*;/);
+});
+
 test('mobile home receives library blocks missing from Home and Soundprint', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });

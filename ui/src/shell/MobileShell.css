@@ -502,6 +502,41 @@ html[data-mobile] .msheet__panel.q-panel .q-head {
   touch-action: none;
 }
 
+/* Sound/EQ uses the shared MobileSheet component on mobile. */
+html[data-mobile] .msheet__panel.sound-sheet-panel {
+  --sound-room: min(88dvh, 780px);
+  width: 100%;
+  max-height: var(--sound-room);
+  gap: 0;
+  border: 1px solid var(--shell-line-hi);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+html[data-mobile] .sound-sheet-panel .sound-sheet-scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: none;
+}
+html[data-mobile] .sound-sheet-panel .sound-sheet-scroll::-webkit-scrollbar {
+  display: none;
+}
+html[data-mobile] .sound-sheet-panel .sound-head {
+  touch-action: none;
+}
+html[data-mobile] .sound-sheet-panel .sound-main[data-view="main"],
+html[data-mobile] .sound-sheet-panel .sound-main[data-view="eq"] {
+  height: clamp(260px, 44dvh, 372px);
+}
+
 /* Lyrics/comments cover the full-screen player instead of replacing it. */
 html[data-mobile] .ly-panel {
   z-index: 160;
