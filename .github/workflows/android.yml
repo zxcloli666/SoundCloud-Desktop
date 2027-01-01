@@ -412,6 +412,10 @@ jobs:
     defaults:
       run:
         shell: bash
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v7
 
@@ -472,6 +476,32 @@ jobs:
             ~/.gradle/wrapper
           key: android-gradle-${{ hashFiles('android/**/*.gradle.kts', 'android/gradle/wrapper/gradle-wrapper.properties') }}
 
+      - name: Prepare release signing
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] || [ -n "$ANDROID_KEYSTORE_PASSWORD" ] || [ -n "$ANDROID_KEY_ALIAS" ] || [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            missing=0
+            for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+              value="${!name:-}"
+              if [ -z "$value" ]; then
+                echo "::error::Missing release signing secret: $name"
+                missing=1
+              fi
+            done
+            if [ "$missing" != "0" ]; then
+              exit 1
+            fi
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+            test -s "$RUNNER_TEMP/release.keystore"
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Android release signing secrets are not configured; building unsigned APK"
+          fi
+
       - name: Assemble release APK
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
@@ -480,8 +510,14 @@ jobs:
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version *= *"\(.*\)"/\1/p' Cargo.toml | head -1)
           aapt="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/aapt"
+          apksigner="$ANDROID_HOME/build-tools/${ANDROID_BUILD_TOOLS}/apksigner"
+          signed="${{ steps.signing.outputs.signed }}"
           for abi in arm64-v8a x86_64; do
-            apk="android/app/build/outputs/apk/release/app-${abi}-release-unsigned.apk"
+            if [ "$signed" = "true" ]; then
+              apk="android/app/build/outputs/apk/release/app-${abi}-release.apk"
+            else
+              apk="android/app/build/outputs/apk/release/app-${abi}-release-unsigned.apk"
+            fi
             test -f "$apk"
             unzip -l "$apk" > "$RUNNER_TEMP/apk.txt"
             if grep -qE 'onnxruntime|sherpa-onnx' "$RUNNER_TEMP/apk.txt"; then
@@ -494,4 +530,15 @@ jobs:
             if grep -q 'RECORD_AUDIO' "$RUNNER_TEMP/badging.txt"; then
               exit 1
             fi
+            if [ "$signed" = "true" ]; then
+              "$apksigner" verify --verbose "$apk" > "$RUNNER_TEMP/signature.txt"
+            fi
           done
+
+      - name: Upload release APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-release-apks
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 7
+          if-no-files-found: error

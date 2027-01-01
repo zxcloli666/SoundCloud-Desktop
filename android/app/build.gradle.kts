@@ -20,6 +20,27 @@ fun workspaceVersion(): String {
 
 val workspaceVersionName = workspaceVersion()
 
+val releaseSigningValues = listOf(
+    System.getenv("ANDROID_KEYSTORE_PATH"),
+    System.getenv("ANDROID_KEYSTORE_PASSWORD"),
+    System.getenv("ANDROID_KEY_ALIAS"),
+    System.getenv("ANDROID_KEY_PASSWORD"),
+)
+val releaseSigningRequested = releaseSigningValues.any { !it.isNullOrBlank() }
+require(!releaseSigningRequested || releaseSigningValues.all { !it.isNullOrBlank() }) {
+    "Android release signing requires ANDROID_KEYSTORE_PATH, ANDROID_KEYSTORE_PASSWORD, " +
+        "ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD together"
+}
+val releaseKeystoreFile = System.getenv("ANDROID_KEYSTORE_PATH")
+    ?.takeIf { it.isNotBlank() }
+    ?.let(::File)
+val hasReleaseSigning = releaseSigningRequested && releaseKeystoreFile?.isFile == true
+if (releaseSigningRequested) {
+    require(releaseKeystoreFile?.isFile == true) {
+        "Android release keystore not found: $releaseKeystoreFile"
+    }
+}
+
 android {
     namespace = "com.soundcloud.desktop.android"
     compileSdk = 35
@@ -37,9 +58,23 @@ android {
         buildConfig = true
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 

@@ -308,6 +308,75 @@ when debugging the WebView shell alone.
   `vendor/upstream.commit`; see [vendor/README.md](../vendor/README.md) and run
   `scripts/vendor-sync.sh --check` after touching those crates.
 
+## Release signing
+
+Release APKs can be signed automatically in GitHub Actions and locally. The
+signing is optional: if no signing values are provided, Gradle builds an
+unsigned `app-<abi>-release-unsigned.apk`. If only part of the values is provided,
+the build fails with an explicit signing configuration error.
+
+### GitHub Actions secrets
+
+Add these repository or organization secrets in **Settings → Secrets and
+variables → Actions** (or with `gh secret set`):
+
+- `ANDROID_KEYSTORE_BASE64` — base64-encoded PKCS12/JKS keystore;
+- `ANDROID_KEYSTORE_PASSWORD` — keystore password;
+- `ANDROID_KEY_ALIAS` — signing key alias;
+- `ANDROID_KEY_PASSWORD` — signing key password.
+
+Create a keystore if needed:
+
+```bash
+keytool -genkeypair -v \
+  -keystore release.keystore \
+  -alias soundcloud \
+  -keyalg RSA -keysize 2048 -validity 10000
+```
+
+By default `keytool` creates a PKCS12 keystore, where the key password must
+match the keystore password. Add `-storetype JKS` if you need different
+passwords for the store and the key.
+
+Encode it to one line:
+
+```bash
+base64 -w0 release.keystore > release.keystore.b64   # GNU/Linux
+# or
+openssl base64 -A -in release.keystore -out release.keystore.b64
+```
+
+Add the secrets with GitHub CLI:
+
+```bash
+gh secret set ANDROID_KEYSTORE_BASE64 < release.keystore.b64
+gh secret set ANDROID_KEYSTORE_PASSWORD
+gh secret set ANDROID_KEY_ALIAS --body "soundcloud"
+gh secret set ANDROID_KEY_PASSWORD
+```
+
+The `apk-release` job decodes `ANDROID_KEYSTORE_BASE64` to a temporary file and
+sets `ANDROID_KEYSTORE_PATH`; it verifies the resulting APK with `apksigner`
+when signing secrets are configured. When secrets are absent, the job builds
+unsigned release APKs with a notice in the log. The resulting APKs are uploaded
+as the `android-release-apks` workflow artifact.
+
+### Local signed build
+
+```bash
+export ANDROID_KEYSTORE_PATH="$PWD/release.keystore"
+export ANDROID_KEYSTORE_PASSWORD="..."
+export ANDROID_KEY_ALIAS="soundcloud"
+export ANDROID_KEY_PASSWORD="..."
+
+./scripts/android-build.sh all
+cd android
+./gradlew assembleRelease
+```
+
+Signed output is written to
+`android/app/build/outputs/apk/release/app-<abi>-release.apk`.
+
 ## Prerequisites
 
 - JDK 17 and `JAVA_HOME`;
