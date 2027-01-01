@@ -147,6 +147,12 @@ async fn in_app_shortcut_actions_drive_playback_panels_lyrics_scale_fullscreen_a
         v["track"] == "soundcloud:tracks:301" && v["playing"] == true
     })
     .await;
+    let engine = host.app().state::<sc_audio::Engine>().clone();
+    eventually("track loaded", || {
+        let engine = engine.clone();
+        async move { engine.has_track() }
+    })
+    .await;
 
     rpc.call("player.toggle", json!(null)).await;
     wait_slice(&host, "paused", sc_player::NOW_KEY, |v| {

@@ -12,6 +12,7 @@ fn read(relative: &str) -> String {
     let path = repo_root().join(relative);
     fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("cannot read {}: {error}", path.display()))
+        .replace("\r\n", "\n")
 }
 
 #[test]
