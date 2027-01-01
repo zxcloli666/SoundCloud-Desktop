@@ -6,6 +6,8 @@ use crate::eq;
 use crate::silence;
 use crate::sound::Sound;
 
+const FOCUS_DUCK_LEVEL: f32 = 0.2;
+
 impl Engine {
     fn target_sound(&self) -> Sound {
         if let Some(staged) = self.core.staged_crossfade.lock().unwrap().as_ref() {
@@ -21,6 +23,14 @@ impl Engine {
         if let Some(player) = core.player.lock().unwrap().as_ref() {
             player.set_volume(volume);
         }
+    }
+
+    pub fn set_focus_duck(&self, ducked: bool) {
+        self.core.master.set_focus_duck(if ducked {
+            FOCUS_DUCK_LEVEL
+        } else {
+            1.0
+        });
     }
 
     pub fn set_rate(&self, rate: f64) {

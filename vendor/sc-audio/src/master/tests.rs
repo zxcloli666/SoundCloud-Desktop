@@ -205,6 +205,48 @@ fn duck_level_is_clamped() {
 }
 
 #[test]
+fn focus_duck_fades_slowly_down_and_back() {
+    let mut rig = rig(1);
+    rig.music.add(steady(1, &[1.0], RATE as usize * 3));
+    rig.master.set_focus_duck(0.2);
+    let down = fill(&mut rig.render, RATE as usize);
+    let at = |ms: usize| down[RATE as usize / 1_000 * ms];
+
+    assert!(at(100) > 0.75 && at(100) < 0.95);
+    assert!((at(400) - 0.5).abs() < 0.02);
+    assert!((at(800) - 0.2).abs() < 1e-4);
+    assert!(down.windows(2).all(|w| w[1] <= w[0] && w[0] - w[1] < 1e-2));
+
+    rig.master.set_focus_duck(1.0);
+    let up = fill(&mut rig.render, RATE as usize * 3 / 2);
+    let up_at = |ms: usize| up[RATE as usize / 1_000 * ms];
+    assert!(up[0] > 0.2 && up[0] < 0.3);
+    assert!((up_at(600) - 0.7).abs() < 0.02);
+    assert_eq!(up_at(1_200), 1.0);
+    assert_eq!(up.last().copied(), Some(1.0));
+    assert!(up.windows(2).all(|w| w[1] >= w[0] && w[1] - w[0] < 1e-2));
+}
+
+#[test]
+fn focus_duck_and_speech_duck_combine() {
+    let mut rig = rig(1);
+    rig.music.add(steady(1, &[1.0], RATE as usize));
+    rig.master.set_duck(0.5);
+    rig.master.set_focus_duck(0.2);
+    let out = fill(&mut rig.render, RATE as usize);
+    assert!((out.last().copied().unwrap() - 0.1).abs() < 1e-4);
+}
+
+#[test]
+fn new_output_starts_at_the_current_focus_duck() {
+    let master = Master::new();
+    master.set_focus_duck(0.25);
+    let mut rig = rig_at(master, 2, RATE);
+    rig.music.add(steady(2, &[1.0, 1.0], 100));
+    assert!(fill(&mut rig.render, 200).iter().all(|&v| v == 0.25));
+}
+
+#[test]
 fn every_channel_of_a_frame_gets_the_same_gain() {
     let mut rig = rig(2);
     rig.music.add(steady(2, &[1.0, 1.0], RATE as usize));

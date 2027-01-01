@@ -7038,6 +7038,7 @@ dependencies = [
  "rustls",
  "sc-app",
  "sc-app-icon",
+ "sc-audio",
  "sc-cache",
  "sc-pay",
  "sc-rpc",

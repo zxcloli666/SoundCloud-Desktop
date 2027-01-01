@@ -1,6 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use sc_audio::Engine;
 use scd_media_keys::{MediaKeyEvent, MediaKeysDriver, PlaybackState, TrackMetadata};
 use serde_json::json;
 use tokio::sync::mpsc::UnboundedSender;
@@ -8,12 +9,38 @@ use tokio::sync::mpsc::UnboundedSender;
 use crate::jni_bridge::JniBridge;
 
 static EVENTS: Mutex<Option<UnboundedSender<MediaKeyEvent>>> = Mutex::new(None);
+static ENGINE: Mutex<Option<Engine>> = Mutex::new(None);
 
 pub(crate) fn install_events(tx: UnboundedSender<MediaKeyEvent>) {
     *EVENTS.lock().unwrap_or_else(PoisonError::into_inner) = Some(tx);
 }
 
+pub(crate) fn install_engine(engine: Engine) {
+    *ENGINE.lock().unwrap_or_else(PoisonError::into_inner) = Some(engine);
+}
+
+fn set_focus_duck(ducked: bool) {
+    let engine = ENGINE
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .clone();
+    if let Some(engine) = engine {
+        engine.set_focus_duck(ducked);
+    }
+}
+
 pub(crate) fn dispatch_event(raw: &str) {
+    match raw {
+        "duck" => {
+            set_focus_duck(true);
+            return;
+        }
+        "unduck" => {
+            set_focus_duck(false);
+            return;
+        }
+        _ => {}
+    }
     let event = match raw {
         "play" => MediaKeyEvent::Play,
         "pause" => MediaKeyEvent::Pause,
