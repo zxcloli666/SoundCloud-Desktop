@@ -1,5 +1,5 @@
 import { memo, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { LibrarySection } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { Link, navigate } from '../router';
@@ -112,11 +112,12 @@ export const LibrarySubHeader = memo(function LibrarySubHeader({
   actions?: ReactNode;
 }) {
   const t = useT();
+  const caps = useCapabilities();
 
   return (
     <div className="lib-sub">
       <div className="lib-sub__nav">
-        <Link to="/library" className="lib-sub__back">
+        <Link to="/library" className="lib-sub__back" data-ui="back">
           <ChevronLeftIcon size={15} />
           <span>{t('navLibrary')}</span>
         </Link>
@@ -149,7 +150,7 @@ export const LibrarySubHeader = memo(function LibrarySubHeader({
           <SyncStatusChip quietWhenSynced />
         </div>
         <div className="lib-sub__controls">
-          <PinQuickButton section={section} />
+          {caps.desktop_layout && <PinQuickButton section={section} />}
           {actions}
           {filterable && <LibraryFilterInput key={section} />}
         </div>

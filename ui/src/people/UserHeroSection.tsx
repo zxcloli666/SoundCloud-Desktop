@@ -1,7 +1,7 @@
 import { memo, useCallback, useLayoutEffect, useState } from 'react';
 import { useOpenChat } from '../chat/openChat';
 import { ShareButton } from '../chat/share/ShareButton';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import { latestRequest } from '../core/latestRequest';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
@@ -86,6 +86,7 @@ const UserPlayAllButton = memo(function UserPlayAllButton() {
 
 export const UserHeroSection = memo(function UserHeroSection() {
   const t = useT();
+  const caps = useCapabilities();
   const lang = useLang();
   const chatShown = useSlice('ui.chat_shell', (s) => s?.shown ?? false);
   const hero = useSlice('ui.user_hero', (h) => h);
@@ -232,7 +233,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
                 <span>{t('accEditBtn')}</span>
               </button>
             )}
-            {hero.is_own_profile && (
+            {hero.is_own_profile && caps.payments && (
               <button
                 type="button"
                 data-ui="profile-tags-btn"
@@ -243,7 +244,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
                 <span>{t('styleProfileButton')}</span>
               </button>
             )}
-            {hero.is_own_profile && hero.has_star && (
+            {hero.is_own_profile && caps.payments && hero.has_star && (
               <AuraPicker
                 activeId={hero.aura?.id ?? 'aurora'}
                 customHex={hero.custom_hex}

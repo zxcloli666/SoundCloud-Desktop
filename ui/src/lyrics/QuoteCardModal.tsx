@@ -133,7 +133,7 @@ export const QuoteCardModal = memo(function QuoteCardModal({
   if (!open) return null;
 
   return (
-    <Modal open={open} bare width={820} closeLabel={t('close')} onClose={onClose} zIndex={140}>
+    <Modal open={open} bare width={820} closeLabel={t('close')} onClose={onClose} zIndex={200}>
       <div className="ly-qc" data-ui="quote-card-modal">
         <header className="ly-qc__head">
           <div className="ly-qc__lead">

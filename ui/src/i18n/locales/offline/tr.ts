@@ -122,5 +122,7 @@ export const offlineTr = {
   offErrorLoad: 'Çevrimdışı kitaplık yüklenemedi',
   offErrorClearCache: 'Önbellek temizlenemedi',
   offNetCheck: 'Ağ kontrolü',
+  offDownloadedTitle: 'İndirilenler',
+  offDownloadedEmpty: 'Henüz indirilen parça yok.',
   offExportCached: 'Önbelleği dışa aktar',
 };

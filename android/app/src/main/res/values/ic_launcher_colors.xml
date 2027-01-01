@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_ember_bg">#f48165</color>
+    <color name="ic_launcher_mono_bg">#484749</color>
+    <color name="ic_launcher_glass_bg">#8c67c0</color>
+    <color name="ic_launcher_dusk_bg">#bc7999</color>
+    <color name="ic_launcher_wave_bg">#51375f</color>
+    <color name="ic_launcher_porcelain_bg">#ede5e1</color>
+    <color name="ic_launcher_sakura_bg">#f2cdee</color>
+    <color name="ic_launcher_vinyl_bg">#52505d</color>
+    <color name="ic_launcher_aurora_bg">#284d61</color>
+    <color name="ic_launcher_neon_bg">#1f1c33</color>
+    <color name="ic_launcher_moon_bg">#5d6996</color>
+    <color name="ic_launcher_holo_bg">#e4d2e8</color>
+    <color name="ic_launcher_paper_bg">#cc8f9c</color>
+    <color name="ic_launcher_pixel_bg">#9c86c4</color>
+    <color name="ic_launcher_jelly_bg">#26564c</color>
+    <color name="ic_launcher_gold_bg">#493c27</color>
+    <color name="ic_launcher_phones_bg">#bebef7</color>
+    <color name="ic_launcher_cat_bg">#a283bb</color>
+    <color name="ic_launcher_synthwave_bg">#6f4273</color>
+    <color name="ic_launcher_cassette_bg">#d8ae98</color>
+    <color name="ic_launcher_classic_bg">#92537d</color>
+    <color name="ic_launcher_frost_bg">#73a3ea</color>
+    <color name="ic_launcher_polar_night_bg">#497297</color>
+</resources>

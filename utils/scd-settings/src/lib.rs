@@ -241,10 +241,43 @@ impl DesktopSettingsHandle {
     }
 }
 
+/// Which optional desktop-setting RPC groups are exposed by the host.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DesktopSettingsFeatures {
+    /// Sidebar, pinned items, window layout and UI scale methods.
+    pub desktop_layout: bool,
+    /// Global hotkey configuration methods.
+    pub hotkeys: bool,
+}
+
+impl DesktopSettingsFeatures {
+    pub const fn desktop() -> Self {
+        Self {
+            desktop_layout: true,
+            hotkeys: true,
+        }
+    }
+}
+
+impl Default for DesktopSettingsFeatures {
+    fn default() -> Self {
+        Self::desktop()
+    }
+}
+
 pub fn register(
     app: &mut Builder,
     store: &Store,
     keychain: &KeychainHandle,
+) -> Result<DesktopSettingsHandle, StoreError> {
+    register_with_features(app, store, keychain, DesktopSettingsFeatures::desktop())
+}
+
+pub fn register_with_features(
+    app: &mut Builder,
+    store: &Store,
+    keychain: &KeychainHandle,
+    features: DesktopSettingsFeatures,
 ) -> Result<DesktopSettingsHandle, StoreError> {
     let legacy_path = app.config().data_dir.join(LEGACY_FILE);
     let doc = open(store, keychain, Some(&legacy_path))?;
@@ -260,6 +293,6 @@ pub fn register(
         write_lock: Arc::new(Mutex::new(())),
     };
     app.provide(handle.clone());
-    rpc::register_methods(app);
+    rpc::register_methods_with_features(app, features);
     Ok(handle)
 }

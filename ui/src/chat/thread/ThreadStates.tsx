@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { usePageVisible } from '../../core';
+import { useCapabilities, usePageVisible } from '../../core';
 import type { ConversationKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { openStar } from '../../star';
@@ -77,15 +77,18 @@ export const ThreadGone = memo(function ThreadGone() {
 
 export const StarChatGate = memo(function StarChatGate() {
   const t = useT();
+  const caps = useCapabilities();
   return (
     <div data-ui="chat-star-gate" className="ch-th-state">
       <StarMark size={48} />
       <p className="ch-th-state__title">{t('chStarGateTitle')}</p>
       <p className="ch-th-state__text">{t('chStarGateDesc')}</p>
-      <button type="button" onClick={() => openStar()} className="ch-btn ch-btn--accent">
-        <SparklesIcon size={13} />
-        <span>{t('chStarOpen')}</span>
-      </button>
+      {caps.payments && (
+        <button type="button" onClick={() => openStar()} className="ch-btn ch-btn--accent">
+          <SparklesIcon size={13} />
+          <span>{t('chStarOpen')}</span>
+        </button>
+      )}
     </div>
   );
 });

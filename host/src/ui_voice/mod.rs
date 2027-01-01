@@ -24,6 +24,7 @@ use scd_voice_agent::{
 };
 use tokio::task::AbortHandle;
 
+use crate::capabilities::Capabilities;
 use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
 
@@ -58,6 +59,7 @@ pub use self::types::{
 
 #[derive(Clone)]
 pub struct VoiceUiController {
+    voice_enabled: bool,
     route_slice: Slice<UiRoute>,
     mic_slice: Slice<VoiceMicUiView>,
     island_slice: Slice<VoiceIslandUiView>,
@@ -129,10 +131,10 @@ impl VoiceUiController {
             set_if_changed(&self.route_slice, next.clone());
             (was_voice, next)
         };
-        if was_voice && next.settings_section.as_deref() != Some("voice") {
+        if self.voice_enabled && was_voice && next.settings_section.as_deref() != Some("voice") {
             self.settings.leave_section(app);
         }
-        if app.drawing() {
+        if self.voice_enabled && app.drawing() {
             self.sync_island(app);
         }
         next
@@ -155,10 +157,10 @@ impl VoiceUiController {
             set_if_changed(&self.route_slice, next.clone());
             (was_voice, next)
         };
-        if was_voice && next.settings_section.as_deref() != Some("voice") {
+        if self.voice_enabled && was_voice && next.settings_section.as_deref() != Some("voice") {
             self.settings.leave_section(app);
         }
-        if app.drawing() {
+        if self.voice_enabled && app.drawing() {
             self.sync_island(app);
         }
         next
@@ -177,6 +179,9 @@ impl VoiceUiController {
     }
 
     pub(crate) fn close_island_if_open(&self, app: &App) -> bool {
+        if !self.voice_enabled {
+            return false;
+        }
         let current = self.island_slice.get();
         if current.view == VoiceIslandView::Hidden {
             return false;
@@ -214,7 +219,11 @@ impl VoiceUiController {
 }
 
 pub fn register(app: &mut Builder) -> VoiceUiSlices {
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let controller = VoiceUiController {
+        voice_enabled: caps.voice,
         route_slice: app.slice(UI_ROUTE_KEY, UiRoute::default()),
         mic_slice: app.slice(UI_VOICE_MIC_KEY, VoiceMicUiView::default()),
         island_slice: app.slice(UI_VOICE_ISLAND_KEY, VoiceIslandUiView::default()),
@@ -225,22 +234,28 @@ pub fn register(app: &mut Builder) -> VoiceUiSlices {
         route_lock: Arc::default(),
     };
     app.provide(controller.clone());
-    rpc::register_methods(app);
+    rpc::register_methods(app, caps.voice);
     VoiceUiSlices { controller }
 }
 
 pub fn bind(app: &App, slices: VoiceUiSlices) -> Vec<AbortHandle> {
+    let caps = *app.state::<Capabilities>();
     let controller = slices.controller;
+    if caps.tray {
+        let tray_app = app.clone();
+        let tray_ctrl = controller.clone();
+        app.state::<scd_tray::TrayHandle>()
+            .set_on_open_route(move |route| {
+                tray_ctrl.navigate_from_tray(&tray_app, route);
+            });
+    }
+    let news_nav = nav::spawn_news_listener(app.clone(), controller.clone());
+    if !caps.voice {
+        return vec![news_nav];
+    }
     if *app.watch_drawing().borrow() {
         controller.sync_all(app);
     }
-    let tray_app = app.clone();
-    let tray_ctrl = controller.clone();
-    app.state::<scd_tray::TrayHandle>()
-        .set_on_open_route(move |route| {
-            tray_ctrl.navigate_from_tray(&tray_app, route);
-        });
-    let news_nav = nav::spawn_news_listener(app.clone(), controller.clone());
     let proj_app = app.clone();
     let store = app.store().clone();
     let drawing = app.watch_drawing();

@@ -4,6 +4,7 @@ export const libraryEn = {
   libGreetDay: 'Good afternoon, {name}',
   libGreetEvening: 'Good evening, {name}',
   libPlayYourSound: 'Play your sound',
+  libLikesMinutes: '{likes} likes · ~{minutes} minutes',
   libSoundprint: 'Soundprint',
   libFreshTitle: 'Fresh from following',
   libFreshNew: 'New',

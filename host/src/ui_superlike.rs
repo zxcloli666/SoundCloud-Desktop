@@ -234,6 +234,7 @@ async fn pick_slot(app: App, args: SuperlikeLimitPickArgs) -> Result<bool, RpcEr
         return Ok(moved);
     }
     if moved {
+        crate::track_download::TrackDownloader::from_app(&app).after_like(&wanted_urn, true);
         push_toast(&app, ToastTone::Ok, "superlike.moved", None);
     } else {
         push_toast(&app, ToastTone::Bad, "superlike.move_failed", None);

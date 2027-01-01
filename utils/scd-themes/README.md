@@ -1,6 +1,6 @@
 # scd-themes
 
-Desktop theme manager: syncs and auto-updates the community theme catalog with SHA-256 verification, sanitizes CSS/SVG and rewrites asset URLs, runs 20 s trial mode with auto-revert, verifies applied themes via layout probe and crash sentinel (`<data_dir>/themes/applying`), manages safe-mode/panic toggles, serves custom CSS assets and fonts, and publishes computed CSS variables (`themes.look`). Does not own desktop preferences (`scd-settings`) or detect OS color scheme directly (the shell calls `themes.set_system_scheme`).
+Desktop theme manager: syncs and auto-updates the community theme catalog with SHA-256 verification, sanitizes CSS/SVG and rewrites asset URLs, runs an open-ended theme trial that stays until the user keeps or reverts it, verifies applied themes via layout probe and crash sentinel (`<data_dir>/themes/applying`), manages safe-mode/panic toggles, serves custom CSS assets and fonts, and publishes computed CSS variables (`themes.look`). Does not own desktop preferences (`scd-settings`) or detect OS color scheme directly (the shell calls `themes.set_system_scheme`).
 
 ## Wire it
 
@@ -35,7 +35,7 @@ let themes = scd_themes::register(
 
 - Bus and safe-mode watcher task listening to `instance.safe_mode_requests()`, `settings.desktop`, and `instance.state`.
 - Background sync scheduler (when `background_sync` is true): waits `startup_idle` (20 s), refreshes catalog and repairs missing theme files, then loops every 6 h + 0..30 min jitter.
-- On-demand timers: trial countdown (1 s ticks for 20 s, auto-reverts at 0) and sentinel settle timer (8 s after passing probe).
+- On-demand timers: sentinel settle timer (8 s after passing probe); theme trials have no countdown and end only on keep/revert.
 
 ## Platforms
 

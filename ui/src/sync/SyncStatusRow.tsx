@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import { useT } from '../i18n';
 import { SettingsButton, SettingsRow } from '../settings/primitives';
 import { SyncBreakdownPills, SyncStatusBadge } from './SyncStatusChip';
@@ -7,6 +7,7 @@ import { useSyncCopy, useSyncSnap } from './syncCopy';
 
 export const SyncStatusRow = memo(function SyncStatusRow() {
   const t = useT();
+  const caps = useCapabilities();
   const snap = useSyncSnap();
   const mobileSync = useSlice('desktop.mobile_sync', (s) => s);
   const { state, hint, items, action } = useSyncCopy(snap);
@@ -20,7 +21,7 @@ export const SyncStatusRow = memo(function SyncStatusRow() {
   const mobileCanStart =
     mobileSync?.phase !== 'syncing' &&
     Boolean(mobileSync?.can_start || mobileSync?.phase === 'needs_consent' || hasPending);
-  const canStartMobileSync = mobileCanStart && state !== 'relogin';
+  const canStartMobileSync = caps.mobile_sync && mobileCanStart && state !== 'relogin';
 
   if (state === 'synced') {
     return (

@@ -602,6 +602,62 @@ test('Recap states, Story, Explorer, and Studio render cleanly without errors', 
   assert.match(studioHtml, /data-ui="recap-studio"/);
 });
 
+test('Recap header drops the year Recap title', async () => {
+  const { RecapHeader } = await vite.ssrLoadModule('/src/recap/RecapHeader.tsx');
+  const single = renderToStaticMarkup(
+    createElement(RecapHeader, {
+      year: 2026,
+      availableYears: [2026],
+      mode: 'story',
+      muted: false,
+      hasData: true,
+    }),
+  );
+  assert.doesNotMatch(single, /2026 Recap/);
+  assert.doesNotMatch(single, /rc-year-pill/);
+
+  const multiple = renderToStaticMarkup(
+    createElement(RecapHeader, {
+      year: 2026,
+      availableYears: [2026, 2025],
+      mode: 'explorer',
+      muted: false,
+      hasData: true,
+    }),
+  );
+  assert.doesNotMatch(multiple, /2026 Recap/);
+  assert.match(multiple, /rc-year-pill__label">2026</);
+});
+
+test('Recap mobile layout contains pills and fits cards in the phone width', () => {
+  const galaxyCss = readFileSync(uiPath('src/recap/explorer/recap-galaxy.css'), 'utf8');
+  const tabs = galaxyCss.match(/\.rc-explorer__tabs\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(tabs, /flex-wrap:\s*nowrap\s*;/);
+  assert.match(tabs, /overflow-x:\s*auto\s*;/);
+  const chips = galaxyCss.match(/\.rc-galaxy-chips\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(chips, /flex-wrap:\s*nowrap\s*;/);
+  assert.match(chips, /overflow-x:\s*auto\s*;/);
+  assert.match(galaxyCss, /\.rc-explorer__tabs > \*\s*\{[^}]*flex:\s*0 0 auto/);
+  assert.match(galaxyCss, /\.rc-galaxy-chips > \*\s*\{[^}]*flex:\s*0 0 auto/);
+
+  const erasCss = readFileSync(uiPath('src/recap/explorer/recap-eras.css'), 'utf8');
+  const narrow = erasCss.match(/@media \(max-width: 1040px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.match(narrow, /grid-template-columns:\s*minmax\(0,\s*1fr\)/);
+
+  const studioCss = readFileSync(uiPath('src/recap/studio/RecapStudio.css'), 'utf8');
+  const aspects = studioCss.match(/\.rc-studio__aspects\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(aspects, /flex-wrap:\s*nowrap\s*;/);
+  assert.match(aspects, /overflow-x:\s*auto\s*;/);
+  assert.match(
+    studioCss,
+    /html\[data-mobile\]\s+\.rc-studio\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/s,
+  );
+  assert.match(
+    studioCss,
+    /html\[data-mobile\]\s+\.rc-studio__pedestal--portrait4x5\s*\{[^}]*width:\s*min\(100%/s,
+  );
+});
+
 test('Recap CSS respects reduced motion', () => {
   const baseCss = readFileSync(uiPath('src/recap/Recap.css'), 'utf8');
   const storyCss = readFileSync(uiPath('src/recap/story/RecapStory.css'), 'utf8');

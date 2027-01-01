@@ -68,7 +68,12 @@ pub fn register(app: &mut Builder) -> LibrarySlices {
     app.method("ui.library_play_playlist", play::play_playlist);
     app.method("ui.library_more", actions::more_section);
     app.method("ui.library_refresh", actions::refresh);
-    app.method("ui.library_toggle_quick_pin", actions::toggle_quick_pin);
+    if app
+        .state::<crate::capabilities::Capabilities>()
+        .is_none_or(|caps| caps.desktop_layout)
+    {
+        app.method("ui.library_toggle_quick_pin", actions::toggle_quick_pin);
+    }
     app.method("ui.library_reorder", actions::reorder);
     app.method("ui.library_reset_order", actions::reset_order);
     slices

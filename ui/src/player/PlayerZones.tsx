@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useMobileUi, useSlice } from '../core';
 import type { Zone } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { IconButton, NextIcon, PrevIcon } from '../ui';
@@ -92,6 +92,8 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
   surface: PlayerSurface;
   children: ReactNode;
 }) {
+  const caps = useCapabilities();
+  const dragEnabled = caps.desktop_layout;
   const [dragging, setDragging] = useState<string | null>(null);
   const [overZone, setOverZone] = useState<Zone | null>(null);
   const sessionRef = useRef<{
@@ -108,7 +110,7 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
 
   const beginPointerDrag = useCallback(
     (id: string, event: ReactPointerEvent<HTMLElement>) => {
-      if (event.button !== 0) return;
+      if (!dragEnabled || event.button !== 0) return;
       if (shouldIgnoreZoneDragTarget(event.target)) return;
       cleanupRef.current?.();
 
@@ -184,7 +186,7 @@ export const PlayerZoneBoard = memo(function PlayerZoneBoard({
         cleanupRef.current = null;
       };
     },
-    [surface],
+    [surface, dragEnabled],
   );
 
   const value = useMemo(
@@ -207,11 +209,13 @@ export const PlayerZone = memo(function PlayerZone({
   onContextMenu?: MouseEventHandler;
 }) {
   const board = useContext(BoardCtx);
-  const ids = useSlice(
+  const mobile = useMobileUi();
+  const allIds = useSlice(
     'ui.layouts',
     (l) => (surface === 'deck' ? l?.deck.zones[zone] : l?.player.zones[zone]) ?? EMPTY,
     sameIds,
   );
+  const ids = mobile ? allIds.filter((id) => id !== 'volume' && id !== 'mic') : allIds;
 
   const dragging = board?.dragging ?? null;
   if (ids.length === 0 && !dragging) return null;

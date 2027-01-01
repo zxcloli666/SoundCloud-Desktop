@@ -273,6 +273,7 @@ export const RecapStory = memo(function RecapStory({
           <button
             type="button"
             aria-label={t('back')}
+            data-ui="back"
             className="rc-tap rc-tap--prev"
             onClick={tapZone(-1)}
           >

@@ -83,11 +83,12 @@ async fn offline_slices_collections_search_sort_play_and_clear_cache() {
         (
             tb["section"].as_str(),
             tb["likes_count"].as_u64(),
+            tb["downloaded_count"].as_u64(),
             tb["cached_count"].as_u64(),
             tb["playlists_count"].as_u64(),
             tb["playable_count"].as_u64()
         ),
-        (Some("likes"), Some(2), Some(3), Some(1), Some(1))
+        (Some("likes"), Some(2), Some(2), Some(3), Some(1), Some(1))
     );
     let st = slice(&snap, "ui.offline_storage");
     assert_eq!(
@@ -113,6 +114,30 @@ async fn offline_slices_collections_search_sort_play_and_clear_cache() {
         list["items"],
         json!(["soundcloud:tracks:101", "soundcloud:tracks:103"])
     );
+
+    fixture
+        .rpc(
+            &cookie,
+            "ui.offline_set_section",
+            json!({ "section": "downloaded" }),
+        )
+        .await;
+    let downloaded = next_slice(&mut socket, "ui.offline_list").await;
+    let mut downloaded_urns: Vec<String> = downloaded["items"]
+        .as_array()
+        .expect("downloaded items")
+        .iter()
+        .filter_map(|value| value.as_str().map(ToOwned::to_owned))
+        .collect();
+    downloaded_urns.sort();
+    assert_eq!(
+        downloaded_urns,
+        vec![
+            "soundcloud:tracks:101".to_owned(),
+            "soundcloud:tracks:103".to_owned()
+        ]
+    );
+    assert_eq!(downloaded["total"], 2);
 
     fixture
         .rpc(
@@ -275,4 +300,76 @@ async fn hidden_drawing_skips_offline_publishes_and_recovers_once_on_show() {
         got.get("offline_track:soundcloud:tracks:201").copied(),
         None
     );
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn like_auto_downloads_only_new_likes_and_toggle_saves_a_track() {
+    let fixture = common::start().await;
+    let cookie = fixture.login().await;
+    let app = fixture.host.app().clone();
+    let cache = app.state::<Cache>().clone();
+
+    let t1 = sample_track(401, "Already Liked", "Nova", 180_000);
+    let t2 = sample_track(402, "Fresh Like", "Nova", 180_000);
+    let already = t1.urn.clone();
+    let fresh = t2.urn.clone();
+    cache.offline_remember_tracks(vec![t1, t2]);
+
+    let liked = fixture
+        .rpc(
+            &cookie,
+            "ui.like_track",
+            json!({ "urn": already, "on": true }),
+        )
+        .await;
+    assert_eq!(liked, json!(true));
+    assert!(!cache.is_pinned(&already));
+
+    fixture
+        .rpc(
+            &cookie,
+            "settings.desktop_patch",
+            json!({ "auto_download_likes": true }),
+        )
+        .await;
+    tokio::time::sleep(Duration::from_millis(120)).await;
+    assert!(
+        !cache.is_pinned(&already),
+        "turning the setting on must not download existing likes"
+    );
+
+    let liked = fixture
+        .rpc(
+            &cookie,
+            "ui.like_track",
+            json!({ "urn": fresh, "on": true }),
+        )
+        .await;
+    assert_eq!(liked, json!(true));
+    common::eventually("fresh like downloaded in background", || {
+        let app = app.clone();
+        let fresh = fresh.clone();
+        async move {
+            app.store().get(sc_cache::SAVED_KEY).is_some_and(|slice| {
+                slice.value["urns"]
+                    .as_array()
+                    .is_some_and(|urns| urns.iter().any(|urn| urn == fresh.as_str()))
+            })
+        }
+    })
+    .await;
+    assert!(cache.is_pinned(&fresh));
+    assert!(!cache.is_pinned(&already));
+
+    let removed = fixture
+        .rpc(&cookie, "ui.offline_toggle_track", json!({ "urn": fresh }))
+        .await;
+    assert_eq!(removed, json!(false));
+    assert!(!cache.is_pinned(&fresh));
+
+    let saved = fixture
+        .rpc(&cookie, "ui.offline_toggle_track", json!({ "urn": fresh }))
+        .await;
+    assert_eq!(saved, json!(true));
+    assert!(cache.is_pinned(&fresh));
 }

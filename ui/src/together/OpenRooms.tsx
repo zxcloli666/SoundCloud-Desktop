@@ -52,6 +52,7 @@ const OpenRoomsHeader = memo(function OpenRoomsHeader({
           type="button"
           title={t('tgOpenBack')}
           aria-label={t('tgOpenBack')}
+          data-ui="back"
           className="tg-icon-btn"
           onClick={() => void rpc('ui.together_set_view', { view: 'start' }).catch(() => {})}
         >

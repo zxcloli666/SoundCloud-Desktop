@@ -80,7 +80,10 @@ impl Host {
     }
 
     pub fn starts_hidden(&self) -> bool {
-        self.app.state::<AutostartHandle>().starts_hidden() && !self.instance.launched_by_link()
+        self.autostart
+            .as_ref()
+            .is_some_and(AutostartHandle::starts_hidden)
+            && !self.instance.launched_by_link()
     }
 
     pub fn mark_started_hidden(&self, hidden: bool) {
@@ -120,25 +123,27 @@ impl Host {
     }
 
     pub fn tray_events(&self) -> broadcast::Receiver<TrayShellEvent> {
-        self.tray.shell_events()
+        self.tray().shell_events()
     }
 
     pub fn close_decision(&self) -> CloseDecision {
-        self.tray.close_decision()
+        self.tray().close_decision()
     }
 
     pub fn request_close(&self) -> CloseDecision {
-        self.tray.request_close()
+        self.tray().request_close()
     }
 
     pub fn attach_taskbar(&self, hwnd: isize) {
-        self.tray.attach_taskbar(hwnd);
+        self.tray().attach_taskbar(hwnd);
     }
 
     pub async fn flush_stores(&self) {
         let _ = self.app.state::<SettingsHandle>().flush().await;
         let _ = self.app.state::<DesktopSettingsHandle>().flush().await;
-        let _ = self.app.state::<AutostartHandle>().flush().await;
+        if let Some(autostart) = &self.autostart {
+            let _ = autostart.flush().await;
+        }
     }
 
     pub async fn prepare_restart(&self, custom_plan: Option<RestartPlan>) -> io::Result<()> {
@@ -150,14 +155,20 @@ impl Host {
             None => self.boot.restart_plan()?,
         };
         self.boot.spawn_relaunch(&plan)?;
-        self.tray.trigger_action(TrayAction::Quit);
+        if let Some(tray) = &self.tray {
+            tray.trigger_action(TrayAction::Quit);
+        }
         Ok(())
     }
 
     pub fn shutdown_for_exit(&self, hidden: bool) {
         self.themes.shutdown_with_visibility(hidden);
-        self.voice.shutdown();
-        self.tray.shutdown();
+        if let Some(voice) = &self.voice {
+            voice.shutdown();
+        }
+        if let Some(tray) = &self.tray {
+            tray.shutdown();
+        }
         self.instance.shutdown();
     }
 }

@@ -35,9 +35,15 @@ export const Marquee = memo(function Marquee({
       }
     };
 
-    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      measure();
+      return;
+    }
+    // ResizeObserver callbacks run after layout, so reading scrollWidth here
+    // never forces a synchronous style/layout pass on open or track change.
     const ro = new ResizeObserver(measure);
     ro.observe(wrap);
+    ro.observe(track);
     return () => ro.disconnect();
   }, [label, durationSec]);
 

@@ -68,6 +68,7 @@ export const OfflineToolbar = memo(function OfflineToolbar() {
     void rpc('ui.offline_set_query', { query: next }).catch(() => {});
   });
   const likesCount = bar?.likes_count ?? 0;
+  const downloadedCount = bar?.downloaded_count ?? 0;
   const cachedCount = bar?.cached_count ?? 0;
   const playlistsCount = bar?.playlists_count ?? 0;
   const localCount = bar?.local_count ?? 0;
@@ -93,6 +94,7 @@ export const OfflineToolbar = memo(function OfflineToolbar() {
   return (
     <div className="off-bar">
       <div className="off-tabs" role="tablist">
+        {tab('downloaded', t('offDownloadedTitle'), downloadedCount)}
         {tab('likes', t('offLikesTitle'), likesCount)}
         {tab('playlists', t('offPlaylistsTitle'), playlistsCount)}
         {tab('cached', t('offCachedTitle'), cachedCount)}

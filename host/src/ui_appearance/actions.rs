@@ -1,3 +1,4 @@
+use crate::capabilities::Capabilities;
 use sc_app::{App, Builder};
 use sc_rpc::RpcError;
 use scd_boot::RenderModeSetArgs;
@@ -22,25 +23,32 @@ use super::types::{
 use super::wallpaper_search::WallpaperSearchAction;
 
 pub(crate) fn register_methods(app: &mut Builder) {
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     app.method("ui.appearance_open_theme", open_theme)
         .method("ui.appearance_close_theme", close_theme)
-        .method("ui.appearance_wallpaper_download", wallpaper_download)
-        .method("ui.appearance_wallpaper_pick", wallpaper_pick)
-        .method(
-            "ui.appearance_wallpaper_search_action",
-            wallpaper_search_action,
-        )
         .method("ui.appearance_pick_font", pick_font)
         .method("ui.appearance_clear_font_error", clear_font_error)
         .method("ui.appearance_set_custom_font_name", set_custom_font_name)
-        .method("ui.appearance_layout_move", layout_move)
-        .method("ui.appearance_layout_toggle", layout_toggle)
-        .method("ui.appearance_layout_place", layout_place)
-        .method("ui.appearance_layout_reset_group", layout_reset_group)
-        .method("ui.layout_menu_open", layout_menu_open)
-        .method("ui.layout_menu_close", layout_menu_close)
         .method("ui.appearance_render_mode_set", render_mode_set)
         .method("ui.appearance_render_mode_restart", render_mode_restart);
+    if caps.wallpaper {
+        app.method("ui.appearance_wallpaper_download", wallpaper_download)
+            .method("ui.appearance_wallpaper_pick", wallpaper_pick)
+            .method(
+                "ui.appearance_wallpaper_search_action",
+                wallpaper_search_action,
+            );
+    }
+    if caps.desktop_layout {
+        app.method("ui.appearance_layout_move", layout_move)
+            .method("ui.appearance_layout_toggle", layout_toggle)
+            .method("ui.appearance_layout_place", layout_place)
+            .method("ui.appearance_layout_reset_group", layout_reset_group)
+            .method("ui.layout_menu_open", layout_menu_open)
+            .method("ui.layout_menu_close", layout_menu_close);
+    }
 }
 
 async fn open_theme(app: App, args: AppearanceThemeIdArgs) -> Result<(), RpcError> {

@@ -38,7 +38,10 @@ before(async () => {
       enforce: 'pre',
       transform(code, id) {
         if (id.endsWith('/ui/Modal.tsx')) {
-          return code.replace('createPortal(', '((node) => node)(');
+          return code.replace(
+            "import { createPortal } from 'react-dom';",
+            'const createPortal = (node) => node;',
+          );
         }
         return null;
       },

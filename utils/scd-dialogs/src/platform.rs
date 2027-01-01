@@ -1,13 +1,24 @@
-use std::future::Future;
 use std::path::PathBuf;
-use std::pin::Pin;
 
-use rfd::{AsyncFileDialog, FileHandle};
 use sc_app::PickError;
 
-use crate::parent::{RawParent, WindowRunner};
-use crate::spec::{DialogMode, DialogSpec};
+use crate::parent::WindowRunner;
+use crate::spec::DialogSpec;
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use std::future::Future;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use std::pin::Pin;
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use rfd::{AsyncFileDialog, FileHandle};
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use crate::parent::RawParent;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use crate::spec::DialogMode;
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn build_dialog(spec: &DialogSpec, parent: Option<&RawParent>) -> AsyncFileDialog {
     let mut dialog = AsyncFileDialog::new();
     if let Some(title) = &spec.title {
@@ -30,6 +41,7 @@ pub(crate) fn build_dialog(spec: &DialogSpec, parent: Option<&RawParent>) -> Asy
     dialog
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn start_dialog(
     dialog: AsyncFileDialog,
     mode: DialogMode,
@@ -83,6 +95,7 @@ pub(crate) async fn run_native(
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 fn single(handle: Option<FileHandle>) -> Vec<PathBuf> {
     handle
         .into_iter()
@@ -90,6 +103,7 @@ fn single(handle: Option<FileHandle>) -> Vec<PathBuf> {
         .collect()
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 fn many(handles: Option<Vec<FileHandle>>) -> Vec<PathBuf> {
     handles
         .unwrap_or_default()

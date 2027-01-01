@@ -333,3 +333,11 @@ html[data-perf="light"] .ui-card__img {
   color: var(--ui-subtle);
   font-variant-numeric: tabular-nums;
 }
+
+.ui-card__badge .ui-dl-mark {
+  width: 20px;
+  height: 20px;
+  background: rgb(0 0 0 / 0.58);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
+}

@@ -162,3 +162,32 @@
   padding: 12px 20px;
   border-top: 1px solid var(--shell-line);
 }
+
+@media (max-width: 720px) {
+  .ly-qc__head {
+    padding: 12px 14px;
+  }
+
+  .ly-qc__body {
+    grid-template-columns: minmax(0, 1fr);
+    overflow-y: auto;
+    padding: 12px 14px;
+  }
+
+  .ly-qc__lines {
+    max-height: 180px;
+  }
+
+  .ly-qc__stage {
+    padding: 8px;
+  }
+
+  .ly-qc__canvas {
+    max-height: 240px;
+  }
+
+  .ly-qc__foot {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+}

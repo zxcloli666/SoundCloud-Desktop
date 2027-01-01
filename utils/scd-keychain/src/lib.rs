@@ -1,3 +1,5 @@
+#[cfg(target_os = "android")]
+mod android;
 mod config;
 #[cfg(any(target_os = "windows", test))]
 mod cred_move;

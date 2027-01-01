@@ -17,6 +17,7 @@ import {
   RepeatIcon,
   ShuffleIcon,
   useHeartGesture,
+  useLikeToggle,
 } from '../ui';
 import './LyricsControls.css';
 
@@ -55,11 +56,10 @@ const LikeButton = memo(function LikeButton({
   superliked: boolean;
 }) {
   const t = useT();
-  const onTap = useCallback(() => {
-    void rpc('library.like', { urn, on: !liked }).catch(() => {});
-  }, [liked, urn]);
+  const { liked: shownLiked, toggle } = useLikeToggle(urn, liked);
+  const onTap = useCallback(() => toggle(), [toggle]);
   const onSuperlike = useCallback(
-    () => rpc('library.superlike', { urn, on: !superliked }).catch(() => false),
+    () => rpc('ui.superlike_track', { urn, on: !superliked }).catch(() => false),
     [superliked, urn],
   );
   const gesture = useHeartGesture({ superliked, onTap, onSuperlike });
@@ -69,13 +69,13 @@ const LikeButton = memo(function LikeButton({
       type="button"
       data-ui="like-button"
       data-holding={gesture.holding ? 'true' : undefined}
-      aria-pressed={liked || superliked}
-      aria-label={heartLabel(t, liked, superliked)}
-      title={heartTitle(t, liked, superliked)}
-      className={liked || superliked ? 'ly-ctrl__btn is-accent' : 'ly-ctrl__btn'}
+      aria-pressed={shownLiked || superliked}
+      aria-label={heartLabel(t, shownLiked, superliked)}
+      title={heartTitle(t, shownLiked, superliked)}
+      className={shownLiked || superliked ? 'ly-ctrl__btn is-accent' : 'ly-ctrl__btn'}
       {...gesture.handlers}
     >
-      <HoldHeart liked={liked} superliked={superliked} size={19} gesture={gesture} />
+      <HoldHeart liked={shownLiked} superliked={superliked} size={19} gesture={gesture} />
     </button>
   );
 });

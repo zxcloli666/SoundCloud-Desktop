@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc } from '../core';
+import { rpc, useMobileUi } from '../core';
 import type { ChatConv } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { navigate } from '../router';
@@ -37,6 +37,7 @@ export const RowContextMenu = memo(function RowContextMenu({
   onClose: () => void;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   const moveToDock = useMoveToDock();
   if (!state) return null;
   const c = state.conv;
@@ -72,14 +73,16 @@ export const RowContextMenu = memo(function RowContextMenu({
       onClose={onClose}
     >
       {variant === 'page' ? (
-        <MenuItem
-          icon={<MiniPlayerIcon size={14} />}
-          label={t('chMenuOpenDock')}
-          onClick={() => {
-            onClose();
-            moveToDock(c.id);
-          }}
-        />
+        !mobile && (
+          <MenuItem
+            icon={<MiniPlayerIcon size={14} />}
+            label={t('chMenuOpenDock')}
+            onClick={() => {
+              onClose();
+              moveToDock(c.id);
+            }}
+          />
+        )
       ) : (
         <MenuItem
           icon={<FullscreenIcon size={14} />}

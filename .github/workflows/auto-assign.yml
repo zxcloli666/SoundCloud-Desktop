@@ -6,6 +6,7 @@ on:
     types: [ opened ]
 jobs:
   run:
+    if: github.repository_owner == 'zxcloli666'
     runs-on: ubuntu-latest
     permissions:
       issues: write

@@ -53,6 +53,7 @@ export const LinkOpen = memo(function LinkOpen() {
             variant="ghost"
             size="md"
             icon={<ArrowLeftIcon size={14} />}
+            data-ui="back"
             onClick={() => void rpc('ui.search_clear_link').catch(() => {})}
           >
             {t('back')}

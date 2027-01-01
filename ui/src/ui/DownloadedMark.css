@@ -1,0 +1,15 @@
+.ui-dl-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: rgb(var(--ok) / 0.16);
+  color: rgb(var(--ok));
+}
+
+.ui-dl-mark svg {
+  display: block;
+}

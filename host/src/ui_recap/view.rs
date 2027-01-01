@@ -25,10 +25,13 @@ pub(super) fn sync_locked(g: &State, app: &App) {
     } else {
         g.index.min(state.acts.len() - 1)
     };
+    let mobile = !app
+        .state::<crate::capabilities::Capabilities>()
+        .desktop_layout;
     let share_text = state
         .data
         .as_ref()
-        .map(format_share_text)
+        .map(|data| format_share_text(data, mobile))
         .unwrap_or_default();
 
     let view = RecapView {
@@ -63,22 +66,21 @@ pub(super) fn read_recap_state(app: &App) -> RecapState {
         .unwrap_or_default()
 }
 
-fn format_share_text(data: &RecapData) -> String {
+fn format_share_text(data: &RecapData, mobile: bool) -> String {
+    let brand = if mobile {
+        "SoundCloud"
+    } else {
+        "SoundCloud Desktop"
+    };
     let mut lines = vec![
-        format!(
-            "SoundCloud Desktop {} Recap [{}]",
-            data.year, data.archetype.dna_code
-        ),
+        format!("{brand} {} Recap [{}]", data.year, data.archetype.dna_code),
         format!(
             "{} min · {} plays · {} artists",
             data.totals.minutes, data.totals.plays, data.totals.unique_artists
         ),
     ];
     if let Some(pct) = data.totals.top_listener_pct {
-        lines.push(format!(
-            "Top {}% of SoundCloud Desktop listeners",
-            format_pct(pct)
-        ));
+        lines.push(format!("Top {}% of {brand} listeners", format_pct(pct)));
     }
     if let Some(artist) = data.top_artists.first() {
         let mut line = format!("Top artist: {}", artist.name);

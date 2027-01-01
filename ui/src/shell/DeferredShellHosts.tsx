@@ -1,5 +1,7 @@
 import { memo } from 'react';
 import { SessionRecoveryModal } from '../auth/SessionRecoveryModal';
+import { ChatHosts } from '../chat/ChatHosts';
+import { useCapabilities, useMobileUi } from '../core';
 import { ProfileScope } from '../core/profile';
 import { HostStatusBanner, HostStatusModal } from '../host-status';
 import { ImportHost } from '../import';
@@ -32,8 +34,11 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
   loggedInShell: boolean;
   authenticated: boolean;
 }) {
+  const caps = useCapabilities();
+  const mobile = useMobileUi();
   return (
     <>
+      {loggedInShell && mobile && caps.chats && <ChatHosts />}
       {loggedInShell && (
         <>
           <ProfileScope id="lyrics-panel">
@@ -46,37 +51,43 @@ export const DeferredShellHosts = memo(function DeferredShellHosts({
           <SelectionBar />
           <TrackContextMenuHost />
           <CoverLightboxHost />
-          <ProfileScope id="layout-context-menu">
-            <LayoutContextMenuHost />
-          </ProfileScope>
+          {caps.desktop_layout && (
+            <ProfileScope id="layout-context-menu">
+              <LayoutContextMenuHost />
+            </ProfileScope>
+          )}
           <ThemeTryBar />
-          <KeybindingsModal />
+          {caps.hotkeys && <KeybindingsModal />}
           <PlaylistPickerModal />
           <ProfileScope id="superlike-limit">
             <SuperlikeLimitHost />
           </ProfileScope>
           <SoundConsole />
-          <TogetherHost />
-          <VoiceHost />
-          <ProfileScope id="recognize-modal">
-            <RecognizeModal />
-          </ProfileScope>
+          {caps.rooms && <TogetherHost />}
+          {caps.voice && <VoiceHost />}
+          {caps.recognize && (
+            <ProfileScope id="recognize-modal">
+              <RecognizeModal />
+            </ProfileScope>
+          )}
           <MobileLinkHost />
-          <MobileSyncBanner />
+          {caps.mobile_sync && <MobileSyncBanner />}
           <DropImportOverlay />
-          <ProfileScope id="star-moments">
-            <StarMomentsHost />
-          </ProfileScope>
+          {caps.payments && (
+            <ProfileScope id="star-moments">
+              <StarMomentsHost />
+            </ProfileScope>
+          )}
           <ImportHost />
           <UploadTrackDialog />
           <SoundCloudMergeDialog />
           {authenticated && <NewsToast />}
         </>
       )}
-      <ClosePromptModal />
+      {caps.tray && <ClosePromptModal />}
       <OpenerOfferModal />
       <SessionRecoveryModal />
-      <UpdateChecker />
+      {caps.updater && <UpdateChecker />}
       <HostStatusModal />
       <ProfileScope id="host-banner">
         <HostStatusBanner />

@@ -45,7 +45,7 @@ impl ThemesManager {
         let Some(theme) = self.doc.read(|d| d.installed.get(id).cloned()) else {
             return Err("theme not installed".to_owned());
         };
-        self.cancel_trial_task();
+        self.clear_trial();
         self.cancel_settle_task();
         let _ = self.sentinel.write_applying(id, &theme.current.hash);
         {

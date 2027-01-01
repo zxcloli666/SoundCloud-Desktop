@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { ChatToast as ChatToastItem } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
@@ -87,6 +87,7 @@ const ChatToastCard = memo(function ChatToastCard({
   onOpen: (convId: string) => void;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   const moveToDock = useMoveToDock();
   const conv = useSlice(`chat_conv:${item.conv}`, (c) => c);
   const replying = useSlice('ui.chat_toasts', (st) => st?.replying_conv === item.conv);
@@ -200,17 +201,19 @@ const ChatToastCard = memo(function ChatToastCard({
               <ReplyIcon size={12} />
               {t('chNotifReply')}
             </button>
-            <button
-              type="button"
-              className="ch-toast__act"
-              onClick={() => {
-                moveToDock(item.conv);
-                close();
-              }}
-            >
-              <MiniPlayerIcon size={12} />
-              {t('chNotifOpenDock')}
-            </button>
+            {!mobile && (
+              <button
+                type="button"
+                className="ch-toast__act"
+                onClick={() => {
+                  moveToDock(item.conv);
+                  close();
+                }}
+              >
+                <MiniPlayerIcon size={12} />
+                {t('chNotifOpenDock')}
+              </button>
+            )}
             <button
               type="button"
               className="ch-toast__act"

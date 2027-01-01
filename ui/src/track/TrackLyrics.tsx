@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useMobileUi, useSlice } from '../core';
 import type { TrackLyricsTab } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import {
@@ -24,6 +24,8 @@ import './TrackLyrics.css';
 
 export const TrackLyricsSection = memo(function TrackLyricsSection() {
   const t = useT();
+  const caps = useCapabilities();
+  const mobile = useMobileUi();
   const view = useSlice('ui.track_lyrics', (v) => v);
   const urn = view?.urn ?? '';
   const open = view?.open ?? false;
@@ -72,7 +74,7 @@ export const TrackLyricsSection = memo(function TrackLyricsSection() {
         />
 
         <div className="tr-lyrics__tools">
-          {tab === 'lyrics' && entry && (
+          {tab === 'lyrics' && entry && caps.lyrics_align && !mobile && (
             <LyricsAlignButton urn={urn} entry={entry} variant="compact" />
           )}
           {tab === 'lyrics' && entry?.own && (

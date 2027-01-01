@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useCapabilities } from '../../core';
 import type { BackdropLock, BackdropProblemView, BackdropScene } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { navigate } from '../../router';
@@ -46,6 +47,7 @@ function ProblemBar({
   onStar: () => void;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const timeText = formatClockSeconds(problem.left_s);
   const action =
     problem.fix === 'retry' || (problem.fix === 'wait' && problem.left_s === 0)
@@ -69,7 +71,7 @@ function ProblemBar({
       {problem.fix === 'wait' && problem.left_s > 0 && !problem.time_in_text && (
         <span className="ch-bg-bar__time">{timeText}</span>
       )}
-      {problem.fix === 'star' && (
+      {problem.fix === 'star' && caps.payments && (
         <Button
           variant="primary"
           size="sm"
@@ -117,6 +119,7 @@ export const PickerFooter = memo(function PickerFooter({
   onStar: () => void;
 }) {
   const t = useT();
+  const caps = useCapabilities();
 
   if (lock === 'role' || lock === 'pending') {
     return (
@@ -156,16 +159,18 @@ export const PickerFooter = memo(function PickerFooter({
           <p className="ch-bg-lock__title">{t(copy.title)}</p>
           <p className="ch-bg-lock__body">{t(copy.body)}</p>
         </div>
-        <Button
-          variant="primary"
-          size="sm"
-          onClick={() => {
-            onStar();
-            navigate('/star');
-          }}
-        >
-          STAR
-        </Button>
+        {caps.payments && (
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              onStar();
+              navigate('/star');
+            }}
+          >
+            STAR
+          </Button>
+        )}
       </div>
     );
   }

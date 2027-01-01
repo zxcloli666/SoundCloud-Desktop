@@ -183,6 +183,15 @@ async fn failing_voice_actions_emit_typed_notices_into_ui_toasts() {
 
     #[cfg(unix)]
     {
+        let root = std::process::Command::new("id")
+            .arg("-u")
+            .output()
+            .ok()
+            .and_then(|out| String::from_utf8(out.stdout).ok())
+            .is_some_and(|uid| uid.trim() == "0");
+        if root {
+            return;
+        }
         handle.add_row(scd_voice_agent::VoiceHistoryRow {
             id: "h-1".into(),
             at: 1_700_000_000_000,

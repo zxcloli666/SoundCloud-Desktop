@@ -6,6 +6,7 @@ export const libraryKo: LibraryMessages = {
   libGreetDay: '좋은 오후예요, {name}',
   libGreetEvening: '좋은 저녁이에요, {name}',
   libPlayYourSound: '내 사운드 재생',
+  libLikesMinutes: '좋아요 {likes}개 · 약 {minutes}분',
   libSoundprint: '사운드프린트',
   libFreshTitle: '팔로우한 아티스트 신곡',
   libFreshNew: '신곡',

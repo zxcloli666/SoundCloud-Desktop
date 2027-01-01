@@ -1,6 +1,5 @@
 import type { BackdropTone } from '../../core/gen/rpc';
 import { startVisibleRaf } from '../../core/visibility';
-import { grainTile } from './grain';
 
 const SWEEP_MS = 18_000;
 const SWEEP_TRAVEL = 0.62;
@@ -9,14 +8,12 @@ const DRIFT_Y_MS = 61_000;
 const STILL_T = 7_300;
 
 const SHEEN: Record<BackdropTone, number> = { dark: 0.075, light: 0.22 };
-const GRAIN: Record<BackdropTone, number> = { dark: 0.16, light: 0.1 };
 
 export interface MotionTarget {
   canvas: HTMLCanvasElement;
   image: HTMLElement;
   tone: BackdropTone;
   scale: number;
-  pattern: CanvasPattern | null;
 }
 
 function sweepAt(t: number): number | null {
@@ -53,33 +50,28 @@ function sweep(
   context.fillRect(0, 0, width, height);
 }
 
-function grain(context: CanvasRenderingContext2D, target: MotionTarget): void {
-  const { width, height } = target.canvas;
-  target.pattern ??= context.createPattern(grainTile(), 'repeat');
-  const pattern = target.pattern;
-  if (!pattern) return;
-  const ox = Math.floor(Math.random() * 96);
-  const oy = Math.floor(Math.random() * 96);
-  context.save();
-  context.globalAlpha = GRAIN[target.tone];
-  context.translate(-ox, -oy);
-  context.fillStyle = pattern;
-  context.fillRect(0, 0, width + ox, height + oy);
-  context.restore();
+function paintCanvas(
+  context: CanvasRenderingContext2D,
+  canvas: HTMLCanvasElement,
+  tone: BackdropTone,
+  t: number,
+): void {
+  context.clearRect(0, 0, canvas.width, canvas.height);
+  sweep(context, canvas.width, canvas.height, t, tone);
 }
 
 export function paintMotion(target: MotionTarget, t: number): void {
-  const { canvas, image, tone } = target;
-  const context = canvas.getContext('2d');
+  drift(target.image, t);
+  const context = target.canvas.getContext('2d');
   if (!context) return;
-  drift(image, t);
-  context.clearRect(0, 0, canvas.width, canvas.height);
-  sweep(context, canvas.width, canvas.height, t, tone);
-  grain(context, target);
+  paintCanvas(context, target.canvas, target.tone, t);
 }
 
 export function paintStill(target: MotionTarget): void {
-  paintMotion(target, STILL_T);
+  drift(target.image, STILL_T);
+  const context = target.canvas.getContext('2d');
+  if (!context) return;
+  paintCanvas(context, target.canvas, target.tone, STILL_T);
 }
 
 export function fitCanvas(target: MotionTarget): boolean {
@@ -94,10 +86,25 @@ export function fitCanvas(target: MotionTarget): boolean {
 
 export function runMotion(target: MotionTarget, fps: number): () => void {
   const step = 1000 / fps;
+  const context = target.canvas.getContext('2d');
   let last = 0;
-  return startVisibleRaf((now) => {
-    if (now - last < step - 2) return;
-    last = last === 0 ? now : now - ((now - last) % step);
-    paintMotion(target, now);
-  });
+  let sweepVisible: boolean | null = null;
+  return startVisibleRaf(
+    (now) => {
+      if (now - last < step - 2) return;
+      last = last === 0 ? now : now - ((now - last) % step);
+      drift(target.image, now);
+      if (!context) return;
+      const active = sweepAt(now) !== null;
+      if (!active && sweepVisible === false) return;
+      paintCanvas(context, target.canvas, target.tone, now);
+      sweepVisible = active;
+    },
+    {
+      onShow: () => {
+        last = 0;
+        sweepVisible = null;
+      },
+    },
+  );
 }

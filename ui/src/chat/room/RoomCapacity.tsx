@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { useSlice } from '../../core';
+import { useCapabilities, useSlice } from '../../core';
 import { useLang, useT } from '../../i18n';
 import { navigate } from '../../router';
 import { Button, PauseIcon, ShieldIcon, StarIcon, UsersIcon, usePerfGates } from '../../ui';
@@ -54,6 +54,7 @@ export const SeatStrip = memo(function SeatStrip({
 
 export const RoomCapacity = memo(function RoomCapacity() {
   const t = useT();
+  const caps = useCapabilities();
   const lang = useLang();
   const closePop = useRoomPopoverClose();
   const m = useSlice('ui.chat_room_members', (s) => s);
@@ -93,7 +94,7 @@ export const RoomCapacity = memo(function RoomCapacity() {
 
       <SeatStrip members={m.member_count} capacity={m.capacity} preview={preview} />
 
-      {preview !== null && (
+      {preview !== null && caps.payments && (
         <div className="ch-rm-cap__star">
           {m.star_state === 'free' ? (
             <>

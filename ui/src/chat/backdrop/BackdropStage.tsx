@@ -4,6 +4,7 @@ import type { BackdropLuminance, BackdropTone } from '../../core/gen/rpc';
 import { ProfileScope } from '../../core/profile';
 import { useReducedMotion } from '../../ui';
 import { BlurImage } from '../media/BlurImage';
+import { grainDataUrl } from './grain';
 import { fitCanvas, type MotionTarget, paintStill, runMotion } from './motion';
 import { scrimAlpha, useSchemeTokens } from './scrim';
 
@@ -75,7 +76,6 @@ const MotionCanvas = memo(function MotionCanvas({
       image,
       tone,
       scale: CANVAS_SCALE,
-      pattern: null,
     };
     fitCanvas(target);
     if (mode === 'still') paintStill(target);
@@ -108,6 +108,7 @@ export const BackdropStage = memo(function BackdropStage({
   const [readySrc, setReadySrc] = useState<string | null>(null);
   const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
   const ready = readySrc === src && brokenSrc !== src;
+  const grainUrl = useMemo(() => (motion && ready ? grainDataUrl() : null), [motion, ready]);
 
   const onImgRef = useCallback(
     (el: HTMLImageElement | null) => {
@@ -139,6 +140,14 @@ export const BackdropStage = memo(function BackdropStage({
         )}
         {motion && ready && image && (
           <MotionCanvas image={image} tone={motion} motionFps={motionFps} held={held} />
+        )}
+        {grainUrl && (
+          <div
+            className="ch-bg-stage__grain"
+            data-tone={motion}
+            style={{ backgroundImage: `url(${grainUrl})` }}
+            aria-hidden="true"
+          />
         )}
         <Scrim light={light} />
       </div>

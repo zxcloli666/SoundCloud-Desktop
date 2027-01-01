@@ -1,0 +1,98 @@
+.m-tabbar {
+  position: relative;
+  z-index: 40;
+  flex-shrink: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  gap: 2px;
+  height: 56px;
+  margin: 0 10px 10px;
+  padding: 4px 6px;
+  border: 1px solid var(--shell-line-hi);
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--shell-side-solid) 96%, transparent);
+  backdrop-filter: blur(var(--glass-blur-soft));
+  box-shadow: 0 12px 32px -14px rgb(var(--shade) / calc(0.5 * var(--shade-alpha)));
+  user-select: none;
+}
+
+html[data-perf="light"] .m-tabbar {
+  backdrop-filter: none;
+  background: rgb(var(--surface));
+}
+
+.m-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  color: rgb(var(--ink) / 0.5);
+  text-decoration: none;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    color 140ms var(--ease-apple),
+    background-color 140ms var(--ease-apple);
+}
+
+.m-tab:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -2px;
+}
+
+.m-tab[aria-current="page"] {
+  color: rgb(var(--ink));
+  background: rgb(var(--ink) / 0.06);
+}
+
+.m-tab[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  border-radius: 0 0 999px 999px;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+}
+
+.m-tab__icon {
+  position: relative;
+  display: inline-flex;
+}
+
+.m-tab__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-tab__badge {
+  position: absolute;
+  top: -5px;
+  left: calc(50% + 5px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 2px solid rgb(var(--surface));
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}

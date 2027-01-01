@@ -1,8 +1,7 @@
 use std::time::Duration;
 
 use sc_app::{App, PickText};
-use sc_cache::{Cache, Priority};
-use sc_library::{Library, ListKey, TrackDetails};
+use sc_library::{Library, LibraryToggle, ListKey, TrackDetails};
 use sc_lyrics::Lyrics;
 use sc_player::Player;
 use sc_rpc::RpcError;
@@ -15,7 +14,6 @@ use super::args::{
 use super::build_hero::read_track;
 use super::controller::TrackController;
 use super::watch::Dirty;
-use crate::track_ask::track_ask;
 use crate::ui_collection::bulk::schedule_hover;
 
 const HOVER_DELAY: Duration = Duration::from_millis(120);
@@ -63,7 +61,7 @@ pub async fn toggle_like(app: App, _: ()) -> Result<bool, RpcError> {
     };
     let library = app.state::<Library>().clone();
     let liked = library.reaction(&urn).liked;
-    Ok(library.like(&urn, !liked).await)
+    Ok(crate::track_download::like_track(&app, &urn, !liked).await)
 }
 
 pub async fn toggle_superlike(app: App, _: ()) -> Result<bool, RpcError> {
@@ -72,7 +70,15 @@ pub async fn toggle_superlike(app: App, _: ()) -> Result<bool, RpcError> {
     };
     let library = app.state::<Library>().clone();
     let on = !library.reaction(&urn).superliked;
-    Ok(library.superlike(&urn, on).await)
+    Ok(crate::track_download::superlike_track(&app, &urn, on).await)
+}
+
+pub async fn like_track(app: App, args: LibraryToggle) -> Result<bool, RpcError> {
+    Ok(crate::track_download::like_track(&app, &args.urn, args.on).await)
+}
+
+pub async fn superlike_track(app: App, args: LibraryToggle) -> Result<bool, RpcError> {
+    Ok(crate::track_download::superlike_track(&app, &args.urn, args.on).await)
 }
 
 pub async fn play_next(app: App, _: ()) -> Result<bool, RpcError> {
@@ -90,18 +96,9 @@ pub async fn save_offline(app: App, _: ()) -> Result<bool, RpcError> {
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(false);
     };
-    let cache = app.state::<Cache>().clone();
-    if cache.is_pinned(&urn) {
-        cache.remove_cached(&urn);
-        return Ok(false);
-    }
-    let Some(track) = read_track(app.store(), &urn) else {
-        return Ok(false);
-    };
-    let ask = track_ask(&track);
-    let req = cache.request_for(&urn, &ask, Priority::Playback, true);
-    cache.offline_remember_tracks(vec![track]);
-    Ok(cache.save_offline(req, false).await.is_ok())
+    Ok(crate::track_download::TrackDownloader::from_app(&app)
+        .toggle(&urn)
+        .await)
 }
 
 pub async fn download(
@@ -111,14 +108,38 @@ pub async fn download(
     let Some(urn) = app.state::<TrackController>().current_urn() else {
         return Ok(false);
     };
-    let text = PickText {
-        title: Some("Save track".to_owned()),
-        label: Some("Audio".to_owned()),
-    };
-    app.state::<Library>()
-        .save_track_pick(&urn, args.and_then(|a| a.effects), text)
-        .await
-        .map(|saved| saved.is_some())
+    #[cfg(target_os = "android")]
+    {
+        let _ = args;
+        let downloader = crate::track_download::TrackDownloader::from_app(&app);
+        let download_urn = urn.clone();
+        let already_saved = downloader.is_saved(&urn);
+        let app_bg = app.clone();
+        let runtime = app.runtime().clone();
+        runtime.spawn(async move {
+            let saved = downloader.save(&download_urn).await;
+            if saved {
+                crate::ui_shell::push_toast(
+                    &app_bg,
+                    crate::ui_shell::ToastTone::Ok,
+                    "menu.downloaded",
+                    None,
+                );
+            }
+        });
+        Ok(!already_saved)
+    }
+    #[cfg(not(target_os = "android"))]
+    {
+        let text = PickText {
+            title: Some("Save track".to_owned()),
+            label: Some("Audio".to_owned()),
+        };
+        app.state::<Library>()
+            .save_track_pick(&urn, args.and_then(|a| a.effects), text)
+            .await
+            .map(|saved| saved.is_some())
+    }
 }
 
 pub async fn download_cover(app: App, _: ()) -> Result<bool, RpcError> {

@@ -81,6 +81,27 @@
   padding-bottom: var(--dock-height);
 }
 
+.mo-filters {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px 12px;
+}
+
+/* Mobile: no heading, filters sit under the stage, dock space is reserved by the page */
+
+html[data-mobile] .mo-page {
+  padding-bottom: calc(var(--mobile-tabbar-height, 56px) + 14px);
+}
+
+html[data-mobile] .sh-main.is-moments .mo-body {
+  padding-bottom: 0;
+}
+
 .mo-loading,
 .mo-empty {
   display: flex;
@@ -133,7 +154,7 @@
   .mo-loading {
     flex-direction: column;
     gap: 18px;
-    padding: 12px 20px 48px;
+    padding: 16px 20px;
   }
 
   .mo-loading__art {
@@ -141,6 +162,7 @@
   }
 
   .mo-loading__copy {
+    flex: 0 0 auto;
     width: 100%;
     max-width: 360px;
     align-items: center;

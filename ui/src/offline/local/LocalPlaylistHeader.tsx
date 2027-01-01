@@ -48,7 +48,13 @@ export const LocalPlaylistHeader = memo(function LocalPlaylistHeader({
 
   return (
     <div className="off-chead">
-      <button type="button" onClick={onBack} aria-label={t('back')} className="off-chead__back">
+      <button
+        type="button"
+        onClick={onBack}
+        aria-label={t('back')}
+        data-ui="back"
+        className="off-chead__back"
+      >
         <ChevronLeftIcon size={18} />
       </button>
       <LocalPlaylistCover covers={playlist.covers} variant="head" />

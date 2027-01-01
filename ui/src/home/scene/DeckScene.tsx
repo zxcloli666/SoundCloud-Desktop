@@ -1,7 +1,8 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { usePageVisible, useSlice } from '../../core';
 import type { DeckSceneView } from '../../core/gen/rpc';
-import { useReducedMotion } from '../../ui';
+import { useMobilePlayerOpen } from '../../player/mobilePlayerOpen';
+import { usePerfGates } from '../../ui';
 import type { SceneColors } from './ambientMatter';
 import { SceneCanvas } from './SceneCanvas';
 import { createScrollPause } from './sceneLoop';
@@ -20,11 +21,25 @@ function sameDeckScene(a: DeckSceneView | undefined, b: DeckSceneView | undefine
   );
 }
 
-export const DeckScene = memo(function DeckScene() {
+export const DeckScene = memo(function DeckScene({
+  paused = false,
+  pauseForMobilePlayer = false,
+  canvas = true,
+  maxLongSide,
+  minFrameMs,
+}: {
+  paused?: boolean;
+  pauseForMobilePlayer?: boolean;
+  /** Render only the CSS scene wash (no WebGL context). */
+  canvas?: boolean;
+  maxLongSide?: number;
+  minFrameMs?: number;
+}) {
   const ref = useRef<HTMLDivElement | null>(null);
   const scrollPauseRef = useRef(createScrollPause());
   const visible = usePageVisible();
-  const reduced = useReducedMotion();
+  const mobilePlayerOpen = useMobilePlayerOpen();
+  const { canvasAllowed } = usePerfGates();
   const scene = useSlice('ui.scene_deck', (s) => s, sameDeckScene);
   const settleMsRef = useRef(scene?.motion.scroll_settle_ms ?? 110);
   settleMsRef.current = scene?.motion.scroll_settle_ms ?? 110;
@@ -59,22 +74,39 @@ export const DeckScene = memo(function DeckScene() {
     }
   }, [scene?.css_a, scene?.css_b]);
 
+  const sceneMotion = useMemo(() => {
+    const motion = scene?.motion;
+    if (!motion || (maxLongSide == null && minFrameMs == null)) return motion;
+    return {
+      ...motion,
+      long_side: maxLongSide == null ? motion.long_side : Math.min(motion.long_side, maxLongSide),
+      frame_ms: minFrameMs == null ? motion.frame_ms : Math.max(motion.frame_ms, minFrameMs),
+    };
+  }, [scene?.motion, maxLongSide, minFrameMs]);
   const colors = scene?.colors as SceneColors | null | undefined;
-  const live = Boolean(scene?.live && !reduced && colors);
-  const running = Boolean(live && scene?.animate && visible);
+  const live = Boolean(scene?.live && canvasAllowed && colors);
+  const washLive = canvas ? live : Boolean(scene?.live && colors);
+  const running = Boolean(
+    canvas &&
+      live &&
+      scene?.animate &&
+      visible &&
+      !paused &&
+      !(pauseForMobilePlayer && mobilePlayerOpen),
+  );
 
   return (
     <div
       ref={ref}
       aria-hidden="true"
       data-ui="deck-scene"
-      data-live={live ? 'true' : 'false'}
+      data-live={washLive ? 'true' : 'false'}
       className="deck-scene"
     >
-      {live && colors && scene && (
+      {canvas && live && colors && scene && sceneMotion && (
         <SceneCanvas
           colors={colors}
-          motion={scene.motion}
+          motion={sceneMotion}
           running={running}
           scrollPause={scrollPauseRef.current}
         />

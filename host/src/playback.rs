@@ -51,11 +51,16 @@ pub struct Registered {
 pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, StartError> {
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
+    #[cfg(target_os = "android")]
+    pin_mobile_volume(&player, app);
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
+    #[cfg(not(target_os = "android"))]
     if playback.ffmpeg {
         let ffmpeg = transcoder.clone();
         app.runtime().spawn(async move { ffmpeg.acquire().await });
     }
+    #[cfg(target_os = "android")]
+    let _ = playback.ffmpeg;
     let cache = sc_cache::register(
         app,
         Deps {
@@ -154,4 +159,26 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, Sta
         local,
         audio: engine,
     })
+}
+
+#[cfg(target_os = "android")]
+fn pin_mobile_volume(player: &Player, app: &mut Builder) {
+    const MOBILE_VOLUME: f64 = 100.0;
+    player.set_volume(MOBILE_VOLUME);
+    let watched = player.clone();
+    let mut events = player.subscribe();
+    app.runtime().spawn(async move {
+        loop {
+            match events.recv().await {
+                Ok(sc_player::PlayerEvent::Volume(volume))
+                    if f64::from(volume) != MOBILE_VOLUME =>
+                {
+                    watched.set_volume(MOBILE_VOLUME);
+                }
+                Ok(_) => {}
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
+            }
+        }
+    });
 }

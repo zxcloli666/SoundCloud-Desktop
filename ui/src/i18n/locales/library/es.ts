@@ -6,6 +6,7 @@ export const libraryEs: LibraryMessages = {
   libGreetDay: 'Buenas tardes, {name}',
   libGreetEvening: 'Buenas noches, {name}',
   libPlayYourSound: 'Reproducir tu sonido',
+  libLikesMinutes: '{likes} me gusta · ~{minutes} minutos',
   libSoundprint: 'Huella sonora',
   libFreshTitle: 'Novedades de tus seguidos',
   libFreshNew: 'Nuevo',

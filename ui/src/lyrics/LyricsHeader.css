@@ -8,6 +8,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: 8px;
   padding: 0 20px;
 }
 
@@ -80,4 +81,31 @@
 .ly-glass-btn:hover {
   color: rgb(var(--ink));
   background: rgb(var(--ink) / 0.14);
+}
+
+.ly-head.is-mobile {
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 8px;
+}
+
+.ly-head.is-mobile .ly-head__tabs {
+  gap: 2px;
+  padding: 2px;
+}
+
+.ly-head.is-mobile .ly-head__tab {
+  padding: 6px 9px;
+  font-size: 11.5px;
+}
+
+.ly-head.is-mobile .ly-head__cluster {
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ly-head.is-mobile .ly-glass-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
 }

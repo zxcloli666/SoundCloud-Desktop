@@ -18,6 +18,7 @@ test('StationList shows empty state with refresh action instead of infinite skel
         export const state = { wave: null, calls: [] };
         export const rpc = async (...args) => { state.calls.push(args); };
         export const useSlice = (_, pick) => pick(state.wave);
+        export const useMobileUi = () => false;
         export const useT = () => (k) => k;
         export const StationTrackRow = 'li';
       `;

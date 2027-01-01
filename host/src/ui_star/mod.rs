@@ -12,6 +12,7 @@ use serde::{Deserialize, Serialize};
 use tokio::task::AbortHandle;
 use ts_rs::TS;
 
+use crate::capabilities::Capabilities;
 use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
 
@@ -164,20 +165,26 @@ fn read_brief(store: &Store, urn: &str) -> Option<StarUserBrief> {
 }
 
 pub fn register(app: &mut Builder) -> Slice<StarUsersView> {
+    let payments = app.state::<Capabilities>().is_none_or(|caps| caps.payments);
     let slice = app.slice(UI_STAR_USERS_KEY, StarUsersView::default());
     app.provide(StarController::new());
-    app.method(
-        "ui.star_mount",
-        |app: App, args: StarMountArgs| async move {
-            app.state::<StarController>()
-                .set_mounted(&app, args.mounted);
-            Ok::<_, RpcError>(())
-        },
-    );
+    if payments {
+        app.method(
+            "ui.star_mount",
+            |app: App, args: StarMountArgs| async move {
+                app.state::<StarController>()
+                    .set_mounted(&app, args.mounted);
+                Ok::<_, RpcError>(())
+            },
+        );
+    }
     slice
 }
 
 pub fn bind(app: &App, slice: Slice<StarUsersView>) -> Vec<AbortHandle> {
+    if !app.state::<Capabilities>().payments {
+        return Vec::new();
+    }
     let ref_task = ref_link::bind(app);
     let app = app.clone();
     let rt = app.runtime().clone();

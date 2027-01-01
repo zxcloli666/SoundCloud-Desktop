@@ -24,6 +24,7 @@ mod menu_build;
 mod menu_diff;
 mod menu_panel;
 pub mod menu_placement;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 mod muda_menu;
 pub mod native_menu;
 mod platform;

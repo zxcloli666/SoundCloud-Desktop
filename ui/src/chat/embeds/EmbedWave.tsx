@@ -63,13 +63,15 @@ export const EmbedWave = memo(function EmbedWave({
       return;
     }
     const release = socket.hold('player.clock');
-    const unlisten = store.listen('player.clock', paint);
+    const unlisten = store.listen('player.clock', () => {
+      if (!playing) paint();
+    });
     paint();
     return () => {
       unlisten();
       release();
     };
-  }, [paint, active]);
+  }, [paint, active, playing]);
 
   useVisibleRaf(active && playing, paint);
 

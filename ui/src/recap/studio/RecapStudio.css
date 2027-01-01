@@ -4,9 +4,12 @@
   gap: 20px;
   align-items: start;
   flex: 1;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-studio__stage {
+  min-width: 0;
   min-height: 540px;
   border-radius: 22px;
   border: 1px solid var(--rc-line-2);
@@ -16,6 +19,7 @@
   align-items: center;
   justify-content: center;
   padding: 28px;
+  overflow: hidden;
 }
 
 .rc-studio__pedestal {
@@ -61,6 +65,7 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
 }
 
 .rc-studio__list {
@@ -95,8 +100,22 @@
 
 .rc-studio__aspects {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.rc-studio__aspects::-webkit-scrollbar {
+  display: none;
+}
+
+.rc-studio__aspects > * {
+  flex: 0 0 auto;
 }
 
 .rc-studio__actions {
@@ -107,6 +126,55 @@
 
 @media (max-width: 1080px) {
   .rc-studio {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+html[data-mobile] .rc-studio {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+html[data-mobile] .rc-studio__stage {
+  min-height: 0;
+  padding: 12px;
+  border-radius: 18px;
+}
+
+html[data-mobile] .rc-studio__pedestal {
+  max-width: 100%;
+  border-radius: 14px;
+}
+
+html[data-mobile] .rc-studio__pedestal--story9x16 {
+  width: min(100%, calc(min(52vh, 480px) * 9 / 16));
+  height: auto;
+}
+
+html[data-mobile] .rc-studio__pedestal--portrait4x5 {
+  width: min(100%, calc(min(48vh, 440px) * 4 / 5));
+  height: auto;
+}
+
+html[data-mobile] .rc-studio__pedestal--wide16x9 {
+  width: 100%;
+  height: auto;
+}
+
+html[data-mobile] .rc-studio__list {
+  gap: 5px;
+}
+
+html[data-mobile] .rc-studio__tpl {
+  padding: 8px 10px;
+  font-size: 12px;
+}
+
+html[data-mobile] .rc-studio__actions {
+  gap: 6px;
+}
+
+html[data-mobile] .rc-studio__actions > * {
+  width: 100%;
+  justify-content: center;
 }

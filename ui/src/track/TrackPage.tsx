@@ -118,7 +118,7 @@ export const TrackPage = memo(function TrackPage({ urn }: { urn: string }) {
   return (
     <section data-ui="page" data-page="track" className="tr-page">
       {canBack && (
-        <div className="tr-page__top">
+        <div className="tr-page__top" data-ui="back">
           <Button variant="ghost" size="sm" icon={<ArrowLeftIcon size={14} />} onClick={goBack}>
             {t('back')}
           </Button>

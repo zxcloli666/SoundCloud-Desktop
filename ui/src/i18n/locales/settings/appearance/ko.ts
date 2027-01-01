@@ -48,6 +48,7 @@ export const settingsAppearanceKo = {
   apUiScaleWheel: '휠',
   apUiScaleKeysWheel: '스크롤로 확대·축소',
   apAppIconDock: '앱이 꺼져 있으면 Dock에는 기본 아이콘이 보여요.',
+  apAppIconMobileDesc: '홈 화면 아이콘. 홈 화면의 앱 아이콘을 바꿔요.',
   apMiniPlayerDesc: '트레이 아이콘에서 열려요',
   apCoverPreviewIdle: '트랙을 재생하면 색상을 볼 수 있어요',
   apFontSystem: '시스템',
@@ -197,4 +198,9 @@ export const settingsAppearanceKo = {
   apActRoomCount: '방 · {count}/{max}',
   apActJoin: '참여',
   apActListen: '듣기',
+  stMobileTitle: '모바일 인터페이스',
+  stMobileDesc:
+    '테스트용 별도 휴대폰 레이아웃입니다. 데스크톱 사이드바와 제목 표시줄이 숨겨집니다.',
+  stMobileToggle: '모바일 모드 켜기',
+  stMobileToggleDesc: '플레이어 아래 하단 내비게이션, 간결한 헤더, 좁은 화면에 맞춘 페이지',
 } as const;

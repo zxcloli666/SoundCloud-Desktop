@@ -12,6 +12,7 @@ import {
   IconButton,
   PlaylistAddIcon,
   useHeartGesture,
+  useLikeToggle,
 } from '../ui';
 
 function readCurrentUrn(): string | null {
@@ -22,18 +23,16 @@ function readCurrentUrn(): string | null {
 export const LikeBtn = memo(function LikeBtn() {
   const t = useT();
   const usable = useSlice('ui.player_reactions', (r) => r?.usable ?? false);
+  const urn = useSlice('ui.player_reactions', (r) => r?.urn ?? null);
   const liked = useSlice('ui.player_reactions', (r) => r?.liked ?? false);
   const superliked = useSlice('ui.player_reactions', (r) => r?.superliked ?? false);
-
-  const onTap = useCallback(() => {
-    const urn = readCurrentUrn();
-    if (urn) void rpc('library.like', { urn, on: !liked }).catch(() => {});
-  }, [liked]);
+  const { liked: shownLiked, toggle } = useLikeToggle(urn, liked);
+  const onTap = useCallback(() => toggle(), [toggle]);
 
   const onSuperlike = useCallback(() => {
-    const urn = readCurrentUrn();
-    if (!urn) return false;
-    return rpc('library.superlike', { urn, on: !superliked }).catch(() => false);
+    const current = readCurrentUrn();
+    if (!current) return false;
+    return rpc('ui.superlike_track', { urn: current, on: !superliked }).catch(() => false);
   }, [superliked]);
 
   const gesture = useHeartGesture({
@@ -63,14 +62,14 @@ export const LikeBtn = memo(function LikeBtn() {
       variant="ghost"
       size="md"
       round
-      active={liked || superliked}
-      aria-pressed={liked || superliked}
-      aria-label={heartLabel(t, liked, superliked)}
-      title={heartTitle(t, liked, superliked)}
+      active={shownLiked || superliked}
+      aria-pressed={shownLiked || superliked}
+      aria-label={heartLabel(t, shownLiked, superliked)}
+      title={heartTitle(t, shownLiked, superliked)}
       data-ui="player-like"
       data-holding={gesture.holding ? 'true' : undefined}
       className="npb-btn"
-      icon={<HoldHeart liked={liked} superliked={superliked} size={16} gesture={gesture} />}
+      icon={<HoldHeart liked={shownLiked} superliked={superliked} size={16} gesture={gesture} />}
       {...gesture.handlers}
     />
   );

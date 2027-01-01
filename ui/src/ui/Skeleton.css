@@ -1,28 +1,31 @@
 .ui-skeleton {
+  position: relative;
   display: inline-block;
   width: 100%;
   height: 14px;
   border-radius: 8px;
-  background: linear-gradient(
-    90deg,
-    rgb(var(--ink) / 0.05) 0%,
-    rgb(var(--ink) / 0.11) 50%,
-    rgb(var(--ink) / 0.05) 100%
-  );
-  background-size: 200% 100%;
+  overflow: hidden;
+  background: rgb(var(--ink) / 0.07);
+}
+
+.ui-skeleton::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgb(var(--ink) / 0.09), transparent);
+  transform: translateX(-100%);
   animation: ui-skeleton-wave 1.5s ease-in-out infinite;
 }
 
-html[data-perf="light"] .ui-skeleton {
-  background: rgb(var(--ink) / 0.07);
-  animation: none;
+html[data-perf="light"] .ui-skeleton::before {
+  display: none;
 }
 
 @keyframes ui-skeleton-wave {
   0% {
-    background-position: 200% 0;
+    transform: translateX(-100%);
   }
   100% {
-    background-position: -200% 0;
+    transform: translateX(100%);
   }
 }

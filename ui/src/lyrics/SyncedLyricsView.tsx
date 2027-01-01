@@ -65,7 +65,7 @@ export const SyncedLyricsView = memo(function SyncedLyricsView({
     pauseBarsRef.current = lineElsRef.current.map((el) =>
       el.querySelector<HTMLElement>('.lyric-pause-bar'),
     );
-    for (const bar of pauseBarsRef.current) bar?.style.removeProperty('width');
+    for (const bar of pauseBarsRef.current) bar?.style.removeProperty('transform');
     activeRef.current = -1;
     wordRef.current = null;
     progressRef.current = 0;
@@ -99,7 +99,7 @@ export const SyncedLyricsView = memo(function SyncedLyricsView({
       const line = linesRef.current[i];
       const bar = pauseBarsRef.current[i];
       if (bar && line?.pause) {
-        bar.style.width = `${(value * 100).toFixed(2)}%`;
+        bar.style.transform = `scaleX(${value.toFixed(4)})`;
       }
     };
 

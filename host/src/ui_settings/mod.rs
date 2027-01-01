@@ -19,6 +19,8 @@ use sc_rpc::RpcError;
 use sc_settings::SettingsHandle;
 use tokio::sync::Notify;
 
+use crate::capabilities::Capabilities;
+
 use self::storage::{is_chat_shown, read_storage};
 use crate::ui_gate::main_visible;
 
@@ -129,13 +131,14 @@ impl SettingsController {
     fn run_search(&self, app: &App) -> SettingsSearchView {
         let lang = app.state::<SettingsHandle>().read(|s| s.language);
         let chat_shown = is_chat_shown(app);
+        let caps = *app.state::<Capabilities>();
         let (query, voice_visible) = {
             let guard = self.mount.lock().unwrap_or_else(PoisonError::into_inner);
             (guard.query.clone(), guard.voice_visible)
         };
         let view = self
             .search_engine
-            .query(lang, chat_shown, voice_visible, &query);
+            .query(lang, chat_shown, voice_visible, &query, &caps);
         self.publish_search(view.clone());
         view
     }
@@ -162,6 +165,9 @@ impl SettingsController {
 }
 
 pub fn register(app: &mut Builder) -> SettingsSlices {
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let slices = SettingsSlices {
         search: app.slice(UI_SETTINGS_SEARCH_KEY, SettingsSearchView::default()),
         storage: app.slice(UI_SETTINGS_STORAGE_KEY, SettingsStorageView::default()),
@@ -173,7 +179,9 @@ pub fn register(app: &mut Builder) -> SettingsSlices {
     app.method("ui.settings_mount", mount);
     app.method("ui.settings_search", search);
     app.method("ui.settings_storage_refresh", storage_refresh);
-    app.method("ui.settings_pick_obs_txt", actions_extra::pick_obs_txt);
+    if caps.obs {
+        app.method("ui.settings_pick_obs_txt", actions_extra::pick_obs_txt);
+    }
     slices
 }
 

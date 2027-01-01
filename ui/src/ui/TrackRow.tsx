@@ -1,9 +1,11 @@
 import { type KeyboardEvent, type MouseEventHandler, memo, type ReactNode } from 'react';
+import { DownloadedMark } from './DownloadedMark';
 import { MusicNoteIcon, PauseIcon, PlayIcon } from './Icons';
 import { SafeImg } from './SafeImg';
 import './TrackRow.css';
 
 export type TrackRowProps = {
+  urn?: string | null;
   cover: string | null;
   title: string;
   subtitle?: string;
@@ -23,6 +25,7 @@ export type TrackRowProps = {
 };
 
 export const TrackRow = memo(function TrackRow({
+  urn,
   cover,
   title,
   subtitle,
@@ -127,6 +130,7 @@ export const TrackRow = memo(function TrackRow({
           ))}
       </span>
 
+      <DownloadedMark urn={urn} className="ui-trow__dl" />
       {badge && <span className="ui-trow__badge">{badge}</span>}
       {trailing && <span className="ui-trow__trailing">{trailing}</span>}
       {duration && <span className="ui-trow__dur">{duration}</span>}

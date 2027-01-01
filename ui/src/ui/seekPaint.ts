@@ -27,6 +27,8 @@ export type SeekPaintCache = {
   lastHoverActive: boolean | null;
   lastHoverPct: string;
   barsEl: HTMLDivElement | null;
+  barsWidthEl: HTMLDivElement | null;
+  barsWidth: number;
   barCount: number;
   barNodes: HTMLElement[];
 };
@@ -43,6 +45,8 @@ export function createSeekPaintCache(): SeekPaintCache {
     lastHoverActive: null,
     lastHoverPct: '',
     barsEl: null,
+    barsWidthEl: null,
+    barsWidth: 0,
     barCount: 0,
     barNodes: [],
   };
@@ -68,6 +72,10 @@ function syncBarNodes(barsEl: HTMLDivElement, cache: SeekPaintCache): HTMLElemen
     const node = children[i] as HTMLElement | undefined;
     if (node?.classList.contains('ui-seek__bar')) nodes.push(node);
   }
+  if (cache.barsEl !== barsEl) {
+    cache.barsWidthEl = null;
+    cache.barsWidth = 0;
+  }
   cache.barsEl = barsEl;
   cache.barCount = children.length;
   cache.barNodes = nodes;
@@ -88,7 +96,15 @@ export function paintSeek(
   const pct = `${(ratio * 100).toFixed(3)}%`;
   const roundedPos = Math.round(activePos);
 
-  const barsWidth = targets.barsEl?.clientWidth ?? 0;
+  // Never read layout here: this runs every animation frame. The width is
+  // measured by the ResizeObserver in useSeek and cached until it changes.
+  const barsWidth = targets.barsEl
+    ? cache
+      ? cache.barsWidthEl === targets.barsEl
+        ? cache.barsWidth
+        : 0
+      : targets.barsEl.clientWidth
+    : 0;
   const playheadPx = barsWidth > 0 ? Math.round(ratio * Math.max(0, barsWidth - 2)) : -1;
 
   if (!cache || cache.lastPct !== pct || cache.lastPlayheadPx !== playheadPx) {
@@ -103,8 +119,17 @@ export function paintSeek(
     }
   }
   if (targets.trackEl && (!cache || cache.lastRoundedPos !== roundedPos)) {
-    targets.trackEl.setAttribute('aria-valuenow', String(roundedPos));
-    if (cache) cache.lastRoundedPos = roundedPos;
+    // Updating an ARIA attribute invalidates style/layout in the WebView. Only
+    // do it when assistive tech can observe it or while the user is seeking,
+    // instead of every second during normal playback.
+    const observable =
+      targets.trackEl.ownerDocument?.activeElement === targets.trackEl ||
+      state.overridePos !== null ||
+      !state.clock?.playing;
+    if (observable) {
+      targets.trackEl.setAttribute('aria-valuenow', String(roundedPos));
+      if (cache) cache.lastRoundedPos = roundedPos;
+    }
   }
 
   if (targets.barsEl) {

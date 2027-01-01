@@ -184,6 +184,10 @@ export const settingsCoreEn = {
   stFloatingCommentsDesc:
     'Show listener comments on the track waveform and pop them up as the playhead passes',
   stAudioDevice: 'Audio output',
+  stDownloadTitle: 'Downloads',
+  stAutoDownloadLikes: 'Download liked tracks',
+  stAutoDownloadLikesDesc:
+    'Liked tracks are downloaded automatically. Existing likes are not downloaded when you turn this on.',
   stAudioDeviceDefault: 'System default',
   stPlayerSeekStyle: 'Player seek bar',
   stPlayerSeekStyleDesc: 'Track waveform by default, or a plain bar',

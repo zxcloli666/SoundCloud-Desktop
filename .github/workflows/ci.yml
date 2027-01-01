@@ -616,7 +616,7 @@ jobs:
   real-crates:
     name: Real call and decrypt-client crates
     needs: changes
-    if: needs.changes.outputs.real == 'true' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+    if: needs.changes.outputs.real == 'true' && github.repository_owner == 'zxcloli666' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-22.04
     permissions:
       contents: read

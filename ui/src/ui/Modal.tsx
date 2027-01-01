@@ -1,5 +1,6 @@
 import { type ReactNode, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useBackHandler } from '../core';
 import { CloseIcon } from './AppIcons';
 import { IconButton } from './IconButton';
 import './Modal.css';
@@ -53,6 +54,10 @@ export function Modal({
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [open, locked, closeOnEscape, onClose]);
+
+  useBackHandler(open, () => {
+    if (!locked) onClose();
+  });
 
   if (!open) return null;
 

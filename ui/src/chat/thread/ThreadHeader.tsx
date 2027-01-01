@@ -95,6 +95,7 @@ const ThreadHeaderInner = memo(function ThreadHeaderInner({
           type="button"
           className="ch-icon-round"
           aria-label={t('chThreadBack')}
+          data-ui="back"
           onClick={onBack}
         >
           <ArrowLeftIcon size={16} />

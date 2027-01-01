@@ -19,10 +19,10 @@ pub(crate) fn net_config(config: &Config, images_upstream: String) -> NetConfig 
     net
 }
 
-pub(crate) fn netcheck_config(call_state: CallStateFn, install: String) -> NetCheckConfig {
+pub(crate) fn netcheck_config(call_state: Option<CallStateFn>, install: String) -> NetCheckConfig {
     NetCheckConfig {
         probe: Some(Arc::new(OsNetProbe::new())),
-        call_state: Some(call_state),
+        call_state,
         install,
         ..NetCheckConfig::default()
     }

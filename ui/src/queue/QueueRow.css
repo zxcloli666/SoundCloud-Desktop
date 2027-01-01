@@ -116,6 +116,11 @@
   gap: 2px;
 }
 
+.q-row__dl {
+  width: 16px;
+  height: 16px;
+}
+
 .q-row__title {
   font-size: 13px;
   font-weight: 600;

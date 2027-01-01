@@ -44,6 +44,7 @@ export const ChatStoragePage = memo(function ChatStoragePage() {
             type="button"
             title={t('chStoBack')}
             aria-label={t('chStoBack')}
+            data-ui="back"
             onClick={onBack}
             className="ch-sto__back"
           >

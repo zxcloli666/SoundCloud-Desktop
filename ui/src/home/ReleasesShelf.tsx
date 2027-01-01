@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { LibraryReleaseAlbumItem, LibraryReleaseItem } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { openTrackMenu } from '../menu';
@@ -182,6 +182,7 @@ const BigReleaseCard = memo(function BigReleaseCard({
 
 export const ReleasesShelf = memo(function ReleasesShelf() {
   const t = useT();
+  const caps = useCapabilities();
   const rel = useSlice('ui.home_releases', (r) => r);
   const getKey = useCallback(
     (item: LibraryReleaseItem) => (item.kind === 'album' ? item.album.key : item.track.urn),
@@ -198,6 +199,7 @@ export const ReleasesShelf = memo(function ReleasesShelf() {
   );
 
   if (rel?.locked) {
+    if (!caps.payments) return null;
     return (
       <section className="hx-rel-locked">
         <div aria-hidden="true" className="hx-rel-locked__bg">

@@ -24,8 +24,26 @@ html[data-perf="light"] .deck-lyric-in {
 }
 
 .dk-lyric-cur {
+  display: grid;
+  grid-template-rows: 1fr;
   margin-top: 10px;
-  min-height: 3.2em;
+  opacity: 1;
+  transition:
+    grid-template-rows 300ms var(--ease-apple),
+    margin-top 300ms var(--ease-apple),
+    opacity 220ms ease;
+}
+
+.dk-lyric-cur > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dk-lyric-cur[data-empty="true"] {
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .dk-lyric-big {
@@ -41,12 +59,75 @@ html[data-perf="light"] .deck-lyric-in {
   overflow-wrap: break-word;
 }
 
+.dk-pause {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgb(var(--ink) / 0.38);
+  letter-spacing: 0.06em;
+}
+
+.dk-pause__mark {
+  display: inline-flex;
+  line-height: 1;
+}
+
+.dk-pause__track {
+  position: relative;
+  width: 76px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.1);
+  flex-shrink: 0;
+}
+
+.dk-pause__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--ink) / 0.68);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.dk-pause--inline {
+  gap: 8px;
+  font-size: 15px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.dk-pause--inline .dk-pause__track {
+  width: 54px;
+}
+
 .dk-lyric-next {
   display: none;
+  grid-template-rows: 1fr;
   margin-top: 12px;
-  min-height: 3.2em;
-  border-top: 1px solid rgb(var(--ink) / 0.08);
   padding-top: 22px;
+  border-top: 1px solid rgb(var(--ink) / 0.08);
+  opacity: 1;
+  transition:
+    grid-template-rows 300ms var(--ease-apple),
+    margin-top 300ms var(--ease-apple),
+    padding-top 300ms var(--ease-apple),
+    border-top-width 300ms var(--ease-apple),
+    opacity 220ms ease;
+}
+
+.dk-lyric-next > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dk-lyric-next[data-empty="true"] {
+  grid-template-rows: 0fr;
+  margin-top: 0;
+  padding-top: 0;
+  border-top-width: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .dk-lyric-sub {
@@ -73,7 +154,20 @@ html[data-perf="light"] .deck-lyric-in {
   align-items: center;
   justify-content: center;
   gap: 2px;
+  overflow: hidden;
   text-align: center;
+  opacity: 1;
+  transition:
+    height 300ms var(--ease-apple),
+    margin-top 300ms var(--ease-apple),
+    opacity 220ms ease;
+}
+
+.dk-lyric-inline[data-empty="true"] {
+  height: 0;
+  margin-top: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .dk-lyric-inline__cur {

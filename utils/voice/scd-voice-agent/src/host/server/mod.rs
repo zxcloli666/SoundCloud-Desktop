@@ -1,5 +1,13 @@
 mod answer;
+#[cfg(not(target_os = "android"))]
 mod listen;
+#[cfg(target_os = "android")]
+#[path = "listen_android.rs"]
+mod listen;
+#[cfg(not(target_os = "android"))]
+mod opus;
+#[cfg(target_os = "android")]
+#[path = "opus_android.rs"]
 mod opus;
 
 pub use listen::ApiListenServer;

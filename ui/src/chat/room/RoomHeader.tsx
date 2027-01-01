@@ -24,6 +24,7 @@ const RoomHeaderControls = memo(function RoomHeaderControls({ onBack }: { onBack
           <button
             type="button"
             aria-label={t('chThreadBack')}
+            data-ui="back"
             onClick={onBack}
             className="ch-rm-head__back"
           >

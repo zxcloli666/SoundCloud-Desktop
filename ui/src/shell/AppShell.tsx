@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
-import { bindScrollSync, useSlice } from '../core';
+import { BackgroundScope, bindScrollSync, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PromoShowcase } from '../promo-showcase';
@@ -8,6 +8,8 @@ import { TrackColumnsSync } from '../ui';
 import { AppVideoBackground } from './AppVideoBackground';
 import { AmbientGlow, CoverTint, PageGlow, WallpaperLayer } from './BackgroundLayers';
 import { loginPage } from './lazyPages';
+import { MobileHeader } from './MobileHeader';
+import { MobileTabBar } from './MobileTabBar';
 import { BackToTop, PageOutlet } from './PageOutlet';
 import { ShellRuntime } from './ShellRuntime';
 import { Sidebar } from './Sidebar';
@@ -16,6 +18,7 @@ import { ThemeRuntime } from './ThemeRuntime';
 import { Titlebar } from './Titlebar';
 import { ToastHost } from './ToastHost';
 import './AppShell.css';
+import './MobileShell.css';
 
 const ChatDock = lazy(() => import('../chat/ChatDock').then((m) => ({ default: m.ChatDock })));
 const DeferredShellHosts = lazy(() => import('./DeferredShellHosts'));
@@ -43,23 +46,31 @@ const ScrollGuard = memo(function ScrollGuard({
     const main = mainRef.current;
     if (!main) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let scrolling = false;
     const clear = () => {
       if (timer !== null) {
         clearTimeout(timer);
         timer = null;
       }
-      if (main.hasAttribute('data-scrolling')) main.removeAttribute('data-scrolling');
+      scrolling = false;
     };
     const onScroll = () => {
-      if (!main.hasAttribute('data-scrolling')) main.setAttribute('data-scrolling', '1');
+      scrolling = true;
       if (timer !== null) clearTimeout(timer);
       timer = setTimeout(clear, 120);
     };
+    const onClickCapture = (event: MouseEvent) => {
+      if (!scrolling) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     main.addEventListener('scroll', onScroll, { passive: true });
+    main.addEventListener('click', onClickCapture, true);
     main.addEventListener('pointermove', clear, { passive: true });
     main.addEventListener('pointerdown', clear, { passive: true });
     return () => {
       main.removeEventListener('scroll', onScroll);
+      main.removeEventListener('click', onClickCapture, true);
       main.removeEventListener('pointermove', clear);
       main.removeEventListener('pointerdown', clear);
       if (timer !== null) clearTimeout(timer);
@@ -95,6 +106,7 @@ function useAfterPaint(immediate: boolean): boolean {
 
 export const AppShell = memo(function AppShell() {
   const pathname = usePathname();
+  const mobile = useMobileUi();
   const hasWall = useSlice('wallpaper.state', (w) => Boolean(w?.url));
   const authLoaded = useSlice('auth.session', (s) => s !== undefined);
   const authenticated = useSlice('auth.session', (s) => s?.logged_in ?? false);
@@ -108,12 +120,15 @@ export const AppShell = memo(function AppShell() {
   const loggedInShell = authLoaded && !showLogin;
   const onHome = /^\/home\/?$/.test(pathname) && deckVisible && authenticated;
   const onMoments = /^\/moments\/?$/.test(pathname);
-  const hasTrack = useSlice('player.now', (n) => Boolean(n?.track));
-  const hideNowPlaying = onHome || (onMoments && !hasTrack);
+  const onRecap = /^\/recap\/?$/.test(pathname);
+  const [homePlayerVisible, setHomePlayerVisible] = useState(false);
+  const hideNowPlaying = onMoments || onRecap;
+  const hideHomePlayer = mobile && onHome && !homePlayerVisible;
+  const deckChrome = hideNowPlaying || hideHomePlayer;
   const isChats = /^\/chats(?:\/(?!storage(?:\/|$)).*)?$/.test(pathname);
   const mainClass = [
     'sh-main',
-    hideNowPlaying && 'is-deck',
+    deckChrome && 'is-deck',
     onMoments && !hideNowPlaying && 'is-moments',
     isChats && 'is-fixed',
   ]
@@ -121,8 +136,51 @@ export const AppShell = memo(function AppShell() {
     .join(' ');
   const mainRef = useRef<HTMLElement | null>(null);
 
+  useEffect(() => {
+    if (!mobile || !onHome) {
+      setHomePlayerVisible(false);
+      return;
+    }
+    const main = mainRef.current;
+    if (!main) return;
+    let raf = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const measure = () => {
+      const deck = main.querySelector<HTMLElement>('[data-ui="deck-frame"]');
+      if (!deck) {
+        setHomePlayerVisible(main.scrollTop > 240);
+        return;
+      }
+      const mainRect = main.getBoundingClientRect();
+      const deckRect = deck.getBoundingClientRect();
+      setHomePlayerVisible(deckRect.bottom <= mainRect.top + 18);
+    };
+    const schedule = () => {
+      if (raf !== 0) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        measure();
+      });
+    };
+    schedule();
+    timer = setTimeout(measure, 120);
+    main.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => {
+      main.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (raf !== 0) cancelAnimationFrame(raf);
+      if (timer !== null) clearTimeout(timer);
+    };
+  }, [mobile, onHome]);
+
   return (
-    <div data-ui="app" data-wall={!showLogin && hasWall ? '' : undefined} className="sh-app">
+    <div
+      data-ui="app"
+      data-wall={!showLogin && hasWall ? '' : undefined}
+      data-mobile={mobile ? '' : undefined}
+      className="sh-app"
+    >
       <ThemeRuntime />
       <TrackColumnsSync />
       <ShellRuntime />
@@ -138,45 +196,64 @@ export const AppShell = memo(function AppShell() {
         </Suspense>
       ) : (
         <>
-          <div className="under-lyrics">
-            <WallpaperLayer />
-            <AppVideoBackground />
-            <CoverTint />
-            <PageGlow />
-            <AmbientGlow />
-            <StarsBackdrop />
+          <BackgroundScope.Provider value={true}>
+            <div className="under-lyrics">
+              <WallpaperLayer />
+              <AppVideoBackground />
+              <CoverTint />
+              <PageGlow />
+              <AmbientGlow />
+              <StarsBackdrop />
 
-            <ProfileScope id="titlebar">
-              <Titlebar />
-            </ProfileScope>
-
-            <div className="sh-body">
-              <ProfileScope id="sidebar">
-                <Sidebar />
-              </ProfileScope>
-              <main ref={mainRef} data-ui="main" className={mainClass}>
-                <ScrollGuard mainRef={mainRef} />
-                <ProfileScope id="page-outlet">
-                  <PageOutlet />
+              {mobile ? (
+                <MobileHeader />
+              ) : (
+                <ProfileScope id="titlebar">
+                  <Titlebar />
                 </ProfileScope>
-              </main>
-              {hostsReady && (
-                <Suspense fallback={null}>
-                  <ChatDock />
-                </Suspense>
               )}
-              <BackToTop target={mainRef} />
+
+              <div className="sh-body">
+                {!mobile && (
+                  <ProfileScope id="sidebar">
+                    <Sidebar />
+                  </ProfileScope>
+                )}
+                <main
+                  ref={mainRef}
+                  data-ui="main"
+                  className={mobile ? `${mainClass} is-mobile` : mainClass}
+                >
+                  <ScrollGuard mainRef={mainRef} />
+                  <ProfileScope id="page-outlet">
+                    <PageOutlet />
+                  </ProfileScope>
+                </main>
+                {hostsReady && !mobile && (
+                  <Suspense fallback={null}>
+                    <ChatDock />
+                  </Suspense>
+                )}
+                <BackToTop target={mainRef} />
+              </div>
             </div>
-          </div>
+          </BackgroundScope.Provider>
 
           {!hideNowPlaying && (
             <ProfileScope id="now-playing">
-              <NowPlayingBar />
+              <NowPlayingBar homeHidden={hideHomePlayer} />
             </ProfileScope>
+          )}
+          {mobile && (
+            <BackgroundScope.Provider value={true}>
+              <ProfileScope id="mobile-tabs">
+                <MobileTabBar />
+              </ProfileScope>
+            </BackgroundScope.Provider>
           )}
 
           <ProfileScope id="promo-showcase">
-            <PromoShowcase dockHidden={hideNowPlaying} />
+            <PromoShowcase dockHidden={deckChrome} />
           </ProfileScope>
         </>
       )}

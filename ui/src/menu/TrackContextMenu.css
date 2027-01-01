@@ -67,3 +67,27 @@
 .tcm-menu .ui-menu__item.is-active .ui-menu__icon {
   color: var(--color-accent);
 }
+
+/* Mobile: shared bottom sheet */
+
+.msheet .msheet__panel.tcm-sheet__panel {
+  max-height: min(74vh, 620px);
+  padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
+  border-radius: 22px 22px 0 0;
+  border-left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.msheet .msheet__panel.tcm-sheet__panel.is-full {
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 22px 22px 0 0;
+}
+
+.msheet__panel.tcm-sheet__panel .ui-menu__item {
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+}

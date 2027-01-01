@@ -92,7 +92,9 @@ const ShelfTabs = memo(function ShelfTabs() {
   const t = useT();
   const tab = useSlice('ui.home_shelf', (s) => s?.tab ?? 'liked');
   const open = useSlice('ui.home_shelf', (s) => s?.open ?? true);
-  const unheard = useSlice('ui.home_shelf', (s) => s?.unheard_releases ?? 0);
+  const shelfUnheard = useSlice('ui.home_shelf', (s) => s?.unheard_releases ?? 0);
+  const badgeCount = useSlice('ui.library_badge', (b) => b?.count ?? 0);
+  const unheard = Math.max(shelfUnheard, badgeCount);
   const releasesCount = useSlice('ui.home_shelf', (s) => s?.releases_count ?? 0);
 
   const pickTab = (id: HomeShelfTab) => {

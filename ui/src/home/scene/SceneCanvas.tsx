@@ -70,8 +70,11 @@ export const SceneCanvas = memo(function SceneCanvas({
   useEffect(() => {
     rendererRef.current?.setMotion(motion);
     rendererRef.current?.setColors(colors);
-    rendererRef.current?.draw(clockRef.current.phase, stillReaction, 0);
-  }, [colors, motion]);
+    // While the loop is running the next frame picks up the new colors. Drawing
+    // an extra still frame here makes the wave visibly dim/black for one frame
+    // on track changes.
+    if (!running) rendererRef.current?.draw(clockRef.current.phase, stillReaction, 0);
+  }, [colors, motion, running]);
 
   useEffect(() => {
     if (!running) return;

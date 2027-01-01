@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { LyricsPanelTab } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { AudioLinesIcon, CloseIcon, ImageIcon, PanelLeftCloseIcon, PanelLeftOpenIcon } from '../ui';
@@ -30,33 +30,12 @@ export const LyricsHeader = memo(function LyricsHeader({
   onClose: () => void;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
+  const active = mobile || rightPanelOpen;
   const visStyle = useSlice('settings.desktop', (s) => s?.lyrics_visualizer_style ?? 'bars');
 
   return (
-    <header className="ly-head">
-      <div className="ly-head__tabs" role="tablist" aria-label={t('lyrics')}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={rightPanelOpen && tab === 'lyrics'}
-          className={rightPanelOpen && tab === 'lyrics' ? 'ly-head__tab is-active' : 'ly-head__tab'}
-          onClick={() => onSelectTab('lyrics')}
-        >
-          {t('lyTabLyrics')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={rightPanelOpen && tab === 'comments'}
-          className={
-            rightPanelOpen && tab === 'comments' ? 'ly-head__tab is-active' : 'ly-head__tab'
-          }
-          onClick={() => onSelectTab('comments')}
-        >
-          {t('lyTabComments')}
-        </button>
-      </div>
-
+    <header className={mobile ? 'ly-head is-mobile' : 'ly-head'}>
       <div className="ly-head__cluster">
         {visualizerEnabled && (
           <button
@@ -85,25 +64,49 @@ export const LyricsHeader = memo(function LyricsHeader({
           <ImageIcon size={15} />
         </button>
         <VideoToggle urn={urn} isLocal={isLocal} hasVideo={hasVideo} className="ly-glass-btn" />
+        {!mobile && (
+          <button
+            type="button"
+            className="ly-glass-btn"
+            aria-label={rightPanelOpen ? t('lyHidePanel') : t('lyShowPanel')}
+            title={rightPanelOpen ? t('lyHidePanel') : t('lyShowPanel')}
+            onClick={onTogglePanel}
+          >
+            {rightPanelOpen ? <PanelLeftCloseIcon size={17} /> : <PanelLeftOpenIcon size={17} />}
+          </button>
+        )}
+      </div>
+
+      <div className="ly-head__tabs" role="tablist" aria-label={t('lyrics')}>
         <button
           type="button"
-          className="ly-glass-btn"
-          aria-label={rightPanelOpen ? t('lyHidePanel') : t('lyShowPanel')}
-          title={rightPanelOpen ? t('lyHidePanel') : t('lyShowPanel')}
-          onClick={onTogglePanel}
+          role="tab"
+          aria-selected={active && tab === 'lyrics'}
+          className={active && tab === 'lyrics' ? 'ly-head__tab is-active' : 'ly-head__tab'}
+          onClick={() => onSelectTab('lyrics')}
         >
-          {rightPanelOpen ? <PanelLeftCloseIcon size={17} /> : <PanelLeftOpenIcon size={17} />}
+          {t('lyTabLyrics')}
         </button>
         <button
           type="button"
-          className="ly-glass-btn"
-          aria-label={t('close')}
-          title={t('close')}
-          onClick={onClose}
+          role="tab"
+          aria-selected={active && tab === 'comments'}
+          className={active && tab === 'comments' ? 'ly-head__tab is-active' : 'ly-head__tab'}
+          onClick={() => onSelectTab('comments')}
         >
-          <CloseIcon size={14} />
+          {t('lyTabComments')}
         </button>
       </div>
+
+      <button
+        type="button"
+        className="ly-glass-btn ly-head__close"
+        aria-label={t('close')}
+        title={t('close')}
+        onClick={onClose}
+      >
+        <CloseIcon size={14} />
+      </button>
     </header>
   );
 });

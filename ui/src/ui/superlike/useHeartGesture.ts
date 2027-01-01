@@ -4,8 +4,16 @@ import { subscribeVisibility } from '../../core';
 
 export const HOLD_MS = 500;
 const RING_DELAY_MS = 140;
+const TAP_SLOP_PX = 12;
 export const RING_FILL_MS = HOLD_MS - RING_DELAY_MS;
 const BURST_MS = 700;
+
+type HeartPress = {
+  pointerId: number;
+  x: number;
+  y: number;
+  moved: boolean;
+};
 
 export interface HeartGesture {
   holding: boolean;
@@ -13,9 +21,10 @@ export interface HeartGesture {
   bursting: boolean;
   handlers: {
     onPointerDown: (e: React.PointerEvent) => void;
-    onPointerUp: () => void;
+    onPointerMove: (e: React.PointerEvent) => void;
+    onPointerUp: (e: React.PointerEvent) => void;
     onPointerLeave: () => void;
-    onPointerCancel: () => void;
+    onPointerCancel: (e: React.PointerEvent) => void;
     onClick: (e: React.MouseEvent) => void;
   };
 }
@@ -30,7 +39,7 @@ export function useHeartGesture({
   superliked: boolean;
   disabled?: boolean;
   stopPropagation?: boolean;
-  onTap?: (e: React.MouseEvent) => void;
+  onTap?: (e: React.MouseEvent | React.PointerEvent) => void;
   onSuperlike: () => Promise<boolean> | boolean;
 }): HeartGesture {
   const [holding, setHolding] = useState(false);
@@ -40,6 +49,8 @@ export function useHeartGesture({
   const ringTimer = useRef<number | undefined>(undefined);
   const burstTimer = useRef<number | undefined>(undefined);
   const heldRef = useRef(false);
+  const pressRef = useRef<HeartPress | null>(null);
+  const suppressClickRef = useRef(false);
   const pendingBurstRef = useRef(false);
   const prevSuperRef = useRef(superliked);
   const optsRef = useRef({ disabled, stopPropagation, onTap, onSuperlike });
@@ -102,12 +113,27 @@ export function useHeartGesture({
     );
   }, [triggerBurst]);
 
+  const tap = useCallback(
+    (e: React.MouseEvent | React.PointerEvent) => {
+      if (optsRef.current.onTap) optsRef.current.onTap(e);
+      else land();
+    },
+    [land],
+  );
+
   const handlers = useMemo(
     () => ({
       onPointerDown: (e: React.PointerEvent) => {
         if (e.button !== 0 || optsRef.current.disabled) return;
         if (optsRef.current.stopPropagation) e.stopPropagation();
+        suppressClickRef.current = false;
         heldRef.current = false;
+        pressRef.current = {
+          pointerId: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          moved: false,
+        };
         window.clearTimeout(holdTimer.current);
         window.clearTimeout(ringTimer.current);
         ringTimer.current = window.setTimeout(() => setHolding(true), RING_DELAY_MS);
@@ -116,11 +142,45 @@ export function useHeartGesture({
           land();
         }, HOLD_MS);
       },
-      onPointerUp: release,
+      onPointerMove: (e: React.PointerEvent) => {
+        const press = pressRef.current;
+        if (!press || press.pointerId !== e.pointerId || press.moved) return;
+        if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > TAP_SLOP_PX) {
+          press.moved = true;
+        }
+      },
+      onPointerUp: (e: React.PointerEvent) => {
+        const press = pressRef.current;
+        if (press && press.pointerId === e.pointerId) pressRef.current = null;
+        release();
+        if (!press || press.pointerId !== e.pointerId) return;
+        // Taps can lose their synthetic click inside touch-action:none
+        // surfaces and after pointer capture, so commit them on pointerup and
+        // swallow the following click to avoid toggling twice.
+        suppressClickRef.current = true;
+        if (optsRef.current.disabled) return;
+        if (heldRef.current) {
+          heldRef.current = false;
+          return;
+        }
+        if (!press.moved) tap(e);
+      },
       onPointerLeave: release,
-      onPointerCancel: release,
+      onPointerCancel: (e: React.PointerEvent) => {
+        const press = pressRef.current;
+        if (press && press.pointerId === e.pointerId) {
+          pressRef.current = null;
+          suppressClickRef.current = true;
+          heldRef.current = false;
+        }
+        release();
+      },
       onClick: (e: React.MouseEvent) => {
         if (optsRef.current.stopPropagation) e.stopPropagation();
+        if (suppressClickRef.current) {
+          suppressClickRef.current = false;
+          return;
+        }
         release();
         if (optsRef.current.disabled) return;
         if (heldRef.current) {
@@ -128,11 +188,10 @@ export function useHeartGesture({
           e.stopPropagation();
           return;
         }
-        if (optsRef.current.onTap) optsRef.current.onTap(e);
-        else land();
+        tap(e);
       },
     }),
-    [land, release],
+    [land, release, tap],
   );
 
   return { holding, burst, bursting, handlers };

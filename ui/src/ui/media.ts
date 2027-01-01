@@ -1,21 +1,76 @@
 import type { LocalTrackItem, TrackEntity } from '../core/gen/rpc';
+import { isMobileUi } from '../core/mobile';
 
-const IMAGES_UPSTREAM = 'https://images.scnative.dev';
+export const IMAGE_UPSTREAM = 'https://images.scnative.dev';
+export const IMAGE_FALLBACK_UPSTREAM = 'https://images.scnative.space';
+const IMAGES_UPSTREAMS = [IMAGE_UPSTREAM, IMAGE_FALLBACK_UPSTREAM];
 
-export function imageProxyUrl(raw: string | null | undefined, size = 't200x200'): string | null {
+export function imageProxyUrl(
+  raw: string | null | undefined,
+  size = 't200x200',
+  upstream = IMAGE_UPSTREAM,
+): string | null {
   if (!raw) return null;
   const trimmed = raw.trim();
   if (!trimmed) return null;
   if (trimmed.startsWith('/m/') || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
     return trimmed;
   }
-  const sized = trimmed.replace(/-large\.(jpg|jpeg|png|webp)(\?|$)/i, `-${size}.$1$2`);
+  const sized = trimmed.replace(
+    /-(?:large|t\d+x\d+|small|badge|crop|mini|tiny|original)\.(jpg|jpeg|png|webp)(\?|$)/i,
+    `-${size}.$1$2`,
+  );
   try {
-    const payload = encodeURIComponent(btoa(JSON.stringify([sized, IMAGES_UPSTREAM])));
+    const host = trimmed.match(/^https?:\/\/([^/?#]+)/i)?.[1]?.toLowerCase() ?? '';
+    const relayedStorage =
+      host.startsWith('storage') &&
+      (host.endsWith('.scnative.dev') || host.endsWith('.scnative.space'));
+    if (isMobileUi() && !relayedStorage) {
+      // Android WebView loads SoundCloud images directly from our mirror (same
+      // path the native notification cover loader uses). Storage/user-media
+      // URLs still need the local proxy, which routes them through relays.
+      return `${upstream}/x-target/${encodeURIComponent(btoa(sized))}`;
+    }
+    const payload = encodeURIComponent(btoa(JSON.stringify([sized, ...IMAGES_UPSTREAMS])));
     return `/m/img/${payload}`;
   } catch {
     return null;
   }
+}
+
+const SIZE_SUFFIX =
+  /-(?:large|t\d+x\d+|small|badge|crop|mini|tiny|original)\.(jpg|jpeg|png|webp)(\?|$)/i;
+
+function swapSize(url: string, size: string): string {
+  return url.replace(SIZE_SUFFIX, `-${size}.$1$2`);
+}
+
+/** Rewrite a proxied image URL (mobile mirror or desktop proxy) to another size. */
+export function imageProxyVariant(url: string | null | undefined, size: string): string | null {
+  if (!url) return null;
+  if (url.startsWith('/m/img/')) {
+    try {
+      const raw = JSON.parse(atob(decodeURIComponent(url.slice('/m/img/'.length))));
+      if (Array.isArray(raw) && typeof raw[0] === 'string') {
+        const next = [...raw];
+        next[0] = swapSize(raw[0], size);
+        return `/m/img/${encodeURIComponent(btoa(JSON.stringify(next)))}`;
+      }
+    } catch {}
+    return url;
+  }
+  const xIdx = url.indexOf('/x-target/');
+  if (xIdx >= 0) {
+    try {
+      const prefix = url.slice(0, xIdx + '/x-target/'.length);
+      const sized = atob(decodeURIComponent(url.slice(xIdx + '/x-target/'.length)));
+      const next = swapSize(sized, size);
+      if (next !== sized) return `${prefix}${encodeURIComponent(btoa(next))}`;
+    } catch {}
+    return url;
+  }
+  if (url.startsWith('/m/') || url.startsWith('data:') || url.startsWith('blob:')) return url;
+  return swapSize(url, size);
 }
 
 export type DisplayTrack = {

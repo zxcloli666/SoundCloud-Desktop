@@ -1,3 +1,5 @@
+#![cfg_attr(target_os = "android", allow(dead_code))]
+
 #[cfg(any(target_os = "linux", all(test, unix)))]
 mod linux;
 #[cfg(any(target_os = "macos", test))]

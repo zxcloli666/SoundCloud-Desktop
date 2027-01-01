@@ -59,6 +59,23 @@ test('settings search catalog and all 10 phrase banks include auto-sync and loca
   }
 });
 
+test('mobile and Android hide local lyrics alignment entry points', () => {
+  const alignBtn = readFileSync(join(UI_SRC, 'lyrics', 'LyricsAlignButton.tsx'), 'utf8');
+  assert.match(alignBtn, /if \(mobile \|\| !caps\.lyrics_align\)/);
+
+  const bar = readFileSync(join(UI_SRC, 'lyrics', 'LyricsBar.tsx'), 'utf8');
+  assert.match(bar, /caps\.lyrics_align && !mobile/);
+
+  const trackLyrics = readFileSync(join(UI_SRC, 'track', 'TrackLyrics.tsx'), 'utf8');
+  assert.match(trackLyrics, /caps\.lyrics_align && !mobile/);
+
+  const dialog = readFileSync(join(UI_SRC, 'lyrics', 'LyricsSyncDialog.tsx'), 'utf8');
+  assert.match(dialog, /caps\.lyrics_align && !mobile/);
+
+  const settings = readFileSync(join(UI_SRC, 'settings', 'audio', 'LyricsLocalRows.tsx'), 'utf8');
+  assert.match(settings, /if \(!caps\.lyrics_align \|\| mobile\) return null/);
+});
+
 test('local lyrics sync components wire dialog, settings rows, activity, toasts, and hooks', () => {
   const alignBtn = readFileSync(join(UI_SRC, 'lyrics', 'LyricsAlignButton.tsx'), 'utf8');
   assert.match(alignBtn, /entry\.status === 'plain'/);

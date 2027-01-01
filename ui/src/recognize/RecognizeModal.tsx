@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { useCapabilities, useMobileUi } from '../core';
 import { useT } from '../i18n';
 import { Button, Modal, Segmented, UploadIcon } from '../ui';
 import { clearRecognizeResult, pickRecognizeFile, startRecognize, stopRecognize } from './actions';
@@ -19,6 +20,8 @@ type Tab = 'identify' | 'history';
 
 export const RecognizeModal = memo(function RecognizeModal() {
   const t = useT();
+  const mobile = useMobileUi();
+  const caps = useCapabilities();
   const open = useRecognizeOpen();
   const state = useRecognizeState((s) => s);
   const history = useRecognizeHistory((h) => h.items);
@@ -119,6 +122,8 @@ export const RecognizeModal = memo(function RecognizeModal() {
   );
 
   const errorCode = state.phase === 'error' ? (state.error_code ?? 'failed') : localError;
+
+  if (mobile || !caps.recognize) return null;
 
   return (
     <Modal

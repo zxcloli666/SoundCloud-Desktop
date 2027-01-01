@@ -23,6 +23,7 @@ use scd_updater::UpdaterConfig;
 use scd_voice_agent::VoiceSetup;
 use scd_wallpaper::WallpaperConfig;
 
+use crate::capabilities::Capabilities;
 use crate::chat::ChatSetup;
 use crate::error::StartError;
 use crate::mobile_sync::MobileSyncSetup;
@@ -44,6 +45,7 @@ pub struct DiagSetup {
 
 pub struct Setup {
     pub version: String,
+    pub capabilities: Capabilities,
     pub data_dir: PathBuf,
     pub local_data_dir: PathBuf,
     pub cache_dir: PathBuf,
@@ -186,6 +188,48 @@ impl Setup {
         }
     }
 
+    pub fn android(
+        data_dir: impl Into<PathBuf>,
+        cache_dir: impl Into<PathBuf>,
+        log_dir: impl Into<PathBuf>,
+    ) -> Self {
+        let data_dir = data_dir.into();
+        let mut setup =
+            Self::with_dirs(data_dir.clone(), data_dir, cache_dir.into(), log_dir.into());
+        setup.capabilities = Capabilities::android();
+        setup.autostart = scd_autostart::AutostartConfig::denied();
+        setup.diag = DiagSetup {
+            downloads_dir: None,
+            install: "Android".to_owned(),
+            log_sink: None,
+        };
+        setup.instance.single_instance = false;
+        setup.instance.register_on_start = false;
+        setup.mobile_sync = MobileSyncSetup::default();
+        setup.pay = PaySetup {
+            keys: option_env!("BOOSTY_BUNDLE_KEYS")
+                .unwrap_or_default()
+                .to_owned(),
+            ..PaySetup::default()
+        };
+        setup.ffmpeg = false;
+        // Chat keys and desktop secrets live in Android Keystore instead of memory.
+        setup.keychain = KeychainConfig::system(
+            IDENTIFIER,
+            setup.chat.dir.clone(),
+            sc_chat_runtime::database_path(&setup.chat.dir),
+        )
+        .with_reset_dirs(chat_reset_dirs(&setup.chat.dir));
+        // Audio runs through cpal AAudio; `shell/android` initializes the JNI context cpal needs.
+        setup.silent = false;
+        setup
+    }
+
+    pub fn with_version(mut self, version: impl Into<String>) -> Self {
+        self.version = version.into();
+        self
+    }
+
     pub fn dev_in_dir(root: impl Into<PathBuf>) -> Self {
         let root = root.into();
         let mut setup = Self::in_dir(root.clone());
@@ -256,6 +300,7 @@ impl Setup {
         let tray = TrayConfig::disabled().with_data_dir(data_dir.clone());
         Self {
             version: env!("CARGO_PKG_VERSION").to_owned(),
+            capabilities: Capabilities::desktop(),
             data_dir,
             local_data_dir,
             cache_dir,

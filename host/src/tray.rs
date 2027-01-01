@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use sc_app::{App, Builder, Change, Event};
 use sc_app_icon::{AppIcon, IconRgba};
+use sc_cache::Cache;
 use sc_library::Library;
 use sc_player::Player;
 use sc_rpc::RpcError;
@@ -19,6 +20,7 @@ use tokio::task::AbortHandle;
 use ts_rs::TS;
 
 use crate::actions::{self, MediaAction};
+use crate::track_download::TrackDownloader;
 use crate::tray_state::{
     is_relevant, look_is_dark, map_stream_quality, menu_state_of, tooltip_of, uq_allowed_of,
 };
@@ -34,7 +36,7 @@ pub struct OpenPlaylistPickerArgs {
 }
 
 #[derive(Clone)]
-pub(crate) struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>, TrayHandle);
+pub(crate) struct PlaylistPickerEvent(Event<OpenPlaylistPickerArgs>, Option<TrayHandle>);
 
 impl PlaylistPickerEvent {
     pub(crate) fn open(&self, urn: &str) {
@@ -43,12 +45,14 @@ impl PlaylistPickerEvent {
             self.0.emit(&OpenPlaylistPickerArgs {
                 urn: urn.to_owned(),
             });
-            self.1.show_window();
+            self.show_window();
         }
     }
 
     pub(crate) fn show_window(&self) {
-        self.1.show_window();
+        if let Some(tray) = &self.1 {
+            tray.show_window();
+        }
     }
 }
 
@@ -58,10 +62,11 @@ pub fn register(
     config: TrayConfig,
     settings: SettingsHandle,
     desktop: DesktopSettingsHandle,
-    autostart: AutostartHandle,
+    autostart: Option<AutostartHandle>,
     app_icon: AppIcon,
     player: Player,
     library: Library,
+    cache: Cache,
     started_hidden: Arc<AtomicBool>,
 ) -> (TrayHandle, AbortHandle) {
     let store = app.store().clone();
@@ -79,7 +84,9 @@ pub fn register(
         .with_close_preference(initial_close)
         .with_left_click(initial_left_click)
         .on_availability(move |available| {
-            autostart.set_tray_available(available);
+            if let Some(autostart) = &autostart {
+                autostart.set_tray_available(available);
+            }
         })
         .on_close_save(move |action| {
             let desktop = save_desktop.clone();
@@ -105,6 +112,7 @@ pub fn register(
     let runtime = app.runtime().clone();
     let action_player = player.clone();
     let action_library = library.clone();
+    let action_downloader = TrackDownloader::new(desktop.clone(), cache, store.clone());
     let action_settings = settings.clone();
     let action_desktop = desktop.clone();
     let action_store = store.clone();
@@ -125,14 +133,17 @@ pub fn register(
         other => {
             if let Some(media) = map_action(other) {
                 let cap = actions::max_volume(action_desktop.read(|s| s.volume_boost_200));
-                actions::dispatch(media, &action_player, &action_library, &runtime, cap);
+                actions::dispatch(
+                    media,
+                    &action_player,
+                    &action_library,
+                    &action_downloader,
+                    &runtime,
+                    cap,
+                );
             }
         }
     });
-
-    let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
-    app.provide(PlaylistPickerEvent(picker_event, handle.clone()));
-    app.method("ui.open_playlist_picker", open_playlist_picker);
 
     let initial_dark = look_is_dark(&store);
     handle.set_menu_dark(initial_dark);
@@ -198,6 +209,14 @@ pub fn register(
         .abort_handle();
 
     (handle, task)
+}
+
+/// Registers the cross-platform playlist picker entry point. When a tray is
+/// present, opening the picker also raises the main window.
+pub(crate) fn register_playlist_picker(app: &mut Builder, tray: Option<TrayHandle>) {
+    let picker_event = app.event::<OpenPlaylistPickerArgs>(OPEN_PLAYLIST_PICKER_EVENT);
+    app.provide(PlaylistPickerEvent(picker_event, tray));
+    app.method("ui.open_playlist_picker", open_playlist_picker);
 }
 
 pub(crate) fn trigger_playlist_picker(app: &App, urn: &str) {

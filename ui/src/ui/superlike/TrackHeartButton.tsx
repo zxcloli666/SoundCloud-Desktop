@@ -3,6 +3,7 @@ import { rpc, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { HoldHeart, heartLabel, heartTitle } from './HoldHeart';
 import { useHeartGesture } from './useHeartGesture';
+import { useLikeToggle } from './useLikeToggle';
 
 export type TrackHeartButtonProps = {
   urn: string;
@@ -49,17 +50,18 @@ const TrackHeartCore = memo(function TrackHeartCore({
   unsuperlikeOnClick?: boolean;
 }) {
   const t = useT();
+  const { liked: shownLiked, toggle } = useLikeToggle(urn, liked);
 
   const onTap = useCallback(() => {
     if (unsuperlikeOnClick) {
-      void rpc('library.superlike', { urn, on: false }).catch(() => {});
+      void rpc('ui.superlike_track', { urn, on: false }).catch(() => {});
       return;
     }
-    void rpc('library.like', { urn, on: !liked }).catch(() => {});
-  }, [liked, unsuperlikeOnClick, urn]);
+    toggle();
+  }, [toggle, unsuperlikeOnClick, urn]);
 
   const onSuperlike = useCallback(
-    () => rpc('library.superlike', { urn, on: !superliked }).catch(() => false),
+    () => rpc('ui.superlike_track', { urn, on: !superliked }).catch(() => false),
     [superliked, urn],
   );
 
@@ -71,11 +73,13 @@ const TrackHeartCore = memo(function TrackHeartCore({
     onSuperlike,
   });
 
-  const label = heartLabel(t, liked, superliked);
-  const title = unsuperlikeOnClick ? t('homeRemoveSuperlike') : heartTitle(t, liked, superliked);
+  const label = heartLabel(t, shownLiked, superliked);
+  const title = unsuperlikeOnClick
+    ? t('homeRemoveSuperlike')
+    : heartTitle(t, shownLiked, superliked);
   const cls = [
     className,
-    superliked ? superClassName : liked ? likedClassName : '',
+    superliked ? superClassName : shownLiked ? likedClassName : '',
     gesture.holding && 'is-holding',
   ]
     .filter(Boolean)
@@ -89,12 +93,12 @@ const TrackHeartCore = memo(function TrackHeartCore({
       data-holding={gesture.holding ? 'true' : undefined}
       disabled={disabled}
       aria-label={label}
-      aria-pressed={liked || superliked}
+      aria-pressed={shownLiked || superliked}
       title={title}
       className={cls}
       {...gesture.handlers}
     >
-      <HoldHeart liked={liked} superliked={superliked} size={size} gesture={gesture} />
+      <HoldHeart liked={shownLiked} superliked={superliked} size={size} gesture={gesture} />
     </button>
   );
 });

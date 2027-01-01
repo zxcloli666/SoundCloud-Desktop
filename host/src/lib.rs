@@ -1,5 +1,6 @@
 mod actions;
 mod boot;
+mod capabilities;
 mod chat;
 mod chat_follow;
 mod configs;
@@ -35,6 +36,7 @@ mod rooms;
 mod setup;
 mod shell;
 mod track_ask;
+mod track_download;
 mod tray;
 mod tray_menu;
 mod tray_state;
@@ -94,6 +96,7 @@ mod ui_voice;
 mod updates;
 mod voice;
 
+pub use capabilities::{CAPABILITIES_KEY, Capabilities};
 pub use chat::ChatSetup;
 pub use error::StartError;
 pub use host::Host;
@@ -101,5 +104,8 @@ pub use miniplayer::{MINIPLAYER_SLICE_KEY, MiniPlayerCommand, MiniPlayerHandle, 
 pub use mobile_sync::MobileSyncSetup;
 pub use pay::PaySetup;
 pub use setup::{DiagSetup, Setup};
+pub use track_download::{
+    clear_offline_download_intent, is_offline_download_intent, mark_offline_download_intent,
+};
 pub use tray::{OPEN_PLAYLIST_PICKER_EVENT, OpenPlaylistPickerArgs};
 pub use ui_exports::*;

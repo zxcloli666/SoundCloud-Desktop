@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { useT } from '../i18n';
 import { ChevronLeftIcon, PaletteIcon, SparklesIcon, StarIcon } from '../ui';
 import type { StarTab } from './openStar';
@@ -13,6 +13,7 @@ export const StarHeader = memo(function StarHeader({
   onTabChange: (tab: StarTab) => void;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   const backStep = useSlice('pay.chooser', (c) => c?.back_step ?? null);
 
   const title =
@@ -23,34 +24,38 @@ export const StarHeader = memo(function StarHeader({
         : tab === 'gift'
           ? 'STAR BOX'
           : 'STAR';
+  const tabsOnly = mobile;
 
   return (
-    <header data-ui="star-header" className="sp-header">
-      <div className="sp-header__left">
-        {tab === 'star' && backStep ? (
-          <button
-            type="button"
-            aria-label={t('spBack')}
-            className="sp-back-btn star-in"
-            onClick={() => void rpc('pay.back').catch(() => {})}
-          >
-            <ChevronLeftIcon size={20} />
-          </button>
-        ) : (
-          <span className="sp-header__star">
-            {tab === 'style' ? (
-              <PaletteIcon size={20} />
-            ) : tab === 'tags' ? (
-              <SparklesIcon size={20} />
-            ) : tab === 'gift' ? (
-              <GiftIcon size={20} />
-            ) : (
-              <StarIcon size={20} filled />
-            )}
-          </span>
-        )}
-        <h1 className="sp-header__title">{title}</h1>
-      </div>
+    <header data-ui="star-header" className={tabsOnly ? 'sp-header is-tabs-only' : 'sp-header'}>
+      {!tabsOnly && (
+        <div className="sp-header__left">
+          {tab === 'star' && backStep ? (
+            <button
+              type="button"
+              aria-label={t('spBack')}
+              data-ui="back"
+              className="sp-back-btn star-in"
+              onClick={() => void rpc('pay.back').catch(() => {})}
+            >
+              <ChevronLeftIcon size={20} />
+            </button>
+          ) : (
+            <span className="sp-header__star">
+              {tab === 'style' ? (
+                <PaletteIcon size={20} />
+              ) : tab === 'tags' ? (
+                <SparklesIcon size={20} />
+              ) : tab === 'gift' ? (
+                <GiftIcon size={20} />
+              ) : (
+                <StarIcon size={20} filled />
+              )}
+            </span>
+          )}
+          <h1 className="sp-header__title">{title}</h1>
+        </div>
+      )}
 
       <nav className="sp-header__tabs" aria-label="STAR sections">
         <button

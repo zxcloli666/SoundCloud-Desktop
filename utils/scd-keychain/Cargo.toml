@@ -10,6 +10,7 @@ description = "OS keychain and fallback file vault for chat keys and desktop sec
 sc-app.workspace = true
 sc-chat.workspace = true
 sc-chat-runtime.workspace = true
+scd-android-secret = { path = "../scd-android-secret" }
 sc-rpc.workspace = true
 serde = { version = "1.0.229", features = ["derive"] }
 tokio = { version = "1", features = ["sync"] }

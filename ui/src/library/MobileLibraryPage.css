@@ -1,0 +1,150 @@
+.mlib-page {
+  display: flex;
+  flex-direction: column;
+}
+
+.mlib-inner {
+  flex: 1 0 auto;
+  width: 100%;
+  gap: 18px;
+}
+
+.mlib-page .lib-masthead {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 20px;
+}
+
+.lib-mm__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.lib-mm__titles {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lib-mm__name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lib-mm__style {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--star-from) / 0.42);
+  background: var(--ui-star-bg);
+  color: var(--ui-star-fg);
+  cursor: pointer;
+}
+
+.lib-mm__sync:empty {
+  display: none;
+}
+
+.lib-mm__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lib-mm__settings {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--shell-line);
+  background: var(--ui-card-bg);
+  color: rgb(var(--ink) / 0.72);
+  text-decoration: none;
+}
+
+.lib-mm__play {
+  flex: 1;
+  height: 44px;
+  justify-content: center;
+}
+
+.mlib-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  padding: 8px 0;
+  margin: 0 -2px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--shell) 92%, transparent) 70%,
+    transparent
+  );
+}
+
+.mlib-seg.ui-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border: 1px solid var(--shell-line);
+  border-radius: 16px;
+  background: var(--shell-side-solid);
+}
+
+.mlib-seg .ui-segmented__btn {
+  padding: 10px 4px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  line-height: 1.1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mlib-seg .ui-segmented__btn.is-active {
+  background: var(--ui-seg-active);
+}
+
+.mlib-list {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  min-width: 0;
+  padding-bottom: 24px;
+}
+
+.mlib-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lib-mm__summary {
+  margin-top: 2px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

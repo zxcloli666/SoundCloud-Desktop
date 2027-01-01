@@ -93,6 +93,7 @@ export const ReleasesPage = memo(function ReleasesPage() {
                   type="button"
                   onClick={() => navigate('/library')}
                   aria-label={t('back')}
+                  data-ui="back"
                   className="lib-rel-back"
                 >
                   <ArrowLeftIcon size={16} />

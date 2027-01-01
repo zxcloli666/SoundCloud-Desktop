@@ -187,6 +187,10 @@ export const settingsCorePt = {
   stFloatingCommentsDesc:
     'Mostra comentários dos ouvintes na forma de onda da faixa e os exibe quando a reprodução passa por eles',
   stAudioDevice: 'Saída de áudio',
+  stDownloadTitle: 'Downloads',
+  stAutoDownloadLikes: 'Baixar faixas curtidas',
+  stAutoDownloadLikesDesc:
+    'Faixas curtidas são baixadas automaticamente. Faixas já curtidas não são baixadas ao ativar esta opção.',
   stAudioDeviceDefault: 'Padrão do sistema',
   stPlayerSeekStyle: 'Barra de progresso',
   stPlayerSeekStyleDesc: 'Onda da faixa por padrão ou barra simples',

@@ -48,6 +48,7 @@ export const settingsAppearanceTr = {
   apUiScaleWheel: 'Tekerlek',
   apUiScaleKeysWheel: 'tekerlekle yakınlaştır',
   apAppIconDock: 'Uygulama kapalıyken Dock standart simgeyi gösterir.',
+  apAppIconMobileDesc: 'Ana ekran simgesi. Uygulama simgesini ana ekranda değiştirir.',
   apMiniPlayerDesc: 'Tepsi simgesinden açılır',
   apCoverPreviewIdle: 'Renklerini görmek için bir parça çalın',
   apFontSystem: 'Sistem',
@@ -198,4 +199,9 @@ export const settingsAppearanceTr = {
   apActRoomCount: 'Oda · {count}/{max}',
   apActJoin: 'Katıl',
   apActListen: 'Dinle',
+  stMobileTitle: 'Mobil arayüz',
+  stMobileDesc: 'Test için ayrı telefon düzeni. Masaüstü kenar çubuğu ve başlık çubuğu gizlenir.',
+  stMobileToggle: 'Mobil modu etkinleştir',
+  stMobileToggleDesc:
+    'Oynatıcının altında alt gezinme, kompakt başlık ve dar ekranlara uyarlanmış sayfalar',
 } as const;

@@ -86,11 +86,13 @@ export const OfflineTrackList = memo(function OfflineTrackList() {
   if (items.length === 0) {
     const emptyText = hasQuery
       ? t('offSearchEmpty')
-      : section === 'likes'
-        ? t('offLikesEmpty')
-        : section === 'playlists'
-          ? t('offPlaylistsEmpty')
-          : t('offCachedEmpty');
+      : section === 'downloaded'
+        ? t('offDownloadedEmpty')
+        : section === 'likes'
+          ? t('offLikesEmpty')
+          : section === 'playlists'
+            ? t('offPlaylistsEmpty')
+            : t('offCachedEmpty');
     return <div className="off-empty-box">{emptyText}</div>;
   }
 

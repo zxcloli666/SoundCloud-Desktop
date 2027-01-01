@@ -8,6 +8,7 @@ use sc_store::Store;
 use scd_opener::SystemOpener;
 use scd_storage::StorageLocation;
 
+use crate::capabilities::CAPABILITIES_KEY;
 use crate::chat::{self, Wiring};
 use crate::chat_follow::{self, Follow};
 use crate::error::StartError;
@@ -26,10 +27,21 @@ pub fn register(
     opener: Arc<SystemOpener>,
     storage_location: Arc<StorageLocation>,
 ) -> Result<Handles, StartError> {
+    let capabilities = setup.capabilities;
+    app.provide(capabilities);
+    app.slice(CAPABILITIES_KEY, capabilities);
     let store = Store::new(app.config().data_dir.join(STATE_DIR), app.runtime().clone());
     let keychain = scd_keychain::register(app, setup.keychain);
     let settings = sc_settings::register(app, &store, setup.locale.as_deref())?;
-    let desktop = scd_settings::register(app, &store, &keychain)?;
+    let desktop = scd_settings::register_with_features(
+        app,
+        &store,
+        &keychain,
+        scd_settings::DesktopSettingsFeatures {
+            desktop_layout: capabilities.desktop_layout,
+            hotkeys: capabilities.hotkeys,
+        },
+    )?;
     let booted = boot::register(app, setup.boot, desktop.clone());
     let mut tasks = vec![pins::follow(app, desktop.clone())];
     let drivers = setup.app_icon.build(app.config().data_dir.clone());
@@ -40,16 +52,39 @@ pub fn register(
             driver: drivers.driver,
         },
     );
-    let autostart = scd_autostart::register(app, &store, setup.autostart)?;
-    if autostart.starts_hidden() {
+    let autostart = if capabilities.autostart {
+        Some(scd_autostart::register(app, &store, setup.autostart)?)
+    } else {
+        None
+    };
+    if autostart
+        .as_ref()
+        .is_some_and(|handle| handle.starts_hidden())
+    {
         app.window().set(sc_app::WindowState {
             visible: false,
             focused: false,
             fullscreen: false,
         });
     }
-    let badge = scd_badge::register(app, setup.badge);
-    let notify = scd_notify::register(app, setup.notify);
+    let badge = if capabilities.app_badge {
+        scd_badge::register(app, setup.badge)
+    } else {
+        let handle =
+            scd_badge::BadgeHandle::new(scd_badge::BadgeConfig::disabled(), app.runtime().clone());
+        app.provide(handle.clone());
+        handle
+    };
+    let notify = if capabilities.notifications {
+        scd_notify::register(app, setup.notify)
+    } else {
+        let handle = scd_notify::NotifyHandle::new(
+            scd_notify::NotifyConfig::disabled(),
+            app.runtime().clone(),
+        );
+        app.provide(handle.clone());
+        handle
+    };
     let opener_handle = scd_opener::register(app, opener);
     scd_storage::register(app, storage_location.clone(), opener_handle.clone());
     let origins = setup.chat.origins(&setup.api);
@@ -67,6 +102,9 @@ pub fn register(
             call: setup.call,
             scrobble: setup.scrobble,
             install: setup.diag.install.clone(),
+            wallpaper_enabled: capabilities.wallpaper,
+            updater_enabled: capabilities.updater,
+            call_proxy_enabled: capabilities.call_proxy,
         },
     )?;
     let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
@@ -92,17 +130,21 @@ pub fn register(
             library_timing: setup.library_timing,
         },
     )?;
-    crate::recognize::register(
-        app,
-        &store,
-        crate::recognize::Wiring {
-            api: net.api.clone(),
-            auth: net.auth.clone(),
-            player: playback.player.clone(),
-            settings: settings.clone(),
-            opener: opener_handle,
-        },
-    )?;
+    if capabilities.recognize {
+        crate::recognize::register(
+            app,
+            &store,
+            crate::recognize::Wiring {
+                api: net.api.clone(),
+                auth: net.auth.clone(),
+                player: playback.player.clone(),
+                settings: settings.clone(),
+                opener: opener_handle,
+            },
+        )?;
+    } else {
+        drop(opener_handle);
+    }
     let diag = diag::register(
         app,
         diag::Wiring {
@@ -130,39 +172,55 @@ pub fn register(
             keychain: keychain.clone(),
         },
     )?;
-    tasks.push(pay::register(
-        app,
-        pay::Wiring {
-            setup: setup.pay,
-            device_id: net.device_id,
-            net: net.net.clone(),
-            auth: net.auth.clone(),
-            api: net.api.clone(),
-            notifier: notifier.clone(),
-        },
-    ));
-    let mobile_sync = crate::mobile_sync::register(
-        app,
-        crate::mobile_sync::Wiring {
-            setup: setup.mobile_sync,
-            api: net.api.clone(),
-            data_dir: app.config().data_dir.clone(),
-            locale: setup.locale.clone().unwrap_or_else(|| "en".to_owned()),
-        },
-    );
+    if capabilities.payments {
+        tasks.push(pay::register(
+            app,
+            pay::Wiring {
+                setup: setup.pay,
+                device_id: net.device_id,
+                net: net.net.clone(),
+                auth: net.auth.clone(),
+                api: net.api.clone(),
+                notifier: notifier.clone(),
+            },
+        ));
+    } else {
+        drop(setup.pay);
+        drop(net.device_id);
+    }
+    let mobile_sync = if capabilities.mobile_sync {
+        Some(crate::mobile_sync::register(
+            app,
+            crate::mobile_sync::Wiring {
+                setup: setup.mobile_sync,
+                api: net.api.clone(),
+                data_dir: app.config().data_dir.clone(),
+                locale: setup.locale.clone().unwrap_or_else(|| "en".to_owned()),
+            },
+        ))
+    } else {
+        None
+    };
     let started_hidden = Arc::new(AtomicBool::new(false));
-    let (tray, tray_task) = tray::register(
-        app,
-        setup.tray,
-        settings.clone(),
-        desktop.clone(),
-        autostart.clone(),
-        app_icon.clone(),
-        playback.player.clone(),
-        playback.library.clone(),
-        Arc::clone(&started_hidden),
-    );
-    crate::raise::on_click(&notify, tray.clone());
+    let (tray, tray_task) = if capabilities.tray {
+        let (tray, task) = tray::register(
+            app,
+            setup.tray,
+            settings.clone(),
+            desktop.clone(),
+            autostart.clone(),
+            app_icon.clone(),
+            playback.player.clone(),
+            playback.library.clone(),
+            playback.cache.clone(),
+            Arc::clone(&started_hidden),
+        );
+        crate::raise::on_click(&notify, tray.clone());
+        (Some(tray), Some(task))
+    } else {
+        (None, None)
+    };
+    tray::register_playlist_picker(app, tray.clone());
     let version = app.config().version.clone();
     let chats = chat::register(
         app,
@@ -192,9 +250,12 @@ pub fn register(
         },
     ));
     let voice_api = net.api.clone();
-    let align_auth = net.auth.clone();
-    let mut room_deps =
-        sc_rooms::Deps::new(net.api, net.auth, playback.player.clone(), settings.clone());
+    let mut room_deps = sc_rooms::Deps::new(
+        net.api.clone(),
+        net.auth.clone(),
+        playback.player.clone(),
+        settings.clone(),
+    );
     room_deps.chat = Some(chats.chat);
     let rooms = sc_rooms::register(app, room_deps);
     let cold_ref = ColdRefLink::default();
@@ -220,23 +281,31 @@ pub fn register(
     })?;
     capturing_cold.store(false, Ordering::Relaxed);
     let voice_net = net.net.clone();
-    let align_net = net.net.clone();
-    let (lyrics_align, align_tasks) = scd_lyrics_align::register(
-        app,
-        scd_lyrics_align::Deps {
-            net: align_net,
-            auth: align_auth,
-            cache: playback.cache,
-            local: playback.local.clone(),
-            lyrics: playback.lyrics.clone(),
-            desktop: desktop.clone(),
-            storage_base: storage.clone(),
-            models_root: None,
-        },
-    );
+    let (lyrics_align, align_tasks) = if capabilities.lyrics_align {
+        scd_lyrics_align::register(
+            app,
+            scd_lyrics_align::Deps {
+                net: net.net.clone(),
+                auth: net.auth.clone(),
+                cache: playback.cache.clone(),
+                local: playback.local.clone(),
+                lyrics: playback.lyrics.clone(),
+                desktop: desktop.clone(),
+                storage_base: storage.clone(),
+                models_root: None,
+            },
+        )
+    } else {
+        scd_lyrics_align::register_disabled(app)
+    };
     tasks.extend(align_tasks);
-    let (miniplayer, miniplayer_task) = miniplayer::register(app, desktop.clone());
-    tasks.push(miniplayer_task);
+    let miniplayer = if capabilities.miniplayer {
+        let (miniplayer, task) = miniplayer::register(app, desktop.clone());
+        tasks.push(task);
+        Some(miniplayer)
+    } else {
+        None
+    };
     let integrated = integrations::register(
         app,
         integrations::Wiring {
@@ -244,9 +313,10 @@ pub fn register(
             net: net.net,
             settings: settings.clone(),
             desktop: desktop.clone(),
-            autostart,
+            autostart: autostart.clone(),
             player: playback.player,
             library: playback.library,
+            cache: playback.cache.clone(),
             lyrics: playback.lyrics,
             local: playback.local,
             rooms,
@@ -263,29 +333,39 @@ pub fn register(
         },
     )?;
     tasks.extend(integrated.tasks);
-    let voice = voice::register(
-        app,
-        voice::Wiring {
-            setup: setup.voice,
-            api: voice_api,
-            net: voice_net,
-            audio: playback.audio,
-            hotkeys: integrated.hotkeys.clone(),
-            media_keys: integrated.media_keys.clone(),
-            keychain,
-            storage,
-            store,
-            settings,
-            desktop,
-        },
-    )?;
-    tasks.push(tray_task);
+    let voice = if capabilities.voice {
+        Some(voice::register(
+            app,
+            voice::Wiring {
+                setup: setup.voice,
+                api: voice_api,
+                net: voice_net,
+                audio: playback.audio,
+                hotkeys: integrated
+                    .hotkeys
+                    .clone()
+                    .expect("voice capability requires hotkeys capability"),
+                media_keys: integrated.media_keys.clone(),
+                keychain,
+                storage,
+                store,
+                settings,
+                desktop,
+            },
+        )?)
+    } else {
+        None
+    };
+    if let Some(task) = tray_task {
+        tasks.push(task);
+    }
     if let Some(fd_monitor) = booted.fd_monitor {
         tasks.push(fd_monitor);
     }
     Ok(Handles {
         health: net.health,
         diag,
+        autostart,
         app_icon,
         window_icon: drivers.window,
         badge,

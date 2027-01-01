@@ -122,5 +122,7 @@ export const offlineEn = {
   offErrorLoad: 'Could not load the offline library',
   offErrorClearCache: 'Could not clear the cache',
   offNetCheck: 'Check network',
+  offDownloadedTitle: 'Downloaded',
+  offDownloadedEmpty: 'No downloaded tracks yet.',
   offExportCached: 'Export cache',
 };

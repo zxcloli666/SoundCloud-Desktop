@@ -1,10 +1,22 @@
-import { type MouseEventHandler, memo, type ReactNode } from 'react';
-import { rpc, useSlice } from '../core';
+import {
+  type MouseEventHandler,
+  memo,
+  type ReactNode,
+  type PointerEvent as ReactPointerEvent,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { useT } from '../i18n';
 import { openTrackMenu } from '../menu/openMenu';
+import { requestOpenMobilePlayer } from '../player/mobileOpen';
 import { PlayerZone } from '../player/PlayerZones';
+import { artSettleStyles, useArtworkSettle } from '../player/useArtworkSettle';
+import { useQueueNeighborCovers } from '../player/useQueueNeighborCovers';
 import { navigate } from '../router';
 import { CoverFade, imageProxyUrl, Marquee, MusicNoteIcon, PlayIcon, SafeImg } from '../ui';
+import { IMAGE_FALLBACK_UPSTREAM } from '../ui/media';
 import { DeckScene } from './scene/DeckScene';
 import './DeckCenter.css';
 
@@ -42,7 +54,7 @@ export const DeckFrame = memo(function DeckFrame({ children }: { children: React
 
   return (
     <div data-ui="deck-frame" className="dk-frame">
-      <DeckScene />
+      <DeckScene pauseForMobilePlayer />
       <div className="dk-frame__inner" style={{ opacity }}>
         {children}
       </div>
@@ -101,6 +113,7 @@ export const DeckHeading = memo(function DeckHeading() {
 
 export const DeckCover = memo(function DeckCover() {
   const t = useT();
+  const mobile = useMobileUi();
   const info = useSlice(
     'ui.player_track',
     (v): CoverInfo => ({
@@ -110,32 +123,222 @@ export const DeckCover = memo(function DeckCover() {
     }),
     sameCover,
   );
+  const { next: nextCoverRaw, prev: prevCoverRaw } = useQueueNeighborCovers();
   const src = imageProxyUrl(info.coverRaw, 't500x500');
+  const fallbackSrc = imageProxyUrl(info.coverRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
+  const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageWidthRef = useRef(0);
+  const swipedRef = useRef(false);
+  const [drag, setDrag] = useState({ x: 0, dragging: false });
+  const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(info.urn);
+
+  useEffect(() => {
+    setDrag({ x: 0, dragging: false });
+  }, [info.urn, info.coverRaw]);
+
+  const onCoverDown = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    clearSettle();
+    swipedRef.current = false;
+    swipeRef.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      active: false,
+    };
+  };
+
+  const onCoverMove = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    const swipe = swipeRef.current;
+    if (!swipe || swipe.id !== event.pointerId) return;
+    const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
+    if (!swipe.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      swipe.active = true;
+      stageWidthRef.current = stageRef.current?.getBoundingClientRect().width ?? 0;
+      event.currentTarget.setPointerCapture?.(event.pointerId);
+    }
+    if (swipe.active) setDrag({ x: dx, dragging: true });
+  };
+
+  const finishCoverSwipe = (event: ReactPointerEvent<HTMLButtonElement>, cancelled = false) => {
+    const start = swipeRef.current;
+    if (!start || start.id !== event.pointerId) return;
+    swipeRef.current = null;
+    if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    if (cancelled || !start.active) {
+      setDrag({ x: 0, dragging: false });
+      return;
+    }
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.abs(dx) < 48 || Math.abs(dx) <= Math.abs(dy)) {
+      setDrag({ x: 0, dragging: false });
+      return;
+    }
+    swipedRef.current = true;
+    const swipe = dx < 0 ? 'next' : 'prev';
+    const width = stageWidthRef.current || stageRef.current?.getBoundingClientRect().width || 280;
+    const ratio = Math.min(1, Math.abs(dx) / width);
+    const incomingRaw = swipe === 'next' ? nextCoverRaw : prevCoverRaw;
+    startSettle({
+      swipe,
+      dx,
+      width,
+      ratio,
+      outgoingCover: src,
+      incomingCover: imageProxyUrl(incomingRaw, 't500x500'),
+      outgoingUrn: info.urn,
+    });
+    setDrag({ x: 0, dragging: false });
+    void rpc(swipe === 'next' ? 'player.next' : 'player.prev').catch(() => {});
+  };
+
+  const adjacentRaw = drag.x < 0 ? nextCoverRaw : drag.x > 0 ? prevCoverRaw : null;
+  const adjacentSrc = imageProxyUrl(adjacentRaw, 't500x500');
+  const adjacentFallbackSrc = imageProxyUrl(adjacentRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
+  const stageWidth = drag.dragging ? stageWidthRef.current : 0;
+  const dragRatio = drag.x !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(drag.x) / stageWidth) : 0;
+  const currentScale = 1 - 0.18 * dragRatio;
+  const currentOpacity = 1 - 0.12 * dragRatio;
+  const adjacentScale = 0.68 + 0.32 * dragRatio;
+  const adjacentOpacity = Math.min(1, dragRatio * 1.35);
+  const {
+    outTransform: settleOutTransform,
+    outOpacity: settleOutOpacity,
+    inTransform: settleInTransform,
+    inOpacity: settleInOpacity,
+  } = artSettleStyles(artSettle);
 
   return (
     <DeckFrame>
-      <button
-        type="button"
-        data-ui="deck-cover"
-        onContextMenu={(e) => info.urn && openTrackMenu(e, { urn: info.urn, surface: 'player' })}
-        aria-label={info.title || t('lyrics')}
-        onClick={() =>
-          void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(() => {})
+      <div
+        ref={stageRef}
+        className={
+          artSettle
+            ? 'dk-cover-stage is-settling'
+            : drag.dragging
+              ? 'dk-cover-stage is-dragging'
+              : 'dk-cover-stage'
         }
-        className="dk-cover"
+        style={
+          !artSettle && drag.x !== 0 ? { transform: `translate3d(${drag.x}px, 0, 0)` } : undefined
+        }
       >
-        <SafeImg
-          src={src}
-          alt=""
-          draggable={false}
-          className="dk-cover__img"
-          fallback={
-            <span className="dk-cover__fb" aria-hidden="true">
-              <MusicNoteIcon size={52} />
-            </span>
+        <button
+          key={`${info.urn ?? 'none'}:${info.coverRaw ?? ''}`}
+          type="button"
+          data-ui="deck-cover"
+          onContextMenu={(e) => info.urn && openTrackMenu(e, { urn: info.urn, surface: 'player' })}
+          aria-label={info.title || t('lyrics')}
+          onPointerDown={onCoverDown}
+          onPointerMove={onCoverMove}
+          onPointerUp={(event) => finishCoverSwipe(event)}
+          onPointerCancel={(event) => finishCoverSwipe(event, true)}
+          onClick={() => {
+            if (swipedRef.current) {
+              swipedRef.current = false;
+              return;
+            }
+            if (mobile) {
+              requestOpenMobilePlayer();
+              return;
+            }
+            void rpc('ui.lyrics_open_panel', { tab: null, right_panel_open: false }).catch(
+              () => {},
+            );
+          }}
+          className="dk-cover"
+          style={
+            artSettle
+              ? { visibility: 'hidden' }
+              : drag.x !== 0
+                ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
+                : undefined
           }
-        />
-      </button>
+        >
+          <SafeImg
+            src={src}
+            fallbackSrc={fallbackSrc}
+            alt=""
+            draggable={false}
+            className="dk-cover__img"
+            fallback={
+              <span className="dk-cover__fb" aria-hidden="true">
+                <MusicNoteIcon size={52} />
+              </span>
+            }
+          />
+        </button>
+        {!artSettle && adjacentSrc && (
+          <div
+            key="dk-cover-adjacent"
+            aria-hidden="true"
+            className={
+              drag.x < 0
+                ? 'dk-cover dk-cover--adjacent is-next'
+                : 'dk-cover dk-cover--adjacent is-prev'
+            }
+            style={{ transform: `scale(${adjacentScale})`, opacity: adjacentOpacity }}
+          >
+            <SafeImg
+              src={adjacentSrc}
+              fallbackSrc={adjacentFallbackSrc}
+              alt=""
+              draggable={false}
+              className="dk-cover__img"
+              fallback={
+                <span className="dk-cover__fb" aria-hidden="true">
+                  <MusicNoteIcon size={52} />
+                </span>
+              }
+            />
+          </div>
+        )}
+        {artSettle && (
+          <>
+            <div
+              key="dk-cover-settle-out"
+              aria-hidden="true"
+              className="dk-cover dk-cover-settle"
+              style={{ transform: settleOutTransform, opacity: settleOutOpacity }}
+            >
+              <SafeImg
+                src={artSettle.outgoingCover}
+                alt=""
+                draggable={false}
+                className="dk-cover__img"
+                fallback={
+                  <span className="dk-cover__fb" aria-hidden="true">
+                    <MusicNoteIcon size={52} />
+                  </span>
+                }
+              />
+            </div>
+            <div
+              key="dk-cover-settle-in"
+              aria-hidden="true"
+              className="dk-cover dk-cover-settle"
+              style={{ transform: settleInTransform, opacity: settleInOpacity }}
+            >
+              <SafeImg
+                src={artSettle.incomingCover}
+                alt=""
+                draggable={false}
+                className="dk-cover__img"
+                fallback={
+                  <span className="dk-cover__fb" aria-hidden="true">
+                    <MusicNoteIcon size={52} />
+                  </span>
+                }
+              />
+            </div>
+          </>
+        )}
+      </div>
     </DeckFrame>
   );
 });

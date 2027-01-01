@@ -7,6 +7,7 @@ use tokio::sync::broadcast::error::RecvError;
 
 use crate::actions::{self, MediaAction};
 use crate::miniplayer::MiniPlayerHandle;
+use crate::track_download::TrackDownloader;
 
 pub const TOGGLE_EQUALIZER_EVENT: &str = "ui.toggle_equalizer";
 
@@ -16,7 +17,8 @@ pub fn register(
     desktop: DesktopSettingsHandle,
     player: Player,
     library: Library,
-    miniplayer: MiniPlayerHandle,
+    downloader: TrackDownloader,
+    miniplayer: Option<MiniPlayerHandle>,
 ) -> HotkeysHandle {
     let runtime = app.runtime().clone();
     let mp = miniplayer.clone();
@@ -38,23 +40,33 @@ pub fn register(
                 picker.show_window();
             }
         }
-        HotkeyAction::MiniPlayerToggle => mp.toggle(),
+        HotkeyAction::MiniPlayerToggle => {
+            if let Some(mp) = &mp {
+                mp.toggle();
+            }
+        }
         HotkeyAction::MiniPlayerMode => {
-            let _ = mp.toggle_mode();
+            if let Some(mp) = &mp {
+                let _ = mp.toggle_mode();
+            }
         }
         HotkeyAction::MiniPlayerClickThrough => {
-            if let Err(error) = mp.toggle_click_through() {
+            if let Some(mp) = &mp
+                && let Err(error) = mp.toggle_click_through()
+            {
                 tracing::warn!(%error, "mini-player click-through hotkey failed");
             }
         }
         other => {
             if let Some(media) = map_action(other) {
                 let cap = actions::max_volume(action_desktop.read(|s| s.volume_boost_200));
-                actions::dispatch(media, &player, &library, &runtime, cap);
+                actions::dispatch(media, &player, &library, &downloader, &runtime, cap);
             }
         }
     });
-    miniplayer.bind_hotkeys(handle.clone());
+    if let Some(miniplayer) = miniplayer {
+        miniplayer.bind_hotkeys(handle.clone());
+    }
     let current = desktop.get();
     let mut last = (current.global_hotkeys_enabled, current.global_hotkeys);
     handle.apply(last.0, &last.1);

@@ -156,6 +156,11 @@
   user-select: none;
 }
 
+.ui-clist__col-grip {
+  width: 16px;
+  flex-shrink: 0;
+}
+
 .ui-clist__cols-grow {
   flex: 1;
   min-width: 0;

@@ -9,6 +9,7 @@ import type {
 } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import {
+  ArrowDownToLineIcon,
   AudioLinesIcon,
   HeadphonesIcon,
   RefreshIcon,
@@ -95,6 +96,25 @@ const PlaybackCard = memo(function PlaybackCard() {
           label={t('stHoverPreview')}
           onChange={(next) =>
             void rpc('settings.patch', { hover_preview_during_playback: next }).catch(() => {})
+          }
+        />
+      </SettingsRow>
+    </SettingsCard>
+  );
+});
+
+const DownloadCard = memo(function DownloadCard() {
+  const t = useT();
+  const autoLikes = useSlice('settings.desktop', (s) => s?.auto_download_likes ?? false);
+
+  return (
+    <SettingsCard title={t('stDownloadTitle')} icon={<ArrowDownToLineIcon size={17} />}>
+      <SettingsRow title={t('stAutoDownloadLikes')} desc={t('stAutoDownloadLikesDesc')}>
+        <Switch
+          checked={autoLikes}
+          label={t('stAutoDownloadLikes')}
+          onChange={(next) =>
+            void rpc('settings.desktop_patch', { auto_download_likes: next }).catch(() => {})
           }
         />
       </SettingsRow>
@@ -275,6 +295,7 @@ export const AudioSection = memo(function AudioSection() {
     <>
       <SoundCard />
       <PlaybackCard />
+      <DownloadCard />
       <LyricsCard />
       <AudioDeviceCard />
     </>
