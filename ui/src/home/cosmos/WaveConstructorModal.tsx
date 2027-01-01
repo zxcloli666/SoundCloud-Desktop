@@ -1,7 +1,15 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { rpc } from '../../core';
+import { rpc, useMobileUi } from '../../core';
 import { useT } from '../../i18n';
-import { Button, CloseIcon, IconButton, Modal, PlayIcon, SparklesIcon } from '../../ui';
+import {
+  Button,
+  CloseIcon,
+  IconButton,
+  MobileSheet,
+  Modal,
+  PlayIcon,
+  SparklesIcon,
+} from '../../ui';
 import { CosmosCanvas } from './CosmosCanvas';
 import {
   type CosmosStar,
@@ -24,11 +32,37 @@ import './WaveConstructorModal.css';
 
 export const WaveConstructorModal = memo(function WaveConstructorModal() {
   const open = useWaveConstructorOpen();
-  if (!open) return null;
-  return <WaveConstructorDialog />;
+  const mobile = useMobileUi();
+  if (!mobile) {
+    if (!open) return null;
+    return <WaveConstructorDialog />;
+  }
+  return <WaveConstructorSheet open={open} />;
 });
 
-const WaveConstructorDialog = memo(function WaveConstructorDialog() {
+const WaveConstructorSheet = memo(function WaveConstructorSheet({ open }: { open: boolean }) {
+  const t = useT();
+  return (
+    <MobileSheet
+      open={open}
+      onClose={closeWaveConstructor}
+      panelClassName="wc-sheet-panel"
+      role="dialog"
+      ariaLabel={t('waveTuneBtn')}
+      zIndex={150}
+      expandedGap={20}
+      dragSelector=".msheet__grab, [data-sheet-drag], .wc-head"
+    >
+      <WaveConstructorDialog sheet />
+    </MobileSheet>
+  );
+});
+
+const WaveConstructorDialog = memo(function WaveConstructorDialog({
+  sheet = false,
+}: {
+  sheet?: boolean;
+}) {
   const t = useT();
   const initial = useWaveSettingsSlice();
 
@@ -128,6 +162,67 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog() {
 
   const defaultState = isDraftDefault(draft);
 
+  const panel = (
+    <div className={sheet ? 'wc-modal wc-sheet' : 'wc-modal'} data-ui="wave-constructor">
+      <header className="wc-head">
+        <div className="wc-head__title-wrap">
+          <span className="wc-head__icon" aria-hidden="true">
+            <SparklesIcon size={16} />
+          </span>
+          <div>
+            <h2 className="wc-head__title">{t('waveCosmosTitle')}</h2>
+            <p className="wc-head__sub">{t('waveCosmosSub')}</p>
+          </div>
+        </div>
+        <IconButton
+          variant="ghost"
+          size="sm"
+          aria-label={t('close')}
+          icon={<CloseIcon size={12} />}
+          onClick={closeWaveConstructor}
+        />
+      </header>
+
+      <div className="wc-body">
+        <div className="wc-stage">
+          <CosmosCanvas stars={stars} tuning={tuning} onPlayStar={onPlayTrack} />
+          <WavePreviewList
+            picked={picked}
+            loading={loading}
+            failed={failed}
+            onPlayTrack={onPlayTrack}
+          />
+        </div>
+
+        <WaveConstructorControls
+          draft={draft}
+          customPresets={presets}
+          onChange={setDraft}
+          onSavePreset={onSavePreset}
+          onDeletePreset={onDeletePreset}
+        />
+      </div>
+
+      <footer className="wc-foot">
+        <Button variant="ghost" size="md" disabled={defaultState || applying} onClick={onReset}>
+          {t('waveReset')}
+        </Button>
+        <Button
+          variant="primary"
+          size="md"
+          pill
+          disabled={applying}
+          icon={<PlayIcon size={12} />}
+          onClick={() => void onStartWave()}
+        >
+          {t('waveStart')}
+        </Button>
+      </footer>
+    </div>
+  );
+
+  if (sheet) return panel;
+
   return (
     <Modal
       open
@@ -137,62 +232,7 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog() {
       onClose={closeWaveConstructor}
       zIndex={120}
     >
-      <div className="wc-modal" data-ui="wave-constructor">
-        <header className="wc-head">
-          <div className="wc-head__title-wrap">
-            <span className="wc-head__icon" aria-hidden="true">
-              <SparklesIcon size={16} />
-            </span>
-            <div>
-              <h2 className="wc-head__title">{t('waveCosmosTitle')}</h2>
-              <p className="wc-head__sub">{t('waveCosmosSub')}</p>
-            </div>
-          </div>
-          <IconButton
-            variant="ghost"
-            size="sm"
-            aria-label={t('close')}
-            icon={<CloseIcon size={12} />}
-            onClick={closeWaveConstructor}
-          />
-        </header>
-
-        <div className="wc-body">
-          <div className="wc-stage">
-            <CosmosCanvas stars={stars} tuning={tuning} onPlayStar={onPlayTrack} />
-            <WavePreviewList
-              picked={picked}
-              loading={loading}
-              failed={failed}
-              onPlayTrack={onPlayTrack}
-            />
-          </div>
-
-          <WaveConstructorControls
-            draft={draft}
-            customPresets={presets}
-            onChange={setDraft}
-            onSavePreset={onSavePreset}
-            onDeletePreset={onDeletePreset}
-          />
-        </div>
-
-        <footer className="wc-foot">
-          <Button variant="ghost" size="md" disabled={defaultState || applying} onClick={onReset}>
-            {t('waveReset')}
-          </Button>
-          <Button
-            variant="primary"
-            size="md"
-            pill
-            disabled={applying}
-            icon={<PlayIcon size={12} />}
-            onClick={() => void onStartWave()}
-          >
-            {t('waveStart')}
-          </Button>
-        </footer>
-      </div>
+      {panel}
     </Modal>
   );
 });
