@@ -31,9 +31,15 @@ async fn get_settings_reads_all_keys_from_real_slices() {
     assert_eq!(settings["wave_hide_listened"], "on");
     assert_eq!(settings["wave_discovery"], 50);
     assert_eq!(settings["wave_popularity"], 50);
+    assert_eq!(settings["wave_energy"], 50);
+    assert_eq!(settings["wave_mood"], 50);
+    assert_eq!(settings["wave_focus"], 50);
     assert_eq!(settings["wave_versions"], "all");
     assert_eq!(settings["wave_anchor"], "library");
     assert_eq!(settings["wave_preset"], "default");
+    assert_eq!(settings["wave_era"], "all");
+    assert_eq!(settings["wave_duration"], "all");
+    assert_eq!(settings["wave_vocals"], "all");
     assert_eq!(settings["lyrics_highlight"], "word");
     assert_eq!(settings["lyrics_visualizer"], "off");
     assert_eq!(settings["lyrics_auto_sync"], "on");
@@ -246,6 +252,27 @@ async fn set_setting_dispatches_exact_rpc_and_args_for_all_rules() {
             json!({ "soundwave_popularity": 0.2, "soundwave_active_preset": null }),
         ),
         (
+            "wave_energy",
+            "73",
+            json!(75),
+            "settings.patch",
+            json!({ "soundwave_energy": 0.75, "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_mood",
+            "22",
+            json!(20),
+            "settings.patch",
+            json!({ "soundwave_mood": 0.2, "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_focus",
+            "34",
+            json!(35),
+            "settings.patch",
+            json!({ "soundwave_focus": 0.35, "soundwave_active_preset": null }),
+        ),
+        (
             "wave_versions",
             "originals",
             json!("originals"),
@@ -271,6 +298,27 @@ async fn set_setting_dispatches_exact_rpc_and_args_for_all_rules() {
                 "soundwave_no_remixes": true,
                 "soundwave_active_preset": "underground"
             }),
+        ),
+        (
+            "wave_era",
+            "fresh",
+            json!("fresh"),
+            "settings.patch",
+            json!({ "soundwave_era": "fresh", "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_duration",
+            "long",
+            json!("long"),
+            "settings.patch",
+            json!({ "soundwave_duration": "long", "soundwave_active_preset": null }),
+        ),
+        (
+            "wave_vocals",
+            "instrumental",
+            json!("instrumental"),
+            "settings.patch",
+            json!({ "soundwave_vocals": "instrumental", "soundwave_active_preset": null }),
         ),
         (
             "lyrics_visualizer_style",
@@ -410,5 +458,30 @@ fn setting_value_parser_handles_switches_choices_and_ranges() {
     assert_eq!(
         parse_setting("wave_preset", "Hits"),
         Some(SettingValue::Choice("hits".into()))
+    );
+    assert_eq!(
+        parse_setting("wave_energy", "73"),
+        Some(SettingValue::Number(75.0))
+    );
+    assert_eq!(
+        parse_setting("wave_mood", "22"),
+        Some(SettingValue::Number(20.0))
+    );
+    assert_eq!(
+        parse_setting("wave_focus", "34"),
+        Some(SettingValue::Number(35.0))
+    );
+    assert_eq!(
+        parse_setting("wave_era", "Classic"),
+        Some(SettingValue::Choice("classic".into()))
+    );
+    assert_eq!(parse_setting("wave_era", "90s"), None);
+    assert_eq!(
+        parse_setting("wave_duration", "Short"),
+        Some(SettingValue::Choice("short".into()))
+    );
+    assert_eq!(
+        parse_setting("wave_vocals", "Instrumental"),
+        Some(SettingValue::Choice("instrumental".into()))
     );
 }

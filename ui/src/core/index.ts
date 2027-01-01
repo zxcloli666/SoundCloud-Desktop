@@ -1,3 +1,9 @@
+export {
+  BackgroundScope,
+  isBackgroundFrozen,
+  setBackgroundFrozen,
+  subscribeBackgroundFreeze,
+} from './backgroundFreeze';
 export { pushBackHandler, useBackHandler } from './backHandler';
 export { getCapabilities, useCapabilities } from './capabilities';
 export {

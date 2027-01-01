@@ -250,6 +250,72 @@ test('mobile dock and player are floating rounded cards', () => {
   assert.match(hiddenDockRule, /pointer-events:\s*none\s*;/);
 });
 
+test('network check service rows fit the mobile modal width', () => {
+  const modalCss = readFileSync(uiPath('src/ui/Modal.css'), 'utf8');
+  const backdrop = modalCss.match(/\.ui-modal-backdrop\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(backdrop, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/);
+  const wrap = modalCss.match(/\.ui-modal-wrap\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(wrap, /min-width:\s*0\s*;/);
+
+  const netCss = readFileSync(uiPath('src/net-check/NetCheck.css'), 'utf8');
+  const mobileNet = netCss.match(/@media \(max-width: 560px\)\s*\{([\s\S]*)\}/)?.[1] ?? '';
+  assert.match(mobileNet, /\.nc-scroll\s*\{[^}]*padding:\s*22px 14px 4px/);
+
+  const rowsCss = readFileSync(uiPath('src/net-check/NetCheckRows.css'), 'utf8');
+  const table = rowsCss.match(/\.nc-table\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(table, /min-width:\s*0\s*;/);
+  assert.match(table, /overflow:\s*hidden\s*;/);
+  const mobileRows = rowsCss.match(/@media \(max-width: 560px\)\s*\{([\s\S]*)\}/)?.[1] ?? '';
+  assert.match(mobileRows, /\.nc-row\s*\{[^}]*padding:\s*9px 10px/);
+  assert.match(mobileRows, /\.nc-table__col,\s*\.nc-cell\s*\{[^}]*width:\s*24px/);
+});
+
+test('recap hides the player and the search field in mobile and desktop shells', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  const { navigate } = await vite.ssrLoadModule('/src/router/index.ts');
+  apply(store, 'auth.session', {
+    logged_in: true,
+    user: { urn: 'soundcloud:users:1', username: 'Tester', avatar_url: null },
+    premium: false,
+  });
+  apply(store, 'settings.core', { language: 'en' });
+  const zones = { title: [], left: [], before: [], after: [], right: [] };
+  const surface = { entries: [], zones, all_zones: zones, is_default: true };
+  apply(store, 'ui.layouts', {
+    sidebar: [{ id: 'home', hidden: false }],
+    quick: [],
+    library: [],
+    home: [],
+    stations: [],
+    player: surface,
+    deck: surface,
+  });
+  apply(store, 'ui.player_track', {
+    ...trackView(),
+  });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+  const { AppShell } = await vite.ssrLoadModule('/src/shell/AppShell.tsx');
+  navigate('/recap');
+  try {
+    mobile.setMobileUi(true);
+    const mobileHtml = renderToStaticMarkup(createElement(AppShell));
+    assert.doesNotMatch(mobileHtml, /data-ui="player"/);
+    assert.doesNotMatch(mobileHtml, /data-ui="mobile-player-bar"/);
+    assert.doesNotMatch(mobileHtml, /data-ui="search"/);
+    mobile.setMobileUi(false);
+
+    const desktopHtml = renderToStaticMarkup(createElement(AppShell));
+    assert.doesNotMatch(desktopHtml, /data-ui="player"/);
+    assert.doesNotMatch(desktopHtml, /data-ui="search"/);
+    assert.match(desktopHtml, /data-ui="titlebar"/);
+  } finally {
+    mobile.setMobileUi(false);
+    navigate('/home', true);
+  }
+});
+
 test('mobile settings uses a menu list and opens sections on a separate screen', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });
@@ -319,6 +385,10 @@ test('mobile library shows profile card, toolbar without Soundprint and loading 
     const labels = [...html.matchAll(/ui-segmented__btn[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
     assert.deepEqual(labels, ['Likes', 'Playlists', 'History', 'Offline']);
     assert.match(html, /data-ui="mobile-library-loading"/);
+    const libCss = readFileSync(uiPath('src/library/MobileLibraryPage.css'), 'utf8');
+    const segRule = libCss.match(/\.mlib-seg\.ui-segmented\s*\{([^}]*)\}/)?.[1] ?? '';
+    assert.match(segRule, /background:\s*var\(--shell-side-solid\)\s*;/);
+    assert.doesNotMatch(segRule, /backdrop-filter/);
   } finally {
     mobile.setMobileUi(false);
   }
@@ -326,6 +396,62 @@ test('mobile library shows profile card, toolbar without Soundprint and loading 
   const desktopHtml = renderToStaticMarkup(createElement(LibraryPage));
   assert.match(desktopHtml, /data-ui="page" data-page="library"/);
   assert.doesNotMatch(desktopHtml, /data-ui="mobile-library-toolbar"/);
+});
+
+test('mobile sound console opens as a bottom sheet like queue', async () => {
+  const portalVite = await createUiVite([
+    {
+      name: 'inline-portal',
+      enforce: 'pre',
+      transform(code, id) {
+        if (id.endsWith('/sound/SoundConsole.tsx') || id.endsWith('/ui/MobileSheet.tsx')) {
+          return code.replace(
+            "import { createPortal } from 'react-dom';",
+            'const createPortal = (node) => node;',
+          );
+        }
+        return null;
+      },
+    },
+  ]);
+  try {
+    const store = await portalVite.ssrLoadModule('/src/core/store.ts');
+    const mobile = await portalVite.ssrLoadModule('/src/core/mobile.ts');
+    store.apply({ key: 'settings.core', version: 9001, value: { language: 'en' } });
+    store.apply({
+      key: 'ui.shell',
+      version: 9002,
+      value: { sound_open: true, sound_section: 'main' },
+    });
+    const { ensureLocale } = await portalVite.ssrLoadModule('/src/i18n/index.ts');
+    await ensureLocale('en');
+    const { SoundConsole } = await portalVite.ssrLoadModule('/src/sound/SoundConsole.tsx');
+
+    mobile.setMobileUi(true);
+    try {
+      const html = renderToStaticMarkup(createElement(SoundConsole));
+      assert.match(html, /class="msheet"/);
+      assert.match(html, /data-ui="sound-console"/);
+      assert.match(html, /sound-sheet-panel/);
+      assert.match(html, /class="sound-sheet-scroll"/);
+      assert.match(html, /class="msheet__grab"/);
+      assert.doesNotMatch(html, /class="sound-overlay"/);
+    } finally {
+      mobile.setMobileUi(false);
+    }
+
+    const desktop = renderToStaticMarkup(createElement(SoundConsole));
+    assert.match(desktop, /class="sound-overlay"/);
+    assert.doesNotMatch(desktop, /sound-sheet-panel/);
+  } finally {
+    await portalVite.close();
+  }
+
+  const deckCss = readFileSync(uiPath('src/home/DeckControls.css'), 'utf8');
+  const tray = deckCss.match(/\.dk-controls__tray\s*\{([^}]*)\}/)?.[1] ?? '';
+  const group = deckCss.match(/\.dk-controls__group\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(tray, /gap:\s*12px 10px\s*;/);
+  assert.match(group, /gap:\s*10px\s*;/);
 });
 
 test('mobile home receives library blocks missing from Home and Soundprint', async () => {

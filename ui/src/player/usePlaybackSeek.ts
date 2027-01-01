@@ -54,11 +54,11 @@ function paintBarHeights(container: HTMLDivElement | null, bars: ReadonlyArray<n
     const h = bars[i] ?? 0.14;
     const pct = Math.max(12, Math.min(100, Math.round(h * 100)));
     const node = nodes[i];
-    if (node) node.style.height = `${pct}%`;
+    if (node) node.style.transform = `scaleY(${pct / 100})`;
   }
 }
 
-export function usePlaybackSeek(count: 84 | 96, enabled = true) {
+export function usePlaybackSeek(count: 84 | 96, enabled = true, paused = false) {
   const connection = useConnectionStatus();
   const track = useSlice(
     'ui.player_track',
@@ -67,7 +67,7 @@ export function usePlaybackSeek(count: 84 | 96, enabled = true) {
       isLocal: v?.is_local ?? false,
       durationSec: v && v.duration_ms > 0 ? v.duration_ms / 1000 : 0,
     }),
-    sameSeekTrack,
+    (a, b) => paused || sameSeekTrack(a, b),
   );
   const playback = useSlice(
     'player.now',
@@ -75,7 +75,7 @@ export function usePlaybackSeek(count: 84 | 96, enabled = true) {
       playing: now?.playing ?? false,
       abLoop: now?.ab_loop ?? null,
     }),
-    samePlayback,
+    (a, b) => paused || samePlayback(a, b),
   );
 
   const visible = usePageVisible();
@@ -89,7 +89,7 @@ export function usePlaybackSeek(count: 84 | 96, enabled = true) {
   }, [urn, isLocal, count]);
 
   useEffect(() => {
-    if (!enabled || !visible || !urn || isLocal) return;
+    if (paused || !enabled || !visible || !urn || isLocal) return;
     const cached = cache.get(count);
     if (cached?.urn === urn) {
       paintBarHeights(barsRef.current, cached.bars);
@@ -107,7 +107,7 @@ export function usePlaybackSeek(count: 84 | 96, enabled = true) {
     return () => {
       alive = false;
     };
-  }, [urn, count, enabled, visible, isLocal]);
+  }, [urn, count, enabled, paused, visible, isLocal]);
 
   const onSeek = useCallback((pos: number) => {
     void rpc('player.seek', { pos }).catch(() => {});

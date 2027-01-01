@@ -69,7 +69,7 @@ html[data-perf="light"] .ui-vload__ring {
 }
 
 :is(
-  [data-ui="app"]:has(> [data-ui="lyrics"][data-settled]) > .under-lyrics,
+  html[data-lyrics-settled] [data-ui="app"] > .under-lyrics,
   [data-video-opaque="player-background"] [data-ui="lyrics-backdrop"],
   [data-video-opaque="player-cover"] :has(> [data-place="player-cover"] > video) > img,
   [data-video-opaque="player-view"] [data-ui="lyrics"] > *,
@@ -82,17 +82,12 @@ html[data-perf="light"] .ui-vload__ring {
   content-visibility: hidden;
 }
 
-:is(
-    [data-ui="app"]:has(> [data-ui="lyrics"][data-settled]) > .under-lyrics,
-    [data-video-opaque="player-background"] [data-ui="lyrics-backdrop"],
-    [data-video-opaque="player-cover"] :has(> [data-place="player-cover"] > video) > img,
-    [data-video-opaque="player-view"] [data-ui="lyrics"] > *,
-    [data-video-opaque="moments"] :has(> [data-place="moments"] > video) > img,
-    [data-video-opaque="room"]
-      :has(> [data-ui="track-cover-video"]:not([data-leaving]) > [data-place="room"] > video)
-      > img
-  )
-  * {
+/* Do not use `:has()` together with a universal descendant here: Blink cannot
+   scope that invalidation and restyles the whole document on every DOM change
+   while the fullscreen player is open. */
+[data-video-opaque="player-background"] [data-ui="lyrics-backdrop"] *,
+[data-video-opaque="player-view"] [data-ui="lyrics"] > * *,
+html[data-lyrics-settled] [data-ui="app"] > .under-lyrics * {
   animation-play-state: paused;
 }
 

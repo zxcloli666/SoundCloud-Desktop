@@ -106,3 +106,29 @@
   text-transform: uppercase;
   color: rgb(var(--ink) / 0.4);
 }
+
+.wf-chip--exclude.is-active {
+  border-color: rgb(244 63 94 / 0.45);
+  background: rgb(244 63 94 / 0.14);
+  color: #fb7185;
+}
+
+[data-scheme="white"] .wf-chip--exclude.is-active {
+  border-color: rgb(225 29 72 / 0.4);
+  background: rgb(225 29 72 / 0.1);
+  color: #be123c;
+}
+
+.wf-pop--exclude .wf-pill.is-active,
+.wf-pop--exclude .wf-lang.is-active {
+  border-color: rgb(244 63 94 / 0.45);
+  background: rgb(244 63 94 / 0.16);
+  color: #fb7185;
+}
+
+[data-scheme="white"] .wf-pop--exclude .wf-pill.is-active,
+[data-scheme="white"] .wf-pop--exclude .wf-lang.is-active {
+  border-color: rgb(225 29 72 / 0.35);
+  background: rgb(225 29 72 / 0.11);
+  color: #be123c;
+}

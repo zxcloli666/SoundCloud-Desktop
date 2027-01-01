@@ -439,7 +439,7 @@ html[data-perf="light"] .mnp-art .deck-scene {
   transition: transform 220ms var(--ease-apple);
   will-change: transform;
 }
-.mnp[data-dragging] .mnp-art-stage,
+.mnp.is-dragging .mnp-art-stage,
 .mnp-art-stage.is-settling {
   transition: none;
 }
@@ -451,12 +451,18 @@ html[data-perf="light"] .mnp-art .deck-scene {
     transform 220ms var(--ease-apple),
     opacity 220ms ease;
 }
-.mnp[data-dragging] .mnp-art-frame {
+.mnp.is-dragging .mnp-art-frame {
+  transition: none;
+}
+.mnp-art-stage.is-settle-start .mnp-art-frame {
   transition: none;
 }
 .mnp-art-adjacent {
   position: absolute;
   top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -469,10 +475,10 @@ html[data-perf="light"] .mnp-art .deck-scene {
   visibility: visible;
 }
 .mnp-art-adjacent.is-next {
-  left: calc(100% + 16px);
+  transform: translate3d(calc(100% + 16px), 0, 0) scale(0.68);
 }
 .mnp-art-adjacent.is-prev {
-  right: calc(100% + 16px);
+  transform: translate3d(calc(-100% - 16px), 0, 0) scale(0.68);
 }
 .mnp-art-enter-next {
   animation: mnp-art-next 320ms var(--ease-apple);

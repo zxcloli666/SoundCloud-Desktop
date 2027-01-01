@@ -9,7 +9,7 @@ Desktop-specific fixes that are not part of the upstream workspace crates yet.
 ## Pinned upstream
 
 - Repository: `https://github.com/zxcloli666/SoundCloud-Core`
-- Commit: `84eb5d16aace9c7556a50b8b225cd7d2c9e69b92`
+- Commit: `f7c82211e397e6c2749b0d424b7375d2ef802241`
 - The same commit is recorded in `vendor/upstream.commit` and must match the
   `SoundCloud-Core` source entry in `Cargo.lock` after dependency updates.
 
@@ -31,6 +31,9 @@ remain byte-identical to the pinned upstream commit.
   - `src/output/sink.rs` uses a buffer-duration latency estimate on Android
     because cpal's AAudio backend reports callback/playback timestamps from
     different clocks.
+  - `src/engine/settings.rs`, `src/master/mod.rs`, `src/master/render.rs` and
+    `src/master/tests.rs` add focus ducking for Android playback so music fades
+    while other apps play audio or notifications.
 - `vendor/sc-auth`:
   - `Cargo.toml` is standalone, uses workspace git dependencies for the other
     Core crates and adds `scd-android-secret` for Android Keystore storage.

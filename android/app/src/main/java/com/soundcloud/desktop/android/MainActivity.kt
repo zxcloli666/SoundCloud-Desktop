@@ -295,6 +295,9 @@ class MainActivity : Activity() {
         root?.removeAllViews()
         errorView = null
         pageLoaded = false
+        if ((applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
+            WebView.setWebContentsDebuggingEnabled(true)
+        }
         val web = WebView(this)
         web.settings.apply {
             javaScriptEnabled = true

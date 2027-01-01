@@ -290,6 +290,7 @@ fn run_host(
     let host = runtime
         .block_on(scd_host::Host::start(setup, window, None))
         .map_err(|error| format!("host start failed: {error}"))?;
+    media::install_engine(host.app().state::<sc_audio::Engine>().clone());
     downloads::start(host.app().clone(), Arc::clone(&control.bridge));
     let url = host.issue_main_url();
     if result_tx.send(Ok(url)).is_err() {

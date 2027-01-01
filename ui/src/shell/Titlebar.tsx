@@ -9,6 +9,7 @@ import {
   useCanGoBack,
   useCanGoForward,
   useIsRouteActive,
+  usePathname,
 } from '../router';
 import {
   ChevronLeftIcon,
@@ -233,6 +234,8 @@ const WindowControls = memo(function WindowControls() {
 });
 
 export const Titlebar = memo(function Titlebar() {
+  const pathname = usePathname();
+  const hideSearch = /^\/recap\/?$/.test(pathname);
   const onMouseDown = (event: MouseEvent<HTMLElement>) => {
     if (event.button === 0 && event.detail === 1 && shouldDrag(event.target)) {
       void rpc('window.start_drag').catch(() => {});
@@ -256,9 +259,7 @@ export const Titlebar = memo(function Titlebar() {
         <Brand />
         <NavButtons />
       </div>
-      <div className="sh-titlebar__center">
-        <GlobalSearch />
-      </div>
+      <div className="sh-titlebar__center">{!hideSearch && <GlobalSearch />}</div>
       <div className="sh-titlebar__right">
         <ProfileScope id="activity-indicator">
           <ActivityIndicator />

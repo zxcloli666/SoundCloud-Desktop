@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-eras-grid--explorer {
@@ -15,7 +17,14 @@
   grid-auto-columns: 13px;
   gap: 3px;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   padding: 4px 2px;
+}
+
+.rc-cal-grid::-webkit-scrollbar {
+  display: none;
 }
 
 .rc-cal-cell {
@@ -83,6 +92,8 @@
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.9fr);
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-heat-matrix {
@@ -141,10 +152,127 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.95fr);
   gap: 16px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-charts-side {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+}
+
+html[data-mobile] .rc-timeline,
+html[data-mobile] .rc-charts,
+html[data-mobile] .rc-charts-side {
+  gap: 12px;
+}
+
+html[data-mobile] .rc-timeline-split,
+html[data-mobile] .rc-charts-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+html[data-mobile] .rc-panel {
+  padding: 14px;
+  border-radius: 16px;
+  min-width: 0;
+}
+
+html[data-mobile] .rc-panel__head {
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+}
+
+html[data-mobile] .rc-chart-row,
+html[data-mobile] .rc-artist-row {
+  gap: 8px;
+  padding: 6px 4px;
+  min-width: 0;
+}
+
+html[data-mobile] .rc-chart-row__rank {
+  width: 20px;
+  font-size: 11px;
+}
+
+html[data-mobile] .rc-chart-row__art {
+  width: 36px;
+  height: 36px;
+}
+
+html[data-mobile] .rc-chart-row__title {
+  font-size: 12px;
+  min-width: 0;
+}
+
+html[data-mobile] .rc-chart-row__title > span:first-child {
+  min-width: 0;
+}
+
+html[data-mobile] .rc-chart-row__sub,
+html[data-mobile] .rc-chart-row__lyric {
+  font-size: 11px;
+}
+
+html[data-mobile] .rc-chart-row__right {
+  gap: 5px;
+  font-size: 11px;
+}
+
+html[data-mobile] .rc-chart-row__open {
+  width: 26px;
+  height: 26px;
+}
+
+html[data-mobile] .rc-artist-row__name {
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+html[data-mobile] .rc-artist-row__name > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-mobile] .rc-artist-row__meta {
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-mobile] .rc-pct-chip {
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+html[data-mobile] .rc-heat-row {
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 4px;
+}
+
+html[data-mobile] .rc-heat-row__cells {
+  gap: 2px;
+}
+
+html[data-mobile] .rc-heat-cell {
+  height: 10px;
+}
+
+html[data-mobile] .rc-record-item {
+  font-size: 12px;
+}
+
+html[data-mobile] .rc-tchip.is-compact .rc-tchip__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

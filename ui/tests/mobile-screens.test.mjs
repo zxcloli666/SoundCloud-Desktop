@@ -80,6 +80,8 @@ test('lyrics header hides the panel collapse button in mobile mode', async () =>
     hasVideo: false,
     tab: 'lyrics',
     rightPanelOpen: true,
+    visualizerEnabled: false,
+    onOpenQuote: () => {},
     onSelectTab: () => {},
     onTogglePanel: () => {},
     onClose: () => {},
@@ -88,14 +90,35 @@ test('lyrics header hides the panel collapse button in mobile mode', async () =>
   mobile.setMobileUi(true);
   try {
     const html = renderToStaticMarkup(createElement(LyricsHeader, props));
+    assert.match(html, /class="ly-head is-mobile"/);
     assert.doesNotMatch(html, /aria-label="Hide panel"/);
     assert.match(html, /role="tab"/);
+    const cluster = html.indexOf('ly-head__cluster');
+    const tabs = html.indexOf('ly-head__tabs');
+    const close = html.indexOf('ly-head__close');
+    assert.ok(cluster >= 0 && cluster < tabs && tabs < close, 'media buttons sit left of the tabs');
+    assert.match(html, /data-ui="lyrics-quote-card"/);
   } finally {
     mobile.setMobileUi(false);
   }
 
   const desktop = renderToStaticMarkup(createElement(LyricsHeader, props));
   assert.match(desktop, /aria-label="Hide panel"/);
+  assert.doesNotMatch(desktop, /is-mobile/);
+
+  const quoteSrc = readFileSync(
+    new URL('../src/lyrics/QuoteCardModal.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(quoteSrc, /zIndex=\{200\}/);
+  const quoteCss = readFileSync(
+    new URL('../src/lyrics/QuoteCardModal.css', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    quoteCss,
+    /@media \(max-width: 720px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/,
+  );
 });
 
 test('mobile offline list uses history style rows without columns', async () => {
@@ -265,6 +288,36 @@ test('moments rail includes previous and next controls and the next peek', async
   assert.match(html, /mo-rail__live/);
   assert.match(html, /mo-rail__btn/);
   assert.match(html, /class="mo-peek"/);
+
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  mobile.setMobileUi(true);
+  try {
+    const mobileHtml = renderToStaticMarkup(
+      createElement(MomentsStage, {
+        current: card,
+        next: {
+          urn: 'soundcloud:tracks:201',
+          title: 'Next Track',
+          cover_raw: null,
+        },
+        rail: [
+          { urn: 'soundcloud:tracks:199', state: 'past' },
+          { urn: card.urn, state: 'current' },
+          { urn: 'soundcloud:tracks:201', state: 'future' },
+        ],
+        direction: 0,
+        canPrev: true,
+        canNext: true,
+        onStep: () => {},
+        onToggle: () => {},
+      }),
+    );
+    assert.match(mobileHtml, /data-ui="moments-rail"/);
+    assert.match(mobileHtml, /mo-rail__live/);
+    assert.doesNotMatch(mobileHtml, /mo-rail__btn/);
+  } finally {
+    mobile.setMobileUi(false);
+  }
 });
 
 test('mobile moments drops the heading and moves filters to the bottom', async () => {
@@ -279,6 +332,8 @@ test('mobile moments drops the heading and moves filters to the bottom', async (
   try {
     const html = renderToStaticMarkup(createElement(MomentsPage));
     assert.doesNotMatch(html, /mo-top__title/);
+    assert.doesNotMatch(html, /data-ui="moments-volume"/);
+    assert.doesNotMatch(html, /mo-vol/);
     const bodyIdx = html.indexOf('class="mo-body"');
     const filtersIdx = html.indexOf('data-ui="moments-filters"');
     assert.ok(bodyIdx > 0 && filtersIdx > bodyIdx, 'filters sit below the stage');
@@ -289,6 +344,8 @@ test('mobile moments drops the heading and moves filters to the bottom', async (
   const desktop = renderToStaticMarkup(createElement(MomentsPage));
   assert.match(desktop, /class="mo-top__title"/);
   assert.doesNotMatch(desktop, /data-ui="moments-filters"/);
+  assert.doesNotMatch(desktop, /data-ui="moments-volume"/);
+  assert.doesNotMatch(desktop, /mo-vol/);
 });
 
 test('mobile offline empty state matches the comments empty style', async () => {
@@ -533,6 +590,85 @@ test('mobile star tabs drop the heading and center the tabs', async () => {
     assert.match(desktop, /sp-header__title/, tab);
     assert.doesNotMatch(desktop, /is-tabs-only/, tab);
   }
+});
+
+test('home lyrics collapse to zero height when there is no active lyric line', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  apply(store, 'settings.core', { language: 'en' });
+  const urn = 'soundcloud:tracks:424242';
+  apply(store, 'ui.player_track', { urn });
+  apply(store, 'lyrics.active', { track: urn, line: -1 });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+  const { LyricCurrent, LyricNext, LyricInline } = await vite.ssrLoadModule(
+    '/src/home/DeckLyrics.tsx',
+  );
+
+  const current = renderToStaticMarkup(createElement(LyricCurrent));
+  assert.match(current, /data-ui="deck-lyric-current"[^>]*data-empty="true"/);
+  assert.doesNotMatch(current, /deck-lyric-big/);
+  const next = renderToStaticMarkup(createElement(LyricNext));
+  assert.match(next, /data-ui="deck-lyric-next"[^>]*data-empty="true"/);
+  assert.doesNotMatch(next, /dk-lyric-sub/);
+  const inline = renderToStaticMarkup(createElement(LyricInline));
+  assert.match(inline, /data-ui="deck-lyrics"[^>]*data-empty="true"/);
+
+  const css = readFileSync(new URL('../src/home/DeckLyrics.css', import.meta.url), 'utf8');
+  assert.match(css, /\.dk-lyric-cur\[data-empty="true"\][\s\S]*?grid-template-rows:\s*0fr/);
+  assert.match(css, /\.dk-lyric-next\[data-empty="true"\][\s\S]*?grid-template-rows:\s*0fr/);
+  assert.match(css, /\.dk-lyric-inline\[data-empty="true"\][\s\S]*?height:\s*0/);
+
+  apply(store, 'ui.shell', { lyrics_open: false });
+  apply(store, 'lyrics.active', { track: urn, rev: 1, line: 0 });
+  apply(store, `lyrics:${urn}`, {
+    status: 'synced',
+    rev: 1,
+    polling: false,
+    source: 'lrclib',
+    language: null,
+    own: false,
+    lrclib_id: null,
+    unsynced: false,
+    plain: null,
+    lines: [
+      {
+        time: 0,
+        text: '',
+        pause: true,
+        duration: 3,
+        words: false,
+        marks: [
+          { t: 0, p: 0 },
+          { t: 3, p: 1 },
+        ],
+      },
+      {
+        time: 3,
+        text: 'Hello world',
+        pause: false,
+        duration: null,
+        words: false,
+        marks: [
+          { t: 3, p: 0 },
+          { t: 5, p: 1 },
+        ],
+      },
+    ],
+    has_words: false,
+    offset: 0,
+    edit: 'paste',
+    align_status: null,
+    align_requesting: false,
+  });
+
+  const pauseCurrent = renderToStaticMarkup(createElement(LyricCurrent));
+  assert.match(pauseCurrent, /data-ui="deck-lyric-pause"/);
+  assert.match(pauseCurrent, /♪♪♪/);
+  assert.match(pauseCurrent, /dk-pause__fill/);
+  const pauseInline = renderToStaticMarkup(createElement(LyricInline));
+  assert.match(pauseInline, /data-ui="deck-lyric-pause"/);
+  assert.match(pauseInline, /dk-pause--inline/);
+  assert.match(pauseInline, /Hello world/);
 });
 
 test('profile style uses a readable active tab and a circular aura ring', () => {

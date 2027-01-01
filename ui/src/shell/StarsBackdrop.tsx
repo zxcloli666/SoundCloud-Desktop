@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 import { isPageVisible, startVisibleRaf, useSlice } from '../core';
+import { useMobilePlayerOpen } from '../player/mobilePlayerOpen';
 import { usePerfGates } from '../ui';
 import './StarsBackdrop.css';
 
@@ -50,13 +51,14 @@ export const StarsBackdrop = memo(function StarsBackdrop() {
   const enabled = useSlice('settings.desktop', (s) => s?.show_stars_background ?? true);
   const scheme = useSlice('themes.look', (l) => l?.scheme ?? 'dark');
   const gates = usePerfGates();
+  const mobilePlayerOpen = useMobilePlayerOpen();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const active =
     enabled && gates.canvasAllowed && !gates.light && !gates.reduced && scheme !== 'white';
 
   useEffect(() => {
-    if (!active) return;
+    if (!active || mobilePlayerOpen) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: true });
@@ -125,7 +127,7 @@ export const StarsBackdrop = memo(function StarsBackdrop() {
       stopRaf();
       window.removeEventListener('resize', resize);
     };
-  }, [active]);
+  }, [active, mobilePlayerOpen]);
 
   if (!active) return null;
 

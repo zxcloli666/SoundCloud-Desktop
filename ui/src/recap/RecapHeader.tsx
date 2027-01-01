@@ -9,7 +9,6 @@ import {
   Menu,
   MenuItem,
   Segmented,
-  SparklesIcon,
   VolumeIcon,
 } from '../ui';
 
@@ -37,45 +36,46 @@ export const RecapHeader = memo(function RecapHeader({
     { value: 'studio', label: t('recapModeStudio') },
   ];
 
+  const showYearPicker = canPickYear && year !== null;
+
   return (
     <header className="rc-head" data-ui="recap-header">
       <div className="rc-head__left">
-        <button
-          ref={yearBtnRef}
-          type="button"
-          className={canPickYear ? 'rc-year-pill is-interactive' : 'rc-year-pill'}
-          disabled={!canPickYear}
-          aria-expanded={canPickYear ? menuOpen : undefined}
-          onClick={() => canPickYear && setMenuOpen((v) => !v)}
-        >
-          <SparklesIcon size={14} />
-          <span className="rc-year-pill__label">
-            {year ? t('recapYearLabel', { year }) : t('navRecap')}
-          </span>
-          {canPickYear && <ChevronDownIcon size={13} />}
-        </button>
-        {canPickYear && (
-          <Menu
-            open={menuOpen}
-            anchorRef={yearBtnRef}
-            side="bottom"
-            align="start"
-            width={156}
-            onClose={() => setMenuOpen(false)}
-          >
-            {availableYears.map((y) => (
-              <MenuItem
-                key={y}
-                label={String(y)}
-                active={y === year}
-                right={y === year ? <CheckIcon size={12} /> : undefined}
-                onClick={() => {
-                  setMenuOpen(false);
-                  void rpc('ui.recap_select_year', { year: y }).catch(() => {});
-                }}
-              />
-            ))}
-          </Menu>
+        {showYearPicker && (
+          <>
+            <button
+              ref={yearBtnRef}
+              type="button"
+              className="rc-year-pill is-interactive"
+              aria-label={String(year)}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <span className="rc-year-pill__label">{year}</span>
+              <ChevronDownIcon size={13} />
+            </button>
+            <Menu
+              open={menuOpen}
+              anchorRef={yearBtnRef}
+              side="bottom"
+              align="start"
+              width={156}
+              onClose={() => setMenuOpen(false)}
+            >
+              {availableYears.map((y) => (
+                <MenuItem
+                  key={y}
+                  label={String(y)}
+                  active={y === year}
+                  right={y === year ? <CheckIcon size={12} /> : undefined}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void rpc('ui.recap_select_year', { year: y }).catch(() => {});
+                  }}
+                />
+              ))}
+            </Menu>
+          </>
         )}
       </div>
 

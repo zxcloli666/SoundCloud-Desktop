@@ -119,6 +119,18 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
             SettingValue::Number((num_field(&core, "soundwave_popularity", 0.5) * 100.0).round()),
         ),
         (
+            "wave_energy",
+            SettingValue::Number((num_field(&core, "soundwave_energy", 0.5) * 100.0).round()),
+        ),
+        (
+            "wave_mood",
+            SettingValue::Number((num_field(&core, "soundwave_mood", 0.5) * 100.0).round()),
+        ),
+        (
+            "wave_focus",
+            SettingValue::Number((num_field(&core, "soundwave_focus", 0.5) * 100.0).round()),
+        ),
+        (
             "wave_versions",
             SettingValue::Choice(str_field(&core, "soundwave_versions", "all")),
         ),
@@ -129,6 +141,18 @@ pub fn read_settings(port: &dyn Port) -> Map<String, Value> {
         (
             "wave_preset",
             SettingValue::Choice(str_field(&core, "soundwave_active_preset", "default")),
+        ),
+        (
+            "wave_era",
+            SettingValue::Choice(str_field(&core, "soundwave_era", "all")),
+        ),
+        (
+            "wave_duration",
+            SettingValue::Choice(str_field(&core, "soundwave_duration", "all")),
+        ),
+        (
+            "wave_vocals",
+            SettingValue::Choice(str_field(&core, "soundwave_vocals", "all")),
         ),
         (
             "lyrics_highlight",
@@ -263,6 +287,18 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
             "settings.patch",
             json!({ "soundwave_popularity": v / 100.0, "soundwave_active_preset": Value::Null }),
         ),
+        ("wave_energy", SettingValue::Number(v)) => (
+            "settings.patch",
+            json!({ "soundwave_energy": v / 100.0, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_mood", SettingValue::Number(v)) => (
+            "settings.patch",
+            json!({ "soundwave_mood": v / 100.0, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_focus", SettingValue::Number(v)) => (
+            "settings.patch",
+            json!({ "soundwave_focus": v / 100.0, "soundwave_active_preset": Value::Null }),
+        ),
         ("wave_versions", SettingValue::Choice(v)) => (
             "settings.patch",
             json!({
@@ -276,6 +312,18 @@ pub fn apply_setting(port: &dyn Port, key: &str, value: &SettingValue) -> Result
             json!({ "soundwave_anchor": v, "soundwave_active_preset": Value::Null }),
         ),
         ("wave_preset", SettingValue::Choice(v)) => ("settings.patch", wave_preset_patch(v)),
+        ("wave_era", SettingValue::Choice(v)) => (
+            "settings.patch",
+            json!({ "soundwave_era": v, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_duration", SettingValue::Choice(v)) => (
+            "settings.patch",
+            json!({ "soundwave_duration": v, "soundwave_active_preset": Value::Null }),
+        ),
+        ("wave_vocals", SettingValue::Choice(v)) => (
+            "settings.patch",
+            json!({ "soundwave_vocals": v, "soundwave_active_preset": Value::Null }),
+        ),
         ("lyrics_highlight", SettingValue::Choice(v)) => {
             ("settings.patch", json!({ "lyrics_highlight": v }))
         }

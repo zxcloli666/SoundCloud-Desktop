@@ -39,6 +39,36 @@ fn playback_service_meets_foreground_contract_on_dismiss_and_revive() {
 }
 
 #[test]
+fn playback_service_ducks_and_restores_instead_of_pausing_on_focus_loss() {
+    let service =
+        read("android/app/src/main/java/com/soundcloud/desktop/android/MediaPlaybackService.kt");
+    let media = read("shell/android/src/media.rs");
+    let playback_rs = read("host/src/playback.rs");
+
+    assert!(service.contains(".setWillPauseWhenDucked(false)"));
+    assert!(service.contains("private fun duck()"));
+    assert!(service.contains("private fun clearDuck()"));
+    assert!(service.contains("HostBridge.mediaEvent(\"duck\")"));
+    assert!(service.contains("HostBridge.mediaEvent(\"unduck\")"));
+    assert!(!service.contains("resumeOnFocusGain"));
+    assert!(!service.contains("keepFocusWhilePaused"));
+    let transient_at = service
+        .find("AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,")
+        .unwrap();
+    let gain_at = service.find("AudioManager.AUDIOFOCUS_GAIN ->").unwrap();
+    let transient = &service[transient_at..gain_at];
+    assert!(transient.contains("duck()"));
+    assert!(!transient.contains("HostBridge.mediaEvent(\"pause\")"));
+
+    assert!(media.contains("\"duck\" =>"));
+    assert!(media.contains("set_focus_duck(true)"));
+    assert!(media.contains("\"unduck\" =>"));
+    assert!(media.contains("set_focus_duck(false)"));
+    assert!(playback_rs.contains("fn pin_mobile_volume"));
+    assert!(playback_rs.contains("const MOBILE_VOLUME: f64 = 100.0"));
+}
+
+#[test]
 fn host_controller_serializes_jni_and_marks_ready_after_initial_state() {
     let controller =
         read("android/app/src/main/java/com/soundcloud/desktop/android/HostController.kt");

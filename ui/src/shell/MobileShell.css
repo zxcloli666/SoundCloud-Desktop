@@ -117,13 +117,21 @@ html[data-mobile] .m-tabbar {
   background: var(--shell-side-solid);
 }
 
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root),
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::before,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::after,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::before,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::after {
+/* Pause only the known always-running decorative animations behind the
+   fullscreen player. A broad `* { animation-play-state: paused }` rule forced
+   Blink to restyle the entire app on open/close and on every child mutation. */
+html[data-mobile-player] .glow-orb,
+html[data-mobile-player] .sh-star-twinkle,
+html[data-mobile-player] .under-lyrics .ui-marquee__track {
   animation-play-state: paused;
+}
+
+/* The fullscreen player is opaque: skip layout/paint of the covered page, the
+   bottom player bar and the tab bar until the closing animation starts. */
+html[data-mobile-player-settled] .sh-body,
+html[data-mobile-player-settled] .npb,
+html[data-mobile-player-settled] .m-tabbar {
+  content-visibility: hidden;
 }
 
 /* Pages: tighter horizontal rhythm on phone widths */
@@ -500,6 +508,41 @@ html[data-mobile] .msheet__panel.q-panel.is-expanded {
 }
 html[data-mobile] .msheet__panel.q-panel .q-head {
   touch-action: none;
+}
+
+/* Sound/EQ uses the shared MobileSheet component on mobile. */
+html[data-mobile] .msheet__panel.sound-sheet-panel {
+  --sound-room: min(88dvh, 780px);
+  width: 100%;
+  max-height: var(--sound-room);
+  gap: 0;
+  border: 1px solid var(--shell-line-hi);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+html[data-mobile] .sound-sheet-panel .sound-sheet-scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 14px calc(16px + env(safe-area-inset-bottom, 0px));
+  scrollbar-width: none;
+}
+html[data-mobile] .sound-sheet-panel .sound-sheet-scroll::-webkit-scrollbar {
+  display: none;
+}
+html[data-mobile] .sound-sheet-panel .sound-head {
+  touch-action: none;
+}
+html[data-mobile] .sound-sheet-panel .sound-main[data-view="main"],
+html[data-mobile] .sound-sheet-panel .sound-main[data-view="eq"] {
+  height: clamp(260px, 44dvh, 372px);
 }
 
 /* Lyrics/comments cover the full-screen player instead of replacing it. */

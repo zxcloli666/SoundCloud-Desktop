@@ -7,7 +7,6 @@ export ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-"$ANDROID_HOME"}
 export ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-"$ANDROID_HOME/ndk/27.2.12479018"}
 export ANDROID_NDK_ROOT=${ANDROID_NDK_ROOT:-"$ANDROID_NDK_HOME"}
 export PATH="$HOME/.cargo/bin:$PATH"
-export CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS:-2}
 
 case "${1:-all}" in
   all) ABIS="arm64-v8a x86_64" ;;
@@ -84,7 +83,8 @@ build_opus() {
       --disable-extra-programs \
       --with-pic \
       --prefix="$dest" >/dev/null
-  make -j"${JOBS:-$CARGO_BUILD_JOBS}" >/dev/null
+  local jobs=${JOBS:-${CARGO_BUILD_JOBS:-$(getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)}}
+  make -j"$jobs" >/dev/null
   make install >/dev/null
   popd >/dev/null
   rm -rf "$work"

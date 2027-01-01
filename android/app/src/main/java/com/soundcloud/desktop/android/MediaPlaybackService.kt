@@ -51,8 +51,7 @@ class MediaPlaybackService : Service() {
     private var wakeLock: PowerManager.WakeLock? = null
     private var focusRequest: AudioFocusRequest? = null
     private var focusHeld = false
-    private var keepFocusWhilePaused = false
-    private var resumeOnFocusGain = false
+    private var focusDucked = false
     private var foregroundRunning = false
     private var noisyRegistered = false
 
@@ -363,11 +362,10 @@ class MediaPlaybackService : Service() {
 
     private fun syncFocus(playing: Boolean) {
         if (playing) {
-            keepFocusWhilePaused = false
             if (!focusHeld) {
                 requestFocus()
             }
-        } else if (focusHeld && !keepFocusWhilePaused) {
+        } else if (focusHeld) {
             abandonFocus()
         }
     }
@@ -380,7 +378,7 @@ class MediaPlaybackService : Service() {
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(attributes)
             .setAcceptsDelayedFocusGain(false)
-            .setWillPauseWhenDucked(true)
+            .setWillPauseWhenDucked(false)
             .setOnAudioFocusChangeListener { change -> onFocusChange(change) }
             .build()
         focusRequest = request
@@ -396,15 +394,26 @@ class MediaPlaybackService : Service() {
         focusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
         focusRequest = null
         focusHeld = false
-        keepFocusWhilePaused = false
-        resumeOnFocusGain = false
+        clearDuck()
+    }
+
+    private fun duck() {
+        if (focusDucked) return
+        focusDucked = true
+        HostBridge.mediaEvent("duck")
+    }
+
+    private fun clearDuck() {
+        if (!focusDucked) return
+        focusDucked = false
+        HostBridge.mediaEvent("unduck")
     }
 
     private fun onFocusChange(change: Int) {
         Log.i(TAG, "audio focus change: $change playing=${MediaPlayback.playing}")
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS -> {
-                resumeOnFocusGain = false
+                clearDuck()
                 if (MediaPlayback.playing) {
                     HostBridge.mediaEvent("pause")
                 }
@@ -413,19 +422,11 @@ class MediaPlaybackService : Service() {
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK,
             -> {
-                if (MediaPlayback.playing) {
-                    keepFocusWhilePaused = true
-                    resumeOnFocusGain = true
-                    HostBridge.mediaEvent("pause")
-                }
+                duck()
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
                 focusHeld = true
-                keepFocusWhilePaused = false
-                if (resumeOnFocusGain) {
-                    resumeOnFocusGain = false
-                    HostBridge.mediaEvent("play")
-                }
+                clearDuck()
             }
         }
     }

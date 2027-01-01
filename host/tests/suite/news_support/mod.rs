@@ -4,6 +4,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use chrono::{Duration as ChronoDuration, SecondsFormat, Utc};
 use reqwest::{Client, StatusCode};
 use sc_api::testing::{Server, endpoints};
 use sc_app::{PortError, Window};
@@ -67,14 +68,14 @@ pub fn sha(bytes: &[u8]) -> String {
 
 pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>) {
     let webp_sha = sha(WEBP_BYTES);
-    let now = chrono::Utc::now();
-    let stamp = |hours_ago: i64| {
-        (now - chrono::Duration::hours(hours_ago))
-            .to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
-    };
+    let now = Utc::now();
+    let generated = now.to_rfc3339_opts(SecondsFormat::Secs, true);
+    let chat_at = (now - ChronoDuration::days(2)).to_rfc3339_opts(SecondsFormat::Secs, true);
+    let launch_at = (now - ChronoDuration::days(1)).to_rfc3339_opts(SecondsFormat::Secs, true);
+    let banner_at = (now - ChronoDuration::hours(12)).to_rfc3339_opts(SecondsFormat::Secs, true);
     let index = json!({
         "schema": 1,
-        "generated": stamp(0),
+        "generated": generated,
         "rev": REV,
         "items": [
             {
@@ -82,7 +83,7 @@ pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>
                 "rev": REV,
                 "hash": sha(b"chat-update-v1"),
                 "kind": "chat",
-                "publishedAt": stamp(3),
+                "publishedAt": chat_at,
                 "priority": 0,
                 "style": { "accent": "sky", "tone": "feature" },
                 "text": {
@@ -108,7 +109,7 @@ pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>
                 "hash": sha(b"launch-hero-v1"),
                 "kind": "announce",
                 "alsoInChat": true,
-                "publishedAt": stamp(2),
+                "publishedAt": launch_at,
                 "priority": 40,
                 "style": { "accent": "#7aa2ff", "tone": "promo", "dismissible": true },
                 "text": {
@@ -135,7 +136,7 @@ pub async fn start_news_server() -> (String, String, tokio::task::JoinHandle<()>
                 "hash": sha(b"outage-banner-v1"),
                 "kind": "banner",
                 "alsoInChat": false,
-                "publishedAt": stamp(1),
+                "publishedAt": banner_at,
                 "priority": 80,
                 "style": { "accent": "amber", "tone": "warning", "dismissible": true },
                 "text": {

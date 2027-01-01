@@ -32,7 +32,7 @@ export const SoundprintBars = memo(function SoundprintBars({
   return (
     <div data-ui="soundprint" className="lib-sp">
       <div className="lib-sp__head">
-        <span style={{ color: spectrum[0]?.color }}>
+        <span className="lib-sp__ico">
           <AudioLinesIcon size={13} />
         </span>
         <span className="lib-sp__label">{t('libSoundprint')}</span>
@@ -55,13 +55,7 @@ export const SoundprintBars = memo(function SoundprintBars({
               style={{ animationDelay: `${(idx * 0.06).toFixed(2)}s` }}
             >
               <span className="lib-sp__track">
-                <span
-                  className="lib-sp__fill"
-                  style={{
-                    height: `${height}%`,
-                    background: `linear-gradient(180deg, ${item.color}, color-mix(in srgb, ${item.color} 14%, transparent))`,
-                  }}
-                />
+                <span className="lib-sp__fill" style={{ height: `${height}%` }} />
               </span>
               <span className="lib-sp__name">{item.genre}</span>
               <span className="lib-sp__pct">{Math.round(item.share * 100)}%</span>

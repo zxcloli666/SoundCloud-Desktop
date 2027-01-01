@@ -23,10 +23,19 @@
   cursor: pointer;
 }
 
-.wc-cosmos__legend {
+.wc-cosmos__bottom {
   position: absolute;
   left: 11px;
+  right: 11px;
   bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.wc-cosmos__legend {
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -37,7 +46,6 @@
   font-size: 10.5px;
   font-weight: 500;
   color: rgb(var(--ink) / 0.78);
-  pointer-events: none;
 }
 
 .wc-cosmos__legend-item {
@@ -62,8 +70,46 @@
   box-shadow: 0 0 6px rgb(56 189 248 / 0.7);
 }
 
+.wc-cosmos__dot--avoid {
+  background: #fb7185;
+  box-shadow: 0 0 6px rgb(244 63 94 / 0.7);
+}
+
 [data-scheme="white"] .wc-cosmos__dot--new {
   background: #0284c7;
+}
+
+[data-scheme="white"] .wc-cosmos__dot--avoid {
+  background: #e11d48;
+}
+
+.wc-cosmos__cluster-chip {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 150px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.45);
+  background: rgb(var(--paper) / 0.72);
+  backdrop-filter: blur(8px);
+  color: rgb(var(--ink));
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wc-cosmos__cluster-chip:hover {
+  background: rgb(var(--accent-rgb) / 0.22);
+}
+
+.wc-cosmos__cluster-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wc-cosmos__pulse {
@@ -93,21 +139,28 @@
 .wc-cosmos__tip {
   position: absolute;
   z-index: 4;
-  width: 204px;
+  width: 222px;
   display: flex;
-  align-items: center;
-  gap: 9px;
+  flex-direction: column;
+  gap: 7px;
   padding: 8px;
   border-radius: 12px;
   border: 1px solid var(--ui-menu-border);
   background: var(--ui-menu-solid);
   box-shadow: var(--ui-menu-shadow);
-  pointer-events: none;
+  pointer-events: auto;
+}
+
+.wc-cosmos__tip-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
 }
 
 .wc-cosmos__tip-art {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 8px;
   overflow: hidden;
   flex-shrink: 0;
@@ -151,14 +204,61 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
-.wc-cosmos__tip-plays,
-.wc-cosmos__tip-hint {
+.wc-cosmos__tip-plays {
   font-size: 10px;
   color: var(--ui-subtle);
   font-variant-numeric: tabular-nums;
+}
+
+.wc-cosmos__tip-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.wc-cosmos__tip-btn {
+  flex: 1;
+  height: 24px;
+  border-radius: 7px;
+  border: 1px solid rgb(var(--ink) / 0.1);
+  background: rgb(var(--ink) / 0.05);
+  color: rgb(var(--ink) / 0.86);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.wc-cosmos__tip-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.wc-cosmos__tip-btn:hover:not(:disabled) {
+  background: rgb(var(--ink) / 0.12);
+  color: rgb(var(--ink));
+}
+
+.wc-cosmos__tip-btn--play:hover:not(:disabled) {
+  border-color: rgb(var(--accent-rgb) / 0.45);
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--color-accent);
+}
+
+.wc-cosmos__tip-btn--avoid:hover:not(:disabled) {
+  border-color: rgb(244 63 94 / 0.45);
+  background: rgb(244 63 94 / 0.16);
+  color: #fb7185;
+}
+
+[data-scheme="white"] .wc-cosmos__tip-btn--avoid:hover:not(:disabled) {
+  color: #be123c;
 }
 
 .wc-badge {
@@ -187,9 +287,10 @@
   color: #0369a1;
 }
 
-html[data-perf="light"] .wc-cosmos__legend {
+html[data-perf="light"] .wc-cosmos__legend,
+html[data-perf="light"] .wc-cosmos__cluster-chip {
   backdrop-filter: none;
-  background: rgb(var(--paper) / 0.88);
+  background: rgb(var(--paper) / 0.9);
 }
 
 html[data-perf="light"] .wc-cosmos__pulse {

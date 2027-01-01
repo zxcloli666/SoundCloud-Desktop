@@ -11,11 +11,12 @@ crate-type = ["cdylib"]
 
 [features]
 default = ["full-host"]
-full-host = ["dep:sc-app-icon", "dep:sc-cache", "dep:scd-app-icon", "dep:scd-host", "dep:scd-dialogs", "dep:scd-opener", "dep:scd-media-keys", "dep:scd-notify", "dep:sc-pay"]
+full-host = ["dep:sc-app-icon", "dep:sc-audio", "dep:sc-cache", "dep:scd-app-icon", "dep:scd-host", "dep:scd-dialogs", "dep:scd-opener", "dep:scd-media-keys", "dep:scd-notify", "dep:sc-pay"]
 
 [dependencies]
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 sc-app.workspace = true
+sc-audio = { workspace = true, optional = true }
 sc-rpc.workspace = true
 sc-cache = { workspace = true, optional = true }
 sc-app-icon = { workspace = true, optional = true }

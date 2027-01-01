@@ -62,6 +62,8 @@ panic = "unwind"
 inherits = "release"
 lto = false
 opt-level = 2
+incremental = true
+codegen-units = 256
 
 [profile.dev.package.signalsmith-stretch]
 opt-level = 3

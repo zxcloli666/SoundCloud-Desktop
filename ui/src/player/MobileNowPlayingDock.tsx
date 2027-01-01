@@ -1,5 +1,6 @@
 import { memo, type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
 import {
+  BackgroundScope,
   MOBILE_DOCK_SPACE,
   MOBILE_TAB_BAR_HEIGHT,
   MOBILE_TAB_BAR_MARGIN,
@@ -58,28 +59,30 @@ export const MobileNowPlayingDock = memo(function MobileNowPlayingDock({
 
   return (
     <>
-      <div
-        className="npb"
-        data-ui="player"
-        data-empty={!hasTrack ? 'true' : undefined}
-        data-home-hidden={hasTrack && homeHidden ? 'true' : undefined}
-      >
+      <BackgroundScope.Provider value={true}>
         <div
-          ref={dockRef}
-          className="npb-dock"
-          data-playing="false"
-          onClick={onDockClick}
-          onContextMenu={(e) => {
-            if ((e.target as HTMLElement).closest('.npb-meta')) return;
-            layoutMenu.onContextMenu(e);
-          }}
+          className="npb"
+          data-ui="player"
+          data-empty={!hasTrack ? 'true' : undefined}
+          data-home-hidden={hasTrack && homeHidden ? 'true' : undefined}
         >
-          <div className="npb-glass" />
-          <DockLoadRing />
-          <MobilePlayerBar onPull={onPull} />
+          <div
+            ref={dockRef}
+            className="npb-dock"
+            data-playing="false"
+            onClick={onDockClick}
+            onContextMenu={(e) => {
+              if ((e.target as HTMLElement).closest('.npb-meta')) return;
+              layoutMenu.onContextMenu(e);
+            }}
+          >
+            <div className="npb-glass" />
+            <DockLoadRing />
+            <MobilePlayerBar onPull={onPull} />
+          </div>
+          {layoutMenu.menu}
         </div>
-        {layoutMenu.menu}
-      </div>
+      </BackgroundScope.Provider>
       {hasTrack && (
         <MobileNowPlaying
           open={expanded}

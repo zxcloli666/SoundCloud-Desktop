@@ -2,6 +2,8 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  min-width: 0;
   max-height: min(82vh, calc(100vh - 48px));
 }
 
@@ -29,7 +31,9 @@
 
 .nc-scroll {
   position: relative;
+  min-width: 0;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: 28px 28px 4px;
   isolation: isolate;
@@ -251,4 +255,27 @@
 
 .nc-copy__btn.is-ok {
   color: var(--color-accent);
+}
+
+@media (max-width: 560px) {
+  .nc-scroll {
+    padding: 22px 14px 4px;
+  }
+
+  .nc-foot {
+    padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+  }
+
+  .nc-close {
+    top: 10px;
+    right: 10px;
+  }
+
+  .nc-title {
+    padding: 0 28px;
+  }
+
+  .nc-copy {
+    padding: 6px 6px 6px 10px;
+  }
 }

@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { useMobileUi } from '../core';
 import type { MomentCardView, MomentPeekView, MomentRailDot } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { ChevronDownIcon, ChevronUpIcon, imageProxyUrl, SafeImg } from '../ui';
@@ -44,18 +45,21 @@ const MomentsRail = memo(function MomentsRail({
   onStep: (delta: -1 | 1) => void;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
   return (
-    <nav data-ui="moments-rail" className="mo-rail">
-      <button
-        type="button"
-        className="mo-rail__btn"
-        disabled={!canPrev}
-        title={t('moPrev')}
-        aria-label={t('moPrev')}
-        onClick={() => onStep(-1)}
-      >
-        <ChevronUpIcon size={17} />
-      </button>
+    <nav data-ui="moments-rail" className="mo-rail" aria-hidden={mobile ? 'true' : undefined}>
+      {!mobile && (
+        <button
+          type="button"
+          className="mo-rail__btn"
+          disabled={!canPrev}
+          title={t('moPrev')}
+          aria-label={t('moPrev')}
+          onClick={() => onStep(-1)}
+        >
+          <ChevronUpIcon size={17} />
+        </button>
+      )}
       <div className="mo-rail__dots">
         {rail.map((dot) =>
           dot.state === 'current' ? (
@@ -73,16 +77,18 @@ const MomentsRail = memo(function MomentsRail({
           ),
         )}
       </div>
-      <button
-        type="button"
-        className="mo-rail__btn"
-        disabled={!canNext}
-        title={t('moNext')}
-        aria-label={t('moNext')}
-        onClick={() => onStep(1)}
-      >
-        <ChevronDownIcon size={17} />
-      </button>
+      {!mobile && (
+        <button
+          type="button"
+          className="mo-rail__btn"
+          disabled={!canNext}
+          title={t('moNext')}
+          aria-label={t('moNext')}
+          onClick={() => onStep(1)}
+        >
+          <ChevronDownIcon size={17} />
+        </button>
+      )}
     </nav>
   );
 });

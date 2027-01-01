@@ -20,6 +20,7 @@ const REFERENCE_CAPACITY: usize = 1 << 16;
 
 pub struct Master {
     duck: AtomicU32,
+    focus_duck: AtomicU32,
     listening: AtomicBool,
     reference: OnceLock<Ring>,
     reference_rate: AtomicU32,
@@ -31,6 +32,7 @@ impl Master {
     pub fn new() -> Arc<Self> {
         Arc::new(Self {
             duck: AtomicU32::new(1.0f32.to_bits()),
+            focus_duck: AtomicU32::new(1.0f32.to_bits()),
             listening: AtomicBool::new(false),
             reference: OnceLock::new(),
             reference_rate: AtomicU32::new(0),
@@ -45,6 +47,10 @@ impl Master {
 
     fn duck_level(&self) -> f32 {
         f32::from_bits(self.duck.load(Ordering::Relaxed))
+    }
+
+    fn focus_duck_level(&self) -> f32 {
+        f32::from_bits(self.focus_duck.load(Ordering::Relaxed))
     }
 
     fn reference(&self) -> Option<&Ring> {
@@ -66,6 +72,11 @@ impl Master {
 impl Master {
     pub fn set_duck(&self, level: f32) {
         self.duck
+            .store(level.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
+    }
+
+    pub fn set_focus_duck(&self, level: f32) {
+        self.focus_duck
             .store(level.clamp(0.0, 1.0).to_bits(), Ordering::Relaxed);
     }
 

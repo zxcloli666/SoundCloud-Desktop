@@ -18,6 +18,7 @@ export type SeekProps = {
   durationSec: number;
   loading?: boolean;
   disabled?: boolean;
+  paused?: boolean;
   disconnected?: boolean;
   abLoop?: AbLoop | null;
   trim?: TrackTrim | null;
@@ -43,6 +44,7 @@ export const Seek = memo(function Seek({
   durationSec,
   loading = false,
   disabled = false,
+  paused = false,
   disconnected = false,
   abLoop = null,
   trim = null,
@@ -61,6 +63,7 @@ export const Seek = memo(function Seek({
     playing,
     durationSec,
     disabled,
+    paused,
     bars,
     onSeek,
   });
@@ -132,10 +135,11 @@ export const Seek = memo(function Seek({
               }
               style={
                 {
-                  height:
-                    disconnected || disabled
-                      ? '2px'
-                      : `${Math.max(12, Math.min(100, Math.round(height * 100)))}%`,
+                  ...(disconnected || disabled
+                    ? { height: '2px' }
+                    : {
+                        transform: `scaleY(${Math.max(12, Math.min(100, Math.round(height * 100))) / 100})`,
+                      }),
                   ['--i' as string]: index,
                 } as CSSProperties
               }

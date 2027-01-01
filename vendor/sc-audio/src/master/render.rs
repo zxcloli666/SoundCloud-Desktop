@@ -10,6 +10,8 @@ use super::Master;
 use super::ring::Ring;
 
 const DUCK_GLIDE_SECS: f32 = 0.04;
+const FOCUS_DUCK_DOWN_SECS: f32 = 0.8;
+const FOCUS_DUCK_UP_SECS: f32 = 1.2;
 const SNAP: f32 = 1e-4;
 const TAP_CHUNK: usize = 256;
 
@@ -29,6 +31,9 @@ pub struct Render {
     channel: usize,
     gain: f32,
     glide: f32,
+    focus_gain: f32,
+    focus_down_step: f32,
+    focus_up_step: f32,
     speaking: bool,
     limiter: LookaheadLimiter,
     tap: Tap,
@@ -46,9 +51,13 @@ impl Render {
         let channels = music.channels().get() as usize;
         let rate = music.sample_rate().get();
         master.reference_rate.store(rate, Ordering::Relaxed);
+        let safe_rate = rate.max(1) as f32;
         Self {
             gain: master.duck_level(),
-            glide: 1.0 - (-1.0 / (DUCK_GLIDE_SECS * rate as f32)).exp(),
+            glide: 1.0 - (-1.0 / (DUCK_GLIDE_SECS * safe_rate)).exp(),
+            focus_gain: master.focus_duck_level(),
+            focus_down_step: 1.0 / (FOCUS_DUCK_DOWN_SECS * safe_rate),
+            focus_up_step: 1.0 / (FOCUS_DUCK_UP_SECS * safe_rate),
             master,
             music,
             voice,
@@ -80,6 +89,7 @@ impl Render {
     ) -> FillMetrics {
         let master = self.master.clone();
         let target = master.duck_level();
+        let focus_target = master.focus_duck_level();
         let reference = master.reference();
         let record_wav = wav_tap.is_some_and(sc_audio_diag::WavTap::is_enabled);
         let mut wav_buf = if record_wav {
@@ -92,7 +102,7 @@ impl Render {
         let mut clips = 0u64;
         for out in data.iter_mut() {
             let ch = self.channel;
-            let sample = self.next_sample(target, reference);
+            let sample = self.next_sample(target, focus_target, reference);
             let abs = sample.abs();
             if ch == 0 {
                 peak_l = peak_l.max(abs);
@@ -124,13 +134,14 @@ impl Render {
         }
     }
 
-    fn next_sample(&mut self, target: f32, reference: Option<&Ring>) -> f32 {
+    fn next_sample(&mut self, target: f32, focus_target: f32, reference: Option<&Ring>) -> f32 {
         if self.channel == 0 {
             self.glide_gain(target);
+            self.glide_focus_gain(focus_target);
             self.speaking = self.master.is_speaking();
             self.limiter.advance(&mut self.music);
         }
-        let mut sample = self.limiter.sample(self.channel) * self.gain;
+        let mut sample = self.limiter.sample(self.channel) * self.gain * self.focus_gain;
         if self.speaking {
             sample += self.voice.next().unwrap_or(0.0);
         }
@@ -149,6 +160,17 @@ impl Render {
         self.gain += (target - self.gain) * self.glide;
         if (self.gain - target).abs() < SNAP {
             self.gain = target;
+        }
+    }
+
+    fn glide_focus_gain(&mut self, target: f32) {
+        if self.focus_gain < target {
+            self.focus_gain = (self.focus_gain + self.focus_up_step).min(target);
+        } else if self.focus_gain > target {
+            self.focus_gain = (self.focus_gain - self.focus_down_step).max(target);
+        }
+        if (self.focus_gain - target).abs() < SNAP {
+            self.focus_gain = target;
         }
     }
 }

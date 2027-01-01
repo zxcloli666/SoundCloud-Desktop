@@ -43,6 +43,8 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
 
   const onBarDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    // A previous swipe must not swallow the next tap on a control.
+    swipedRef.current = false;
     const target = event.target;
     if (
       target instanceof Element &&
@@ -50,7 +52,6 @@ export const MobilePlayerBar = memo(function MobilePlayerBar({
     ) {
       return;
     }
-    swipedRef.current = false;
     swipeRef.current = {
       id: event.pointerId,
       x: event.clientX,

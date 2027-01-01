@@ -3,7 +3,6 @@ import {
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
@@ -97,26 +96,28 @@ export function Shelf<T>({
     [virtualized, total, stride, overscan],
   );
 
-  useLayoutEffect(() => {
-    syncShelf(false);
-  }, [syncShelf]);
-
   useEffect(() => {
     const el = trackRef.current;
     if (!el) return;
     const unbind = bindShelfWheel(el);
     let raf: (() => void) | null = null;
-    const onScroll = () => {
+    let pendingScroll = false;
+    const schedule = (scroll: boolean) => {
+      if (scroll) pendingScroll = true;
       if (!raf) {
         raf = nextVisibleFrame(() => {
           raf = null;
-          syncShelf(true);
+          const nearEnd = pendingScroll;
+          pendingScroll = false;
+          syncShelf(nearEnd);
         });
       }
     };
-    const ro = new ResizeObserver(() => syncShelf(false));
+    schedule(false);
+    const onScroll = () => schedule(true);
+    const ro = new ResizeObserver(() => schedule(false));
     ro.observe(el);
-    const mo = new MutationObserver(() => syncShelf(false));
+    const mo = new MutationObserver(() => schedule(false));
     mo.observe(el, { childList: true });
     el.addEventListener('scroll', onScroll, { passive: true });
     return () => {
