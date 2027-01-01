@@ -128,6 +128,7 @@ export const DeckCover = memo(function DeckCover() {
   const fallbackSrc = imageProxyUrl(info.coverRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
   const swipeRef = useRef<{ id: number; x: number; y: number; active: boolean } | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const stageWidthRef = useRef(0);
   const swipedRef = useRef(false);
   const [drag, setDrag] = useState({ x: 0, dragging: false });
   const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(info.urn);
@@ -155,6 +156,7 @@ export const DeckCover = memo(function DeckCover() {
     const dy = event.clientY - swipe.y;
     if (!swipe.active && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
       swipe.active = true;
+      stageWidthRef.current = stageRef.current?.getBoundingClientRect().width ?? 0;
       event.currentTarget.setPointerCapture?.(event.pointerId);
     }
     if (swipe.active) setDrag({ x: dx, dragging: true });
@@ -179,7 +181,7 @@ export const DeckCover = memo(function DeckCover() {
     }
     swipedRef.current = true;
     const swipe = dx < 0 ? 'next' : 'prev';
-    const width = stageRef.current?.getBoundingClientRect().width || 280;
+    const width = stageWidthRef.current || stageRef.current?.getBoundingClientRect().width || 280;
     const ratio = Math.min(1, Math.abs(dx) / width);
     const incomingRaw = swipe === 'next' ? nextCoverRaw : prevCoverRaw;
     startSettle({
@@ -198,7 +200,7 @@ export const DeckCover = memo(function DeckCover() {
   const adjacentRaw = drag.x < 0 ? nextCoverRaw : drag.x > 0 ? prevCoverRaw : null;
   const adjacentSrc = imageProxyUrl(adjacentRaw, 't500x500');
   const adjacentFallbackSrc = imageProxyUrl(adjacentRaw, 't300x300', IMAGE_FALLBACK_UPSTREAM);
-  const stageWidth = stageRef.current?.getBoundingClientRect().width ?? 0;
+  const stageWidth = drag.dragging ? stageWidthRef.current : 0;
   const dragRatio = drag.x !== 0 && stageWidth > 0 ? Math.min(1, Math.abs(drag.x) / stageWidth) : 0;
   const currentScale = 1 - 0.18 * dragRatio;
   const currentOpacity = 1 - 0.12 * dragRatio;

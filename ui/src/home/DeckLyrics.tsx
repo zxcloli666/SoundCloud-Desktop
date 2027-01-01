@@ -3,6 +3,7 @@ import { startVisibleRaf, useSlice } from '../core';
 import type { LyricLine, PlayerClock } from '../core/gen/rpc';
 import * as store from '../core/store';
 import { lineProgress, PAUSE_MARKER } from '../lyrics';
+import { useMobilePlayerOpen } from '../player/mobilePlayerOpen';
 import { extrapolatePosition, usePerfGates } from '../ui';
 import './DeckLyrics.css';
 
@@ -53,11 +54,12 @@ function useActiveLyric(urn: string | null): ActiveLyric {
 const LitLine = memo(function LitLine({ line, className }: { line: LyricLine; className: string }) {
   const ref = useRef<HTMLParagraphElement | null>(null);
   const gates = usePerfGates();
+  const hidden = useMobilePlayerOpen();
   const chars = Array.from(line.text);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || chars.length === 0) return;
+    if (!el || hidden || chars.length === 0) return;
     const spans = el.children;
     if (gates.light || gates.reduced) {
       for (let i = 0; i < spans.length; i += 1) spans[i]?.classList.add('is-lit');
@@ -77,7 +79,7 @@ const LitLine = memo(function LitLine({ line, className }: { line: LyricLine; cl
       }
     };
     return startVisibleRaf(paint, { onShow: paint });
-  }, [line.marks, chars.length, gates.light, gates.reduced]);
+  }, [line.marks, chars.length, gates.light, gates.reduced, hidden]);
 
   return (
     <p ref={ref} className={`deck-lyric-in ${className}`}>
@@ -98,10 +100,11 @@ const PauseLine = memo(function PauseLine({
   className: string;
 }) {
   const ref = useRef<HTMLSpanElement | null>(null);
+  const hidden = useMobilePlayerOpen();
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || hidden) return;
     let last = -1;
     const paint = () => {
       const clock = store.get('player.clock') as PlayerClock | undefined;
@@ -112,7 +115,7 @@ const PauseLine = memo(function PauseLine({
       el.style.transform = `scaleX(${Math.max(0, Math.min(1, progress)).toFixed(4)})`;
     };
     return startVisibleRaf(paint, { onShow: paint });
-  }, [line.marks]);
+  }, [line.marks, hidden]);
 
   return (
     <div data-ui="deck-lyric-pause" className={`deck-lyric-in dk-pause ${className}`}>

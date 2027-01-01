@@ -66,7 +66,7 @@ export { Menu, MenuItem, type MenuItemProps, type MenuProps, MenuSeparator } fro
 export { Meter, type MeterProps, type MeterSize, type MeterTone } from './Meter';
 export { MobileSheet, type MobileSheetProps } from './MobileSheet';
 export { Modal, type ModalProps } from './Modal';
-export { type DisplayTrack, imageProxyUrl, resolveTrackDisplay } from './media';
+export { type DisplayTrack, imageProxyUrl, imageProxyVariant, resolveTrackDisplay } from './media';
 export { type PerfGates, usePerfGates, useReducedMotion } from './motion';
 export { PreviewRing } from './PreviewRing';
 export { RichText, type RichTextProps } from './RichText';

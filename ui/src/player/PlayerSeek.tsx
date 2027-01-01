@@ -2,14 +2,17 @@ import { memo } from 'react';
 import { useSlice } from '../core';
 import { useT } from '../i18n';
 import { Seek } from '../ui';
+import { useMobilePlayerOpen } from './mobilePlayerOpen';
 import { usePlaybackSeek } from './usePlaybackSeek';
 
 export const PlayerSeek = memo(function PlayerSeek() {
   const t = useT();
+  const mobilePlayerOpen = useMobilePlayerOpen();
   const seekStyle = useSlice('settings.desktop', (s) => s?.player_seek_style ?? 'waveform');
   const { track, playback, bars, barsRef, onSeek, disconnected } = usePlaybackSeek(
     96,
-    seekStyle === 'waveform',
+    seekStyle === 'waveform' && !mobilePlayerOpen,
+    mobilePlayerOpen,
   );
   const trim = useSlice('settings.core', (s) =>
     track.urn ? (s?.track_trims?.[track.urn] ?? null) : null,
@@ -41,6 +44,7 @@ export const PlayerSeek = memo(function PlayerSeek() {
       playing={playback.playing}
       durationSec={track.durationSec}
       disabled={disconnected}
+      paused={mobilePlayerOpen}
       disconnected={disconnected}
       abLoop={playback.abLoop}
       trim={trim}

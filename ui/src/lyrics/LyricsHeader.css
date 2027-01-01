@@ -84,15 +84,12 @@
 }
 
 .ly-head.is-mobile {
-  justify-content: flex-start;
+  justify-content: space-between;
   gap: 4px;
   padding: 0 8px;
 }
 
 .ly-head.is-mobile .ly-head__tabs {
-  position: static;
-  order: 2;
-  transform: none;
   gap: 2px;
   padding: 2px;
 }
@@ -103,7 +100,6 @@
 }
 
 .ly-head.is-mobile .ly-head__cluster {
-  order: 1;
   gap: 4px;
   flex-shrink: 0;
 }
@@ -112,9 +108,4 @@
   width: 34px;
   height: 34px;
   flex-shrink: 0;
-}
-
-.ly-head.is-mobile .ly-head__close {
-  order: 3;
-  margin-left: auto;
 }

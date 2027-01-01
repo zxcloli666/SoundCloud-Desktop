@@ -32,6 +32,7 @@ export type SeekControllerArgs = {
   playing: boolean | undefined;
   durationSec: number;
   disabled: boolean;
+  paused?: boolean;
   bars: ReadonlyArray<number> | undefined;
   onSeek: (posSec: number) => void;
 };
@@ -43,6 +44,7 @@ export function useSeekController({
   playing,
   durationSec,
   disabled,
+  paused = false,
   bars,
   onSeek,
 }: SeekControllerArgs) {
@@ -155,7 +157,7 @@ export function useSeekController({
   );
 
   useEffect(() => {
-    if (!liveClock) return;
+    if (!liveClock || paused) return;
     const syncClock = () => {
       stateRef.current.clock = store.get('player.clock') as PlayerClock | undefined;
       paint(Date.now());
@@ -180,7 +182,7 @@ export function useSeekController({
       stopDeck();
       releaseDeck();
     };
-  }, [liveClock, paint]);
+  }, [liveClock, paused, paint]);
 
   const isPlaying = liveClock ? Boolean(playing) : Boolean(clock?.playing);
 
@@ -190,11 +192,11 @@ export function useSeekController({
     void durationSec;
     void disabled;
     void showRemaining;
-    if (isPageVisible()) paint(Date.now());
-  }, [clock, durationSec, disabled, bars, showRemaining, paint]);
+    if (!paused && isPageVisible()) paint(Date.now());
+  }, [clock, durationSec, disabled, paused, bars, showRemaining, paint]);
 
   useVisibleRaf(
-    !disabled && isPlaying,
+    !disabled && isPlaying && !paused,
     (now) => {
       const throttled =
         perfMode === 'light' ||
@@ -215,11 +217,27 @@ export function useSeekController({
 
   useEffect(() => {
     const barsEl = refs.current.bars;
-    if (!barsEl || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => paint(Date.now()));
+    if (!barsEl) return;
+    if (typeof ResizeObserver === 'undefined') {
+      return nextVisibleFrame(() => {
+        const cache = paintCacheRef.current;
+        cache.barsWidthEl = barsEl;
+        cache.barsWidth = barsEl.clientWidth;
+        if (!paused) paint(Date.now());
+      });
+    }
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (entry) {
+        const cache = paintCacheRef.current;
+        cache.barsWidthEl = barsEl;
+        cache.barsWidth = entry.contentRect.width;
+      }
+      if (!paused) paint(Date.now());
+    });
     ro.observe(barsEl);
     return () => ro.disconnect();
-  }, [paint]);
+  }, [paint, paused]);
 
   useLayoutEffect(() => {
     void trackUrn;

@@ -97,6 +97,8 @@
 .ui-seek__bar {
   flex: 1;
   min-width: 0;
+  height: 100%;
+  transform-origin: center bottom;
   border-radius: 1.5px;
   background: rgb(var(--ink) / 0.18);
 }
@@ -295,4 +297,8 @@ html[data-perf="light"] .ui-seek__playhead {
   50% {
     background: rgb(var(--accent-rgb) / 0.56);
   }
+}
+
+html[data-mobile] .ui-seek__bars.is-loading .ui-seek__bar {
+  animation: none;
 }

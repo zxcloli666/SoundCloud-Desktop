@@ -38,6 +38,41 @@ export function imageProxyUrl(
   }
 }
 
+const SIZE_SUFFIX =
+  /-(?:large|t\d+x\d+|small|badge|crop|mini|tiny|original)\.(jpg|jpeg|png|webp)(\?|$)/i;
+
+function swapSize(url: string, size: string): string {
+  return url.replace(SIZE_SUFFIX, `-${size}.$1$2`);
+}
+
+/** Rewrite a proxied image URL (mobile mirror or desktop proxy) to another size. */
+export function imageProxyVariant(url: string | null | undefined, size: string): string | null {
+  if (!url) return null;
+  if (url.startsWith('/m/img/')) {
+    try {
+      const raw = JSON.parse(atob(decodeURIComponent(url.slice('/m/img/'.length))));
+      if (Array.isArray(raw) && typeof raw[0] === 'string') {
+        const next = [...raw];
+        next[0] = swapSize(raw[0], size);
+        return `/m/img/${encodeURIComponent(btoa(JSON.stringify(next)))}`;
+      }
+    } catch {}
+    return url;
+  }
+  const xIdx = url.indexOf('/x-target/');
+  if (xIdx >= 0) {
+    try {
+      const prefix = url.slice(0, xIdx + '/x-target/'.length);
+      const sized = atob(decodeURIComponent(url.slice(xIdx + '/x-target/'.length)));
+      const next = swapSize(sized, size);
+      if (next !== sized) return `${prefix}${encodeURIComponent(btoa(next))}`;
+    } catch {}
+    return url;
+  }
+  if (url.startsWith('/m/') || url.startsWith('data:') || url.startsWith('blob:')) return url;
+  return swapSize(url, size);
+}
+
 export type DisplayTrack = {
   title: string;
   artist: string;

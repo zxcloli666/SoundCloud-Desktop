@@ -22,13 +22,24 @@ export const LyricsPanelFrame = memo(function LyricsPanelFrame({
   const videoBehind = useSlice('settings.core', (s) => s?.video_place === 'background');
   const [quoteOpen, setQuoteOpen] = useState(false);
 
-  useEffect(() => {
+  const markSettled = useCallback(() => {
     const el = rootRef.current;
     if (!el) return;
-    if (gates.light || gates.reduced) {
-      el.dataset.settled = '';
-    }
-  }, [gates.light, gates.reduced]);
+    el.dataset.settled = '';
+    document.documentElement.dataset.lyricsSettled = '1';
+  }, []);
+
+  useEffect(() => {
+    if (!(gates.light || gates.reduced)) return;
+    markSettled();
+  }, [gates.light, gates.reduced, markSettled]);
+
+  useEffect(
+    () => () => {
+      delete document.documentElement.dataset.lyricsSettled;
+    },
+    [],
+  );
 
   const onSelectTab = useCallback((tab: LyricsPanelTab) => {
     void rpc('ui.lyrics_set_tab', { tab }).catch(() => {});
@@ -52,7 +63,7 @@ export const LyricsPanelFrame = memo(function LyricsPanelFrame({
       data-scheme="dark"
       className="ly-panel"
       onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget) e.currentTarget.dataset.settled = '';
+        if (e.target === e.currentTarget) markSettled();
       }}
     >
       <LyricsBackdrop coverRaw={coverRaw} />

@@ -1,5 +1,5 @@
 import { lazy, memo, Suspense, useEffect, useRef, useState } from 'react';
-import { bindScrollSync, useMobileUi, useSlice } from '../core';
+import { BackgroundScope, bindScrollSync, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { NowPlayingBar } from '../player/NowPlayingBar';
 import { PromoShowcase } from '../promo-showcase';
@@ -46,23 +46,31 @@ const ScrollGuard = memo(function ScrollGuard({
     const main = mainRef.current;
     if (!main) return;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let scrolling = false;
     const clear = () => {
       if (timer !== null) {
         clearTimeout(timer);
         timer = null;
       }
-      if (main.hasAttribute('data-scrolling')) main.removeAttribute('data-scrolling');
+      scrolling = false;
     };
     const onScroll = () => {
-      if (!main.hasAttribute('data-scrolling')) main.setAttribute('data-scrolling', '1');
+      scrolling = true;
       if (timer !== null) clearTimeout(timer);
       timer = setTimeout(clear, 120);
     };
+    const onClickCapture = (event: MouseEvent) => {
+      if (!scrolling) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     main.addEventListener('scroll', onScroll, { passive: true });
+    main.addEventListener('click', onClickCapture, true);
     main.addEventListener('pointermove', clear, { passive: true });
     main.addEventListener('pointerdown', clear, { passive: true });
     return () => {
       main.removeEventListener('scroll', onScroll);
+      main.removeEventListener('click', onClickCapture, true);
       main.removeEventListener('pointermove', clear);
       main.removeEventListener('pointerdown', clear);
       if (timer !== null) clearTimeout(timer);
@@ -154,7 +162,7 @@ export const AppShell = memo(function AppShell() {
         measure();
       });
     };
-    measure();
+    schedule();
     timer = setTimeout(measure, 120);
     main.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
@@ -188,46 +196,48 @@ export const AppShell = memo(function AppShell() {
         </Suspense>
       ) : (
         <>
-          <div className="under-lyrics">
-            <WallpaperLayer />
-            <AppVideoBackground />
-            <CoverTint />
-            <PageGlow />
-            <AmbientGlow />
-            <StarsBackdrop />
+          <BackgroundScope.Provider value={true}>
+            <div className="under-lyrics">
+              <WallpaperLayer />
+              <AppVideoBackground />
+              <CoverTint />
+              <PageGlow />
+              <AmbientGlow />
+              <StarsBackdrop />
 
-            {mobile ? (
-              <MobileHeader />
-            ) : (
-              <ProfileScope id="titlebar">
-                <Titlebar />
-              </ProfileScope>
-            )}
-
-            <div className="sh-body">
-              {!mobile && (
-                <ProfileScope id="sidebar">
-                  <Sidebar />
+              {mobile ? (
+                <MobileHeader />
+              ) : (
+                <ProfileScope id="titlebar">
+                  <Titlebar />
                 </ProfileScope>
               )}
-              <main
-                ref={mainRef}
-                data-ui="main"
-                className={mobile ? `${mainClass} is-mobile` : mainClass}
-              >
-                <ScrollGuard mainRef={mainRef} />
-                <ProfileScope id="page-outlet">
-                  <PageOutlet />
-                </ProfileScope>
-              </main>
-              {hostsReady && !mobile && (
-                <Suspense fallback={null}>
-                  <ChatDock />
-                </Suspense>
-              )}
-              <BackToTop target={mainRef} />
+
+              <div className="sh-body">
+                {!mobile && (
+                  <ProfileScope id="sidebar">
+                    <Sidebar />
+                  </ProfileScope>
+                )}
+                <main
+                  ref={mainRef}
+                  data-ui="main"
+                  className={mobile ? `${mainClass} is-mobile` : mainClass}
+                >
+                  <ScrollGuard mainRef={mainRef} />
+                  <ProfileScope id="page-outlet">
+                    <PageOutlet />
+                  </ProfileScope>
+                </main>
+                {hostsReady && !mobile && (
+                  <Suspense fallback={null}>
+                    <ChatDock />
+                  </Suspense>
+                )}
+                <BackToTop target={mainRef} />
+              </div>
             </div>
-          </div>
+          </BackgroundScope.Provider>
 
           {!hideNowPlaying && (
             <ProfileScope id="now-playing">
@@ -235,9 +245,11 @@ export const AppShell = memo(function AppShell() {
             </ProfileScope>
           )}
           {mobile && (
-            <ProfileScope id="mobile-tabs">
-              <MobileTabBar />
-            </ProfileScope>
+            <BackgroundScope.Provider value={true}>
+              <ProfileScope id="mobile-tabs">
+                <MobileTabBar />
+              </ProfileScope>
+            </BackgroundScope.Provider>
           )}
 
           <ProfileScope id="promo-showcase">

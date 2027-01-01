@@ -45,10 +45,19 @@ export function useArtworkSettle(currentUrn: string | null) {
   useEffect(() => {
     const id = activeId;
     if (id === undefined) return;
-    const raf = requestAnimationFrame(() => {
-      setSettle((prev) => (prev && prev.id === id ? { ...prev, moved: true } : prev));
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      // Let the browser paint the first settle frame at the release position
+      // before moving to the final transform, otherwise the transition has no
+      // starting style and the card snaps abruptly.
+      second = requestAnimationFrame(() => {
+        setSettle((prev) => (prev && prev.id === id ? { ...prev, moved: true } : prev));
+      });
     });
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(first);
+      if (second !== 0) cancelAnimationFrame(second);
+    };
   }, [activeId]);
 
   // Start the finish clock only after the browser has actually painted the

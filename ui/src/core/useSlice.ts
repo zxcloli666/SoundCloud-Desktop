@@ -1,4 +1,5 @@
-import { useCallback, useRef, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useRef, useSyncExternalStore } from 'react';
+import { BackgroundScope, isBackgroundFrozen, subscribeBackgroundFreeze } from './backgroundFreeze';
 import * as socket from './socket';
 import type { SliceKey, Values } from './store';
 import * as store from './store';
@@ -11,22 +12,26 @@ export function useSlice<K extends SliceKey, S>(
   isEqual: (a: S, b: S) => boolean = Object.is,
 ): S {
   const memo = useRef<Memo<S> | null>(null);
+  const background = useContext(BackgroundScope);
 
   const subscribe = useCallback(
     (changed: () => void) => {
       const stop = store.listen(key, changed);
       const release = socket.hold(key);
+      const stopFrozen = background ? subscribeBackgroundFreeze(changed) : null;
       return () => {
         stop();
         release();
+        stopFrozen?.();
       };
     },
-    [key],
+    [key, background],
   );
 
   const read = () => {
-    const source = store.get(key);
     const last = memo.current;
+    if (background && isBackgroundFrozen() && last) return last.selected;
+    const source = store.get(key);
     if (last && last.source === source && last.select === select) return last.selected;
     const selected = select(source as Values[K] | undefined);
     const stable = last && isEqual(last.selected, selected) ? last.selected : selected;

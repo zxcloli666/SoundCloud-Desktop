@@ -1,14 +1,16 @@
 import {
+  type CSSProperties,
   memo,
   type PointerEvent as ReactPointerEvent,
   type RefObject,
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useBackHandler, useSlice } from '../core';
+import { rpc, setBackgroundFrozen, useBackHandler, useSlice } from '../core';
 import type { PlayerTrackView } from '../core/gen/rpc';
 import { DeckSeek } from '../home/DeckControls';
 import { DeckScene } from '../home/scene/DeckScene';
@@ -18,6 +20,7 @@ import {
   ChevronDownIcon,
   IconButton,
   imageProxyUrl,
+  imageProxyVariant,
   LyricsIcon,
   Marquee,
   MusicNoteIcon,
@@ -30,7 +33,7 @@ import { setMobilePlayerOpen } from './mobilePlayerOpen';
 import { DownloadBtn } from './PlayerDownload';
 import { AddToPlaylistBtn, DislikeBtn, LikeBtn } from './PlayerReactions';
 import { PlayPauseBtn, RepeatBtn, ShuffleBtn } from './PlayerTransport';
-import { artSettleStyles, useArtworkSettle } from './useArtworkSettle';
+import { type ArtSettle, artSettleStyles, useArtworkSettle } from './useArtworkSettle';
 import { useCoverCrossfade } from './useCoverCrossfade';
 import { useQueueNeighborCovers } from './useQueueNeighborCovers';
 import '../home/DeckCenter.css';
@@ -56,6 +59,12 @@ function portalRoot(): HTMLElement {
 
 const DISMISS_DRAG_PX = 96;
 const STEP_DRAG_PX = 58;
+
+function adjacentShift(side: 1 | -1): string {
+  return side > 0
+    ? 'translate3d(calc(100% + 16px), 0, 0)'
+    : 'translate3d(calc(-100% - 16px), 0, 0)';
+}
 
 const ArtImage = memo(function ArtImage({ cover }: { cover: string | null }) {
   return cover ? (
@@ -102,11 +111,28 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const { next: nextCoverRaw, prev: prevCoverRaw } = useQueueNeighborCovers();
   const [swipe, setSwipe] = useState<'next' | 'prev' | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [dragAxis, setDragAxis] = useState<'x' | 'y' | null>(null);
+  const [rotation, setRotation] = useState(0);
   const [rendered, setRendered] = useState(open);
   const [closing, setClosing] = useState(false);
   const [opening, setOpening] = useState(open);
   const [sceneOn, setSceneOn] = useState(false);
+  const [pullSettling, setPullSettling] = useState(false);
+  const pullTimerRef = useRef<number | null>(null);
   const { settle: artSettle, startSettle, clearSettle } = useArtworkSettle(urn);
+  const artSettleRef = useRef<ArtSettle | null>(artSettle);
+  artSettleRef.current = artSettle;
+  const prevSettleRef = useRef<ArtSettle | null>(null);
+  const prevSettle = prevSettleRef.current;
+  const rotating = Boolean(prevSettle && !artSettle && prevSettle.outgoingUrn !== urn);
+  const effectiveRotation = rotating
+    ? prevSettle?.swipe === 'next'
+      ? (rotation + 1) % 3
+      : (rotation + 2) % 3
+    : rotation;
+  const curIdx = effectiveRotation;
+  const nextIdx = (curIdx + 1) % 3;
+  const prevIdx = (curIdx + 2) % 3;
   const settleCoverRef = useRef<{ urn: string | null; cover: string | null }>({
     urn: null,
     cover: null,
@@ -118,7 +144,8 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const cachedCover =
     incomingCover ?? (settleCoverRef.current.urn === urn ? settleCoverRef.current.cover : null);
   const resolvedCover = cover ?? cachedCover;
-  const background = useCoverCrossfade(resolvedCover);
+  const backgroundCover = imageProxyVariant(resolvedCover, 't200x200') ?? resolvedCover;
+  const background = useCoverCrossfade(backgroundCover);
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -136,9 +163,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     [pullRootRef],
   );
   const artStageRef = useRef<HTMLDivElement | null>(null);
-  const currentArtRef = useRef<HTMLDivElement | null>(null);
-  const nextArtRef = useRef<HTMLDivElement | null>(null);
-  const prevArtRef = useRef<HTMLDivElement | null>(null);
+  const slotRefs = useRef<Array<HTMLDivElement | null>>([]);
   const swipeRef = useRef<'next' | 'prev' | null>(null);
   const dragXRef = useRef(0);
   const stageWidthRef = useRef(0);
@@ -155,9 +180,10 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const resetDragStyles = useCallback(() => {
     dragXRef.current = 0;
     swipeRef.current = null;
+    setDragAxis(null);
     rootRef.current?.style.removeProperty('transform');
     artStageRef.current?.style.removeProperty('transform');
-    for (const el of [currentArtRef.current, nextArtRef.current, prevArtRef.current]) {
+    for (const el of slotRefs.current) {
       if (!el) continue;
       el.style.removeProperty('transform');
       el.style.removeProperty('opacity');
@@ -182,6 +208,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     setDragging(false);
     setSwipe(null);
     resetDragStyles();
+    clearSettle();
     dragRef.current = null;
     setClosing(true);
     closeTimerRef.current = window.setTimeout(() => {
@@ -190,7 +217,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
       setClosing(false);
       onCloseRef.current();
     }, 300);
-  }, [resetDragStyles]);
+  }, [clearSettle, resetDragStyles]);
 
   useBackHandler(open, beginClose);
 
@@ -225,6 +252,9 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     const wasOpen = prevOpenRef.current;
     prevOpenRef.current = open;
     if (open) {
+      // This effect also runs when `urn` changes while the player is already
+      // open; do not reset the active drag/settle styles in that case.
+      if (wasOpen) return;
       if (closeTimerRef.current !== null) {
         window.clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
@@ -243,6 +273,12 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
             openTimerRef.current = null;
           }
           setOpening(false);
+          setPullSettling(true);
+          if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
+          pullTimerRef.current = window.setTimeout(() => {
+            pullTimerRef.current = null;
+            setPullSettling(false);
+          }, 340);
         } else {
           setOpening(true);
           if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
@@ -287,6 +323,7 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     () => () => {
       if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
       if (openTimerRef.current !== null) window.clearTimeout(openTimerRef.current);
+      if (pullTimerRef.current !== null) window.clearTimeout(pullTimerRef.current);
     },
     [],
   );
@@ -295,7 +332,13 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     void urn;
     setDragging(false);
     setSwipe(null);
-    resetDragStyles();
+    if (!artSettleRef.current) {
+      resetDragStyles();
+    } else {
+      dragXRef.current = 0;
+      swipeRef.current = null;
+      setDragAxis(null);
+    }
     dragRef.current = null;
   }, [urn, resetDragStyles]);
 
@@ -310,24 +353,55 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     else delete document.documentElement.dataset.mobilePlayer;
   }, [open, rendered]);
 
-  useEffect(
-    () => () => {
-      setMobilePlayerOpen(false);
-      delete document.documentElement.dataset.mobilePlayer;
-    },
-    [],
+  const settledOpen = Boolean(
+    open &&
+      rendered &&
+      !opening &&
+      !pullSettling &&
+      !closing &&
+      !(dragging && dragAxis === 'y') &&
+      !(pullState === 'closing' || (pullState === 'dragging' && !open)) &&
+      !pullDistance,
   );
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (settledOpen) root.dataset.mobilePlayerSettled = '1';
+    else delete root.dataset.mobilePlayerSettled;
+    setBackgroundFrozen(settledOpen);
+  }, [settledOpen]);
+
+  // Commit the role rotation after the frame that swaps adjacent/current
+  // classes has been painted with transitions disabled; otherwise CSS would
+  // animate the local transform back to zero and reverse the card direction.
+  useEffect(() => {
+    const prev = prevSettleRef.current;
+    prevSettleRef.current = artSettle;
+    if (prev && !artSettle && prev.outgoingUrn !== urn) {
+      setRotation((r) => (prev.swipe === 'next' ? (r + 1) % 3 : (r + 2) % 3));
+    }
+  }, [artSettle, urn]);
 
   useEffect(() => {
     if (!open || !rendered) {
       setSceneOn(false);
       return;
     }
-    // WebGL shader creation is expensive; do not do it in the first frame of
-    // the slide-up animation (or while the pull gesture settles).
-    const timer = window.setTimeout(() => setSceneOn(true), opening ? 340 : 0);
+    if (!settledOpen || dragging) return;
+    // Creating the second WebGL context and compiling its shader costs tens
+    // of milliseconds; delay it until the opening animation has settled.
+    const timer = window.setTimeout(() => setSceneOn(true), 450);
     return () => window.clearTimeout(timer);
-  }, [open, rendered, opening]);
+  }, [open, rendered, settledOpen, dragging]);
+
+  useEffect(
+    () => () => {
+      setMobilePlayerOpen(false);
+      setBackgroundFrozen(false);
+      delete document.documentElement.dataset.mobilePlayer;
+      delete document.documentElement.dataset.mobilePlayerSettled;
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -375,18 +449,20 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     if (artStageRef.current) {
       artStageRef.current.style.transform = `translate3d(${dx}px, 0, 0)`;
     }
-    if (currentArtRef.current) {
-      currentArtRef.current.style.transform = `scale(${1 - 0.18 * ratio})`;
-      currentArtRef.current.style.opacity = String(1 - 0.12 * ratio);
+    const currentEl = slotRefs.current[curIdx];
+    if (currentEl) {
+      currentEl.style.transform = `scale(${1 - 0.18 * ratio})`;
+      currentEl.style.opacity = String(1 - 0.12 * ratio);
     }
     const adjacent =
       swipeRef.current === 'next'
-        ? nextArtRef.current
+        ? slotRefs.current[nextIdx]
         : swipeRef.current === 'prev'
-          ? prevArtRef.current
+          ? slotRefs.current[prevIdx]
           : null;
     if (adjacent) {
-      adjacent.style.transform = `scale(${0.68 + 0.32 * ratio})`;
+      const side = swipeRef.current === 'next' ? 1 : -1;
+      adjacent.style.transform = `${adjacentShift(side)} scale(${0.68 + 0.32 * ratio})`;
       adjacent.style.opacity = String(Math.min(1, ratio * 1.35));
     }
   };
@@ -400,7 +476,6 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     ) {
       return;
     }
-    stageWidthRef.current = artStageRef.current?.getBoundingClientRect().width ?? 0;
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -419,6 +494,10 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
     if (!cur.axis) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
       cur.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      setDragAxis(cur.axis);
+      if (cur.axis === 'x') {
+        stageWidthRef.current = artStageRef.current?.getBoundingClientRect().width ?? 0;
+      }
       event.currentTarget.setPointerCapture?.(event.pointerId);
       stopOpeningAnimation();
       clearSettle();
@@ -523,18 +602,24 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
   const currentOpacity = 1 - 0.12 * dragRatio;
   const adjacentScale = 0.68 + 0.32 * dragRatio;
   const adjacentOpacity = Math.min(1, dragRatio * 1.35);
-  const {
-    outTransform: settleOutTransform,
-    outOpacity: settleOutOpacity,
-    inTransform: settleInTransform,
-    inOpacity: settleInOpacity,
-  } = artSettleStyles(artSettle);
+  const settleSlotStyles = artSettleStyles(artSettle);
+  const slotCovers: Array<string | null> = [null, null, null];
+  if (artSettle) {
+    const incomingIdx = artSettle.swipe === 'next' ? nextIdx : prevIdx;
+    const otherIdx = artSettle.swipe === 'next' ? prevIdx : nextIdx;
+    slotCovers[curIdx] = artSettle.outgoingCover;
+    slotCovers[incomingIdx] = artSettle.incomingCover;
+    slotCovers[otherIdx] = artSettle.swipe === 'next' ? nextCover : prevCover;
+  } else {
+    slotCovers[curIdx] = resolvedCover;
+    slotCovers[nextIdx] = nextCover;
+    slotCovers[prevIdx] = prevCover;
+  }
 
   return createPortal(
     <div
       ref={setRoot}
       data-ui="mobile-now-playing"
-      data-dragging={dragging ? '' : undefined}
       className={
         pullClosing
           ? 'mnp is-closing'
@@ -610,84 +695,76 @@ export const MobileNowPlaying = memo(function MobileNowPlaying({
 
         <div className="mnp-body">
           <div className="mnp-art">
-            {sceneOn && <DeckScene />}
+            <DeckScene canvas={sceneOn} maxLongSide={220} minFrameMs={33} />
             <div
               ref={artStageRef}
-              className={artSettle ? 'mnp-art-stage is-settling' : 'mnp-art-stage'}
+              className={
+                artSettle
+                  ? artSettle.moved
+                    ? 'mnp-art-stage is-settling'
+                    : 'mnp-art-stage is-settling is-settle-start'
+                  : rotating
+                    ? 'mnp-art-stage is-settling is-settle-start'
+                    : 'mnp-art-stage'
+              }
               style={
                 !artSettle && renderX !== 0
                   ? { transform: `translate3d(${renderX}px, 0, 0)` }
                   : undefined
               }
             >
-              <div
-                key={`${urn ?? 'none'}:${resolvedCover ?? ''}`}
-                ref={currentArtRef}
-                className="mnp-art-frame"
-                style={
-                  artSettle && artSettle.outgoingUrn === urn
-                    ? { visibility: 'hidden' }
-                    : !artSettle && renderX !== 0
-                      ? { transform: `scale(${currentScale})`, opacity: currentOpacity }
-                      : undefined
+              {[0, 1, 2].map((i) => {
+                const isCurrent = i === curIdx;
+                const incomingIdx =
+                  artSettle && artSettle.swipe === 'next' ? nextIdx : artSettle ? prevIdx : -1;
+                const isIncoming = Boolean(artSettle && i === incomingIdx);
+                const role = isCurrent ? null : i === nextIdx ? 'next' : 'prev';
+                let className = 'mnp-art-frame';
+                if (role) {
+                  className += ` mnp-art-adjacent is-${role}`;
+                  if (artSettle ? isIncoming : swipe === role) {
+                    className += ' is-active';
+                  }
                 }
-              >
-                <ArtImage cover={resolvedCover} />
-              </div>
-              {!artSettle && nextCover && (
-                <div
-                  key="mnp-art-adjacent-next"
-                  ref={nextArtRef}
-                  className={
-                    swipe === 'next'
-                      ? 'mnp-art-frame mnp-art-adjacent is-next is-active'
-                      : 'mnp-art-frame mnp-art-adjacent is-next'
+                let style: CSSProperties | undefined;
+                if (artSettle) {
+                  if (isCurrent) {
+                    style = {
+                      transform: settleSlotStyles.outTransform,
+                      opacity: settleSlotStyles.outOpacity,
+                    };
+                  } else if (isIncoming) {
+                    style = {
+                      transform: settleSlotStyles.inTransform,
+                      opacity: settleSlotStyles.inOpacity,
+                    };
                   }
-                  style={
-                    swipe === 'next'
-                      ? { transform: `scale(${adjacentScale})`, opacity: adjacentOpacity }
-                      : undefined
+                } else if (!artSettle && renderX !== 0) {
+                  if (isCurrent) {
+                    style = {
+                      transform: `scale(${currentScale})`,
+                      opacity: currentOpacity,
+                    };
+                  } else if (swipe === role) {
+                    style = {
+                      transform: `${adjacentShift(role === 'next' ? 1 : -1)} scale(${adjacentScale})`,
+                      opacity: adjacentOpacity,
+                    };
                   }
-                >
-                  <ArtImage cover={nextCover} />
-                </div>
-              )}
-              {!artSettle && prevCover && (
-                <div
-                  key="mnp-art-adjacent-prev"
-                  ref={prevArtRef}
-                  className={
-                    swipe === 'prev'
-                      ? 'mnp-art-frame mnp-art-adjacent is-prev is-active'
-                      : 'mnp-art-frame mnp-art-adjacent is-prev'
-                  }
-                  style={
-                    swipe === 'prev'
-                      ? { transform: `scale(${adjacentScale})`, opacity: adjacentOpacity }
-                      : undefined
-                  }
-                >
-                  <ArtImage cover={prevCover} />
-                </div>
-              )}
-              {artSettle && (
-                <>
+                }
+                return (
                   <div
-                    key="mnp-art-settle-out"
-                    className="mnp-art-frame mnp-art-settle-frame"
-                    style={{ transform: settleOutTransform, opacity: settleOutOpacity }}
+                    key={`slot-${i}`}
+                    ref={(el) => {
+                      slotRefs.current[i] = el;
+                    }}
+                    className={className}
+                    style={style}
                   >
-                    <ArtImage cover={artSettle.outgoingCover} />
+                    <ArtImage cover={slotCovers[i] ?? null} />
                   </div>
-                  <div
-                    key="mnp-art-settle-in"
-                    className="mnp-art-frame mnp-art-settle-frame"
-                    style={{ transform: settleInTransform, opacity: settleInOpacity }}
-                  >
-                    <ArtImage cover={artSettle.incomingCover} />
-                  </div>
-                </>
-              )}
+                );
+              })}
             </div>
           </div>
 

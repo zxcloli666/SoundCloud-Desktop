@@ -117,13 +117,21 @@ html[data-mobile] .m-tabbar {
   background: var(--shell-side-solid);
 }
 
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root),
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::before,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::after,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::before,
-html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::after {
+/* Pause only the known always-running decorative animations behind the
+   fullscreen player. A broad `* { animation-play-state: paused }` rule forced
+   Blink to restyle the entire app on open/close and on every child mutation. */
+html[data-mobile-player] .glow-orb,
+html[data-mobile-player] .sh-star-twinkle,
+html[data-mobile-player] .under-lyrics .ui-marquee__track {
   animation-play-state: paused;
+}
+
+/* The fullscreen player is opaque: skip layout/paint of the covered page, the
+   bottom player bar and the tab bar until the closing animation starts. */
+html[data-mobile-player-settled] .sh-body,
+html[data-mobile-player-settled] .npb,
+html[data-mobile-player-settled] .m-tabbar {
+  content-visibility: hidden;
 }
 
 /* Pages: tighter horizontal rhythm on phone widths */
