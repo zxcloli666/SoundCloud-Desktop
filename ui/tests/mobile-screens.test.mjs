@@ -302,6 +302,8 @@ test('mobile moments drops the heading and moves filters to the bottom', async (
   try {
     const html = renderToStaticMarkup(createElement(MomentsPage));
     assert.doesNotMatch(html, /mo-top__title/);
+    assert.doesNotMatch(html, /data-ui="moments-volume"/);
+    assert.doesNotMatch(html, /mo-vol/);
     const bodyIdx = html.indexOf('class="mo-body"');
     const filtersIdx = html.indexOf('data-ui="moments-filters"');
     assert.ok(bodyIdx > 0 && filtersIdx > bodyIdx, 'filters sit below the stage');
@@ -312,6 +314,8 @@ test('mobile moments drops the heading and moves filters to the bottom', async (
   const desktop = renderToStaticMarkup(createElement(MomentsPage));
   assert.match(desktop, /class="mo-top__title"/);
   assert.doesNotMatch(desktop, /data-ui="moments-filters"/);
+  assert.doesNotMatch(desktop, /data-ui="moments-volume"/);
+  assert.doesNotMatch(desktop, /mo-vol/);
 });
 
 test('mobile offline empty state matches the comments empty style', async () => {
