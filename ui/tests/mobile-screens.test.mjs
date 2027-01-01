@@ -511,7 +511,7 @@ test('theme try bar and banner have no countdown', () => {
   assert.doesNotMatch(catalog, /remaining_secs/);
 });
 
-test('mobile profile style drops the heading and centers the tabs', async () => {
+test('mobile star tabs drop the heading and center the tabs', async () => {
   const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
   await ensureLocale('en');
   const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
@@ -519,24 +519,20 @@ test('mobile profile style drops the heading and centers the tabs', async () => 
 
   mobile.setMobileUi(true);
   try {
-    const style = renderToStaticMarkup(
-      createElement(StarHeader, { tab: 'style', onTabChange: () => {} }),
-    );
-    assert.match(style, /class="sp-header is-tabs-only"/);
-    assert.doesNotMatch(style, /sp-header__title/);
-    const star = renderToStaticMarkup(
-      createElement(StarHeader, { tab: 'star', onTabChange: () => {} }),
-    );
-    assert.match(star, /sp-header__title/);
+    for (const tab of ['star', 'style', 'tags', 'gift']) {
+      const html = renderToStaticMarkup(createElement(StarHeader, { tab, onTabChange: () => {} }));
+      assert.match(html, /class="sp-header is-tabs-only"/, tab);
+      assert.doesNotMatch(html, /sp-header__title/, tab);
+    }
   } finally {
     mobile.setMobileUi(false);
   }
 
-  const desktop = renderToStaticMarkup(
-    createElement(StarHeader, { tab: 'style', onTabChange: () => {} }),
-  );
-  assert.match(desktop, /sp-header__title/);
-  assert.doesNotMatch(desktop, /is-tabs-only/);
+  for (const tab of ['star', 'style', 'tags', 'gift']) {
+    const desktop = renderToStaticMarkup(createElement(StarHeader, { tab, onTabChange: () => {} }));
+    assert.match(desktop, /sp-header__title/, tab);
+    assert.doesNotMatch(desktop, /is-tabs-only/, tab);
+  }
 });
 
 test('profile style uses a readable active tab and a circular aura ring', () => {

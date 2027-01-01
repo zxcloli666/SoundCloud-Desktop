@@ -250,6 +250,47 @@ test('mobile dock and player are floating rounded cards', () => {
   assert.match(hiddenDockRule, /pointer-events:\s*none\s*;/);
 });
 
+test('mobile settings uses a menu list and opens sections on a separate screen', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  apply(store, 'settings.core', { language: 'en' });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  const { SettingsPage } = await vite.ssrLoadModule('/src/settings/SettingsPage.tsx');
+
+  mobile.setMobileUi(true);
+  try {
+    const list = renderToStaticMarkup(createElement(SettingsPage));
+    assert.match(list, /data-ui="settings-mobile" data-view="list"/);
+    assert.match(list, /data-ui="settings-mobile-menu"/);
+    assert.match(list, /data-settings-id="general"/);
+    assert.match(list, /data-settings-id="advanced"/);
+    assert.doesNotMatch(list, /class="set-layout"/);
+    assert.doesNotMatch(list, /data-ui="settings-nav"/);
+  } finally {
+    mobile.setMobileUi(false);
+  }
+
+  const { openSettings } = await vite.ssrLoadModule('/src/settings/openSettings.ts');
+  openSettings('general');
+  mobile.setMobileUi(true);
+  try {
+    const detail = renderToStaticMarkup(createElement(SettingsPage));
+    assert.match(detail, /data-ui="settings-mobile" data-view="detail"/);
+    assert.match(detail, /data-ui="settings-mobile-back"/);
+    assert.match(detail, /aria-label="Back"/);
+    assert.doesNotMatch(detail, /data-ui="settings-tabs"/);
+    assert.doesNotMatch(detail, /data-ui="settings-mobile-menu"/);
+  } finally {
+    mobile.setMobileUi(false);
+  }
+
+  const settingsCss = readFileSync(uiPath('src/settings/settings.css'), 'utf8');
+  const barRule = settingsCss.match(/\.set-mobile-bar\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(barRule, /margin:\s*0\s*-12px\s*;/);
+  assert.match(settingsCss, /\.set-mobile\[data-view="detail"\][\s\S]*?padding-top:\s*0\s*;/);
+});
+
 test('mobile library shows profile card, toolbar without Soundprint and loading list', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });

@@ -24,7 +24,7 @@ export const StarHeader = memo(function StarHeader({
         : tab === 'gift'
           ? 'STAR BOX'
           : 'STAR';
-  const tabsOnly = mobile && tab === 'style';
+  const tabsOnly = mobile;
 
   return (
     <header data-ui="star-header" className={tabsOnly ? 'sp-header is-tabs-only' : 'sp-header'}>
