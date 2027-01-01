@@ -10,7 +10,9 @@ use crate::dmg_bg::{
     DMG_APP_POS, DMG_APPS_POS, DMG_HEIGHT, DMG_ICON_SIZE, DMG_WIDTH, build_dmg_scene,
 };
 use crate::macos::{codesign_dmg, detect_notarize_auth, notarize_path, staple_path};
-use crate::{APP_NAME, DISPLAY_NAME, icons_dir, run_command, run_command_output};
+use crate::{
+    APP_NAME, DISPLAY_NAME, MAC_APP_BUNDLE_NAME, icons_dir, run_command, run_command_output,
+};
 
 pub fn render_dmg_backgrounds(version: &str, out_dir: &Path) -> Result<(PathBuf, PathBuf), String> {
     fs::create_dir_all(out_dir).map_err(|e| format!("mkdir {}: {e}", out_dir.display()))?;
@@ -75,7 +77,7 @@ pub fn build_dmg(opts: &MacDmgOptions<'_>) -> Result<PathBuf, String> {
         Command::new("cp")
             .args(["-R"])
             .arg(opts.app_bundle)
-            .arg(staging.join(format!("{APP_NAME}.app"))),
+            .arg(staging.join(MAC_APP_BUNDLE_NAME)),
         "cp app bundle",
     )?;
     #[cfg(unix)]
@@ -120,7 +122,13 @@ pub fn build_dmg(opts: &MacDmgOptions<'_>) -> Result<PathBuf, String> {
         .arg(&mount_dir)
         .status();
 
-    let style_result = style_mounted_dmg(&mount_dir);
+    let volume_icon = opts.app_bundle.join("Contents/Resources/AppIcon.icns");
+    let volume_icon = if volume_icon.is_file() {
+        volume_icon
+    } else {
+        icons_dir().join("icon.icns")
+    };
+    let style_result = style_mounted_dmg(&mount_dir, &volume_icon);
     let detach_result = detach_dmg(&device, &mount_dir);
     style_result?;
     detach_result?;
@@ -241,7 +249,7 @@ fn convert_dmg(rw_dmg: &Path, final_dmg: &Path) -> Result<(), String> {
     Err(last_err)
 }
 
-fn style_mounted_dmg(mount_dir: &Path) -> Result<(), String> {
+fn style_mounted_dmg(mount_dir: &Path, volume_icon: &Path) -> Result<(), String> {
     let _ = Command::new("chflags")
         .args(["hidden"])
         .arg(mount_dir.join(".background"))
@@ -250,11 +258,8 @@ fn style_mounted_dmg(mount_dir: &Path) -> Result<(), String> {
     let mut cmd = Command::new("osascript");
     cmd.arg("-e").arg(&script);
     run_command_output(&mut cmd, "osascript dmg style")?;
-    fs::copy(
-        icons_dir().join("icon.icns"),
-        mount_dir.join(".VolumeIcon.icns"),
-    )
-    .map_err(|e| format!("copy VolumeIcon: {e}"))?;
+    fs::copy(volume_icon, mount_dir.join(".VolumeIcon.icns"))
+        .map_err(|e| format!("copy VolumeIcon: {e}"))?;
     let _ = Command::new("chflags")
         .args(["hidden"])
         .arg(mount_dir.join(".VolumeIcon.icns"))
@@ -295,7 +300,7 @@ fn render_finder_applescript(mount_dir: &Path) -> Result<String, String> {
         set icon size of viewOptions to {DMG_ICON_SIZE}
         set text size of viewOptions to 12
         set background picture of viewOptions to file ".background:background.tiff"
-        set position of item "{APP_NAME}.app" of container window to {{{app_x}, {app_y}}}
+        set position of item "{MAC_APP_BUNDLE_NAME}" of container window to {{{app_x}, {app_y}}}
         set position of item "Applications" of container window to {{{apps_x}, {apps_y}}}
         close
         open
@@ -329,5 +334,11 @@ mod tests {
         let (img1, img2) = (image::open(&p1).unwrap(), image::open(&p2).unwrap());
         assert_eq!((img1.width(), img1.height()), (680, 440));
         assert_eq!((img2.width(), img2.height()), (1360, 880));
+    }
+
+    #[test]
+    fn finder_applescript_positions_display_named_app_bundle() {
+        let script = render_finder_applescript(Path::new("/Volumes/SoundCloud Desktop")).unwrap();
+        assert!(script.contains(r#"set position of item "SoundCloud Desktop.app""#));
     }
 }

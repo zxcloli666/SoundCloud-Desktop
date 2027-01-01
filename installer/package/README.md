@@ -4,7 +4,7 @@ Native release packaging, signing, and update manifest CLI for SoundCloud Deskto
 
 ## Subcommands
 
-- `mac-app`: assembles `soundcloud-desktop.app` (`com.soundcloud.desktop`, `sc://` URL scheme, `icon.icns`, entitlements), signs via `codesign`, optionally notarizes and staples when Apple credentials are set, and packs `soundcloud-desktop_<arch>.app.tar.gz`.
+- `mac-app`: assembles `SoundCloud Desktop.app` (`com.soundcloud.desktop`, `sc://` URL scheme, compiled Icon Composer `AppIcon.icon` -> `Assets.car` + `AppIcon.icns`, entitlements), signs via `codesign`, optionally notarizes and staples when Apple credentials are set, and packs `soundcloud-desktop_<arch>.app.tar.gz`.
 - `dmg-bg`: renders the styled macOS DMG background PNGs at 1x (`680x440`) and 2x (`1360x880`) with `scd-paint`.
 - `mac-dmg`: combines 1x/2x backgrounds via `tiffutil`, creates and styles the HFS+ DMG window via `hdiutil` and Finder AppleScript, converts to compressed UDZO `soundcloud-desktop_<arch>.dmg`, signs, and optionally notarizes.
 - `linux-deb`: builds `soundcloud-desktop_<arch>.deb` in pure Rust with `/usr/bin/soundcloud-desktop`, hicolor icons, `.desktop` (`x-scheme-handler/sc`), and AppStream metainfo.
