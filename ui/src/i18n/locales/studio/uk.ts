@@ -3,7 +3,7 @@ export const studioUk = {
   studioBadge: 'Безкоштовно артистам',
   studioCardTitle: 'Студія артиста',
   studioCardSubProfile: 'Рентген треків, 2D-мапа звуку, географія слухачів і просування',
-  studioCardSubHome: 'Утримання по секундах, мапа звуку, географія та розумне просування',
+  studioCardSubHome: 'Аналітика треків і просування',
   studioChipXray: 'Рентген треку',
   studioChipSoundMap: 'Мапа звуку',
   studioChipGeo: 'Географія',

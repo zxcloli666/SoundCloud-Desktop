@@ -3,7 +3,7 @@ export const studioTr = {
   studioBadge: 'Sanatçılara ücretsiz',
   studioCardTitle: 'Sanatçı Stüdyosu',
   studioCardSubProfile: 'Parça röntgeni, 2D ses haritası, dinleyici coğrafyası ve tanıtım',
-  studioCardSubHome: 'Saniye bazlı tutunma, ses haritası, coğrafya ve akıllı tanıtım',
+  studioCardSubHome: 'Parça analitiği ve tanıtım',
   studioChipXray: 'Parça Röntgeni',
   studioChipSoundMap: 'Ses Haritası',
   studioChipGeo: 'Coğrafya',

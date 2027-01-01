@@ -3,7 +3,7 @@ export const studioAr = {
   studioBadge: 'مجاني للفنانين',
   studioCardTitle: 'استوديو الفنان',
   studioCardSubProfile: 'تحليل المقاطع وخريطة الصوت ثنائية الأبعاد وجغرافيا المستمعين والترويج',
-  studioCardSubHome: 'معدل الاحتفاظ بالثانية وخريطة الصوت والجغرافيا والترويج الذكي',
+  studioCardSubHome: 'تحليلات المقاطع والترويج',
   studioChipXray: 'تحليل المقطع',
   studioChipSoundMap: 'خريطة الصوت',
   studioChipGeo: 'الجغرافيا',

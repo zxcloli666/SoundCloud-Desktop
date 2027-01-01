@@ -3,7 +3,7 @@ export const studioRu = {
   studioBadge: 'Бесплатно артистам',
   studioCardTitle: 'Студия артиста',
   studioCardSubProfile: 'Рентген треков, 2D-карта звука, география слушателей и продвижение',
-  studioCardSubHome: 'Удержание по секундам, карта звука, география и умное продвижение',
+  studioCardSubHome: 'Аналитика треков и продвижение',
   studioChipXray: 'Рентген трека',
   studioChipSoundMap: 'Карта звука',
   studioChipGeo: 'География',

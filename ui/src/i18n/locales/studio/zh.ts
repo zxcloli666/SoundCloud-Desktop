@@ -3,7 +3,7 @@ export const studioZh = {
   studioBadge: '艺人免费',
   studioCardTitle: '艺人工作室',
   studioCardSubProfile: '曲目透视、2D 声音地图、听众地域分布与智能推广',
-  studioCardSubHome: '逐秒留存曲线、声音地图、地域统计与曲目智能推广',
+  studioCardSubHome: '曲目分析与推广',
   studioChipXray: '曲目透视',
   studioChipSoundMap: '声音地图',
   studioChipGeo: '地域分布',

@@ -3,7 +3,7 @@ export const studioFr = {
   studioBadge: 'Gratuit pour artistes',
   studioCardTitle: 'Studio artiste',
   studioCardSubProfile: 'Rayon X des titres, carte sonore 2D, géo des auditeurs et promo',
-  studioCardSubHome: 'Rétention seconde par seconde, carte sonore, géo et promo pour vos titres',
+  studioCardSubHome: 'Analytique des titres et promo',
   studioChipXray: 'Rayon X',
   studioChipSoundMap: 'Carte sonore',
   studioChipGeo: 'Géographie',
