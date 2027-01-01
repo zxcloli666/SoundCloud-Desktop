@@ -59,6 +59,48 @@ html[data-perf="light"] .deck-lyric-in {
   overflow-wrap: break-word;
 }
 
+.dk-pause {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgb(var(--ink) / 0.38);
+  letter-spacing: 0.06em;
+}
+
+.dk-pause__mark {
+  display: inline-flex;
+  line-height: 1;
+}
+
+.dk-pause__track {
+  position: relative;
+  width: 76px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.1);
+  flex-shrink: 0;
+}
+
+.dk-pause__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(var(--ink) / 0.68);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.dk-pause--inline {
+  gap: 8px;
+  font-size: 15px;
+  color: rgb(var(--ink) / 0.42);
+}
+
+.dk-pause--inline .dk-pause__track {
+  width: 54px;
+}
+
 .dk-lyric-next {
   display: none;
   grid-template-rows: 1fr;

@@ -617,6 +617,58 @@ test('home lyrics collapse to zero height when there is no active lyric line', a
   assert.match(css, /\.dk-lyric-cur\[data-empty="true"\][\s\S]*?grid-template-rows:\s*0fr/);
   assert.match(css, /\.dk-lyric-next\[data-empty="true"\][\s\S]*?grid-template-rows:\s*0fr/);
   assert.match(css, /\.dk-lyric-inline\[data-empty="true"\][\s\S]*?height:\s*0/);
+
+  apply(store, 'ui.shell', { lyrics_open: false });
+  apply(store, 'lyrics.active', { track: urn, rev: 1, line: 0 });
+  apply(store, `lyrics:${urn}`, {
+    status: 'synced',
+    rev: 1,
+    polling: false,
+    source: 'lrclib',
+    language: null,
+    own: false,
+    lrclib_id: null,
+    unsynced: false,
+    plain: null,
+    lines: [
+      {
+        time: 0,
+        text: '',
+        pause: true,
+        duration: 3,
+        words: false,
+        marks: [
+          { t: 0, p: 0 },
+          { t: 3, p: 1 },
+        ],
+      },
+      {
+        time: 3,
+        text: 'Hello world',
+        pause: false,
+        duration: null,
+        words: false,
+        marks: [
+          { t: 3, p: 0 },
+          { t: 5, p: 1 },
+        ],
+      },
+    ],
+    has_words: false,
+    offset: 0,
+    edit: 'paste',
+    align_status: null,
+    align_requesting: false,
+  });
+
+  const pauseCurrent = renderToStaticMarkup(createElement(LyricCurrent));
+  assert.match(pauseCurrent, /data-ui="deck-lyric-pause"/);
+  assert.match(pauseCurrent, /♪♪♪/);
+  assert.match(pauseCurrent, /dk-pause__fill/);
+  const pauseInline = renderToStaticMarkup(createElement(LyricInline));
+  assert.match(pauseInline, /data-ui="deck-lyric-pause"/);
+  assert.match(pauseInline, /dk-pause--inline/);
+  assert.match(pauseInline, /Hello world/);
 });
 
 test('profile style uses a readable active tab and a circular aura ring', () => {
