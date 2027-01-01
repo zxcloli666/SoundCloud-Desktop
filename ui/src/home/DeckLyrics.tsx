@@ -93,7 +93,12 @@ export const LyricCurrent = memo(function LyricCurrent() {
   const { line } = useActiveLyric(urn);
   if (!urn) return null;
   return (
-    <div data-ui="deck-lyric-current" aria-live="polite" className="dk-lyric-cur">
+    <div
+      data-ui="deck-lyric-current"
+      data-empty={line ? undefined : 'true'}
+      aria-live="polite"
+      className="dk-lyric-cur"
+    >
       {line && <LitLine key={line.time} line={line} className="dk-lyric-big" />}
     </div>
   );
@@ -104,7 +109,7 @@ export const LyricNext = memo(function LyricNext() {
   const { next } = useActiveLyric(urn);
   if (!urn) return null;
   return (
-    <div data-ui="deck-lyric-next" className="dk-lyric-next">
+    <div data-ui="deck-lyric-next" data-empty={next ? undefined : 'true'} className="dk-lyric-next">
       {next && (
         <p key={next.time} className="deck-lyric-in dk-lyric-sub">
           {next.text}
@@ -118,8 +123,14 @@ export const LyricInline = memo(function LyricInline() {
   const urn = useSlice('ui.player_track', (v) => v?.urn ?? null);
   const { line, next } = useActiveLyric(urn);
   if (!urn) return null;
+  const empty = !line && !next;
   return (
-    <div data-ui="deck-lyrics" aria-live="polite" className="dk-lyric-inline">
+    <div
+      data-ui="deck-lyrics"
+      data-empty={empty ? 'true' : undefined}
+      aria-live="polite"
+      className="dk-lyric-inline"
+    >
       {line && <LitLine key={line.time} line={line} className="dk-lyric-inline__cur" />}
       {next && <p className="dk-lyric-inline__next">{next.text}</p>}
     </div>

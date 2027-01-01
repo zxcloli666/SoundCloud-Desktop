@@ -132,7 +132,7 @@
   }
 
   .fl-deck .dk-lyric-next {
-    display: block;
+    display: grid;
   }
 }
 

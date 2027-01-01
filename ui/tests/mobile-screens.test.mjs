@@ -535,6 +535,33 @@ test('mobile star tabs drop the heading and center the tabs', async () => {
   }
 });
 
+test('home lyrics collapse to zero height when there is no active lyric line', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  apply(store, 'settings.core', { language: 'en' });
+  const urn = 'soundcloud:tracks:424242';
+  apply(store, 'ui.player_track', { urn });
+  apply(store, 'lyrics.active', { track: urn, line: -1 });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+  const { LyricCurrent, LyricNext, LyricInline } = await vite.ssrLoadModule(
+    '/src/home/DeckLyrics.tsx',
+  );
+
+  const current = renderToStaticMarkup(createElement(LyricCurrent));
+  assert.match(current, /data-ui="deck-lyric-current"[^>]*data-empty="true"/);
+  assert.doesNotMatch(current, /deck-lyric-big/);
+  const next = renderToStaticMarkup(createElement(LyricNext));
+  assert.match(next, /data-ui="deck-lyric-next"[^>]*data-empty="true"/);
+  assert.doesNotMatch(next, /dk-lyric-sub/);
+  const inline = renderToStaticMarkup(createElement(LyricInline));
+  assert.match(inline, /data-ui="deck-lyrics"[^>]*data-empty="true"/);
+
+  const css = readFileSync(new URL('../src/home/DeckLyrics.css', import.meta.url), 'utf8');
+  assert.match(css, /\.dk-lyric-cur\[data-empty="true"\][\s\S]*?grid-template-rows:\s*0fr/);
+  assert.match(css, /\.dk-lyric-next\[data-empty="true"\][\s\S]*?grid-template-rows:\s*0fr/);
+  assert.match(css, /\.dk-lyric-inline\[data-empty="true"\][\s\S]*?height:\s*0/);
+});
+
 test('profile style uses a readable active tab and a circular aura ring', () => {
   const starCss = readFileSync(new URL('../src/star/star.css', import.meta.url), 'utf8');
   const active = starCss.match(/\.sp-header__tab\.is-active \{([^}]*)\}/)?.[1] ?? '';
