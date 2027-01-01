@@ -22,6 +22,19 @@ function apply(store, key, value) {
   store.apply({ key, version: ++sliceVersion, value });
 }
 
+test('album cast and playlist info blocks have no card framing', () => {
+  for (const file of [
+    'src/album/AlbumCastSection.css',
+    'src/playlist/PlaylistSetRibbon.css',
+    'src/playlist/PlaylistCurator.css',
+  ]) {
+    const css = readFileSync(uiPath(file), 'utf8');
+    const block = css.match(/^(\.[a-z-]+)\s*\{([^}]*)\}/)?.[2] ?? '';
+    assert.match(block, /border:\s*0\s*;/, `${file} has no border`);
+    assert.match(block, /background:\s*transparent\s*;/, `${file} has no card background`);
+  }
+});
+
 test('album actions are round icon-only buttons with a direct album download', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });
