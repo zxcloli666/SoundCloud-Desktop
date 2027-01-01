@@ -1,10 +1,22 @@
+import {
+  approach,
+  cosmosMetrics,
+  hashPhase,
+  projectAvoids,
+  projectClusters,
+  projectStarCoords,
+  starRadius,
+} from './cosmosProjection';
 import { type ProjectedStar, renderCosmos } from './cosmosRender';
 import { type CosmosPalette, readCosmosPalette } from './cosmosTheme';
-import type { CosmosStar } from './types';
+import type { CosmosAnchor, CosmosCluster, CosmosStar } from './types';
 
 export type CosmosTuning = {
   discovery: number;
   popularity: number;
+  energy: number;
+  mood: number;
+  focus: number;
   seedCount: number;
   loading: boolean;
 };
@@ -29,22 +41,29 @@ type StarNode = {
   removing: boolean;
 };
 
-function hashPhase(key: string): number {
-  let h = 0;
-  for (let i = 0; i < key.length; i += 1) {
-    h = (h * 31 + key.charCodeAt(i)) | 0;
-  }
-  return ((h >>> 0) % 628) / 100;
-}
-
 export class CosmosSimulation {
   private nodes = new Map<string, StarNode>();
-  private tuning: CosmosTuning = { discovery: 0.5, popularity: 0.5, seedCount: 0, loading: false };
+  private clusters: ReadonlyArray<CosmosCluster> = [];
+  private selectedClusterId: number | null = null;
+  private avoidAnchors: ReadonlyArray<CosmosAnchor> = [];
+  private tuning: CosmosTuning = {
+    discovery: 0.5,
+    popularity: 0.5,
+    energy: 0.5,
+    mood: 0.5,
+    focus: 0.5,
+    seedCount: 0,
+    loading: false,
+  };
   private orbitScale = 1;
   private targetOrbitScale = 1;
   private popShift = 0;
   private targetPopShift = 0;
+  private energy = 0.5;
+  private mood = 0.5;
+  private focus = 0.5;
   private hoverId: string | null = null;
+  private hoverClusterId: number | null = null;
   private palette: CosmosPalette = readCosmosPalette();
   private width = 1;
   private height = 1;
@@ -63,10 +82,17 @@ export class CosmosSimulation {
     this.targetOrbitScale = 0.74 + next.discovery * 0.44;
     this.targetPopShift = (next.popularity - 0.5) * 2;
     for (const node of this.nodes.values()) {
-      if (!node.removing) {
-        node.targetRadius = this.radiusFor(node.star);
-      }
+      if (!node.removing) node.targetRadius = starRadius(node.star, this.targetPopShift);
     }
+  }
+
+  setClusters(clusters: ReadonlyArray<CosmosCluster>, selectedId: number | null) {
+    this.clusters = clusters;
+    this.selectedClusterId = selectedId;
+  }
+
+  setAvoidAnchors(anchors: ReadonlyArray<CosmosAnchor>) {
+    this.avoidAnchors = anchors;
   }
 
   setStars(stars: ReadonlyArray<CosmosStar>) {
@@ -74,7 +100,7 @@ export class CosmosSimulation {
     for (const star of stars) {
       incoming.add(star.id);
       const existing = this.nodes.get(star.id);
-      const targetRadius = this.radiusFor(star);
+      const targetRadius = starRadius(star, this.targetPopShift);
       if (existing) {
         existing.star = star;
         existing.tx = star.x;
@@ -110,6 +136,9 @@ export class CosmosSimulation {
   snapToTargets() {
     this.orbitScale = this.targetOrbitScale;
     this.popShift = this.targetPopShift;
+    this.energy = this.tuning.energy;
+    this.mood = this.tuning.mood;
+    this.focus = this.tuning.focus;
     for (const [id, node] of this.nodes) {
       if (node.removing) {
         this.nodes.delete(id);
@@ -127,21 +156,25 @@ export class CosmosSimulation {
     const k = 1 - Math.exp(-dt * 9.5);
     let moving = false;
 
-    const dOrbit = this.targetOrbitScale - this.orbitScale;
-    if (Math.abs(dOrbit) > 0.0015) {
-      this.orbitScale += dOrbit * k;
-      moving = true;
-    } else {
-      this.orbitScale = this.targetOrbitScale;
-    }
+    const sOrbit = approach(this.orbitScale, this.targetOrbitScale, k, 0.0015);
+    this.orbitScale = sOrbit[0];
+    moving ||= sOrbit[1];
 
-    const dPop = this.targetPopShift - this.popShift;
-    if (Math.abs(dPop) > 0.002) {
-      this.popShift += dPop * k;
-      moving = true;
-    } else {
-      this.popShift = this.targetPopShift;
-    }
+    const sPop = approach(this.popShift, this.targetPopShift, k, 0.002);
+    this.popShift = sPop[0];
+    moving ||= sPop[1];
+
+    const sEnergy = approach(this.energy, this.tuning.energy, k, 0.002);
+    this.energy = sEnergy[0];
+    moving ||= sEnergy[1];
+
+    const sMood = approach(this.mood, this.tuning.mood, k, 0.002);
+    this.mood = sMood[0];
+    moving ||= sMood[1];
+
+    const sFocus = approach(this.focus, this.tuning.focus, k, 0.002);
+    this.focus = sFocus[0];
+    moving ||= sFocus[1];
 
     for (const [id, node] of this.nodes) {
       const dx = node.tx - node.x;
@@ -168,17 +201,17 @@ export class CosmosSimulation {
       }
     }
 
-    return moving || this.tuning.loading || this.hoverId !== null;
+    return moving || this.tuning.loading || this.hoverId !== null || this.hoverClusterId !== null;
   }
 
   hitTest(px: number, py: number): CosmosHover | null {
-    const { cx, cy, maxR } = this.metrics();
+    const m = cosmosMetrics(this.width, this.height);
     let best: CosmosHover | null = null;
     let bestScore = Number.POSITIVE_INFINITY;
 
     for (const node of this.nodes.values()) {
       if (node.removing || node.alpha < 0.2) continue;
-      const [sx, sy] = this.project(node, cx, cy, maxR);
+      const [sx, sy] = projectStarCoords(node.x, node.y, node.star.familiar, this.orbitScale, m);
       const dist = Math.hypot(px - sx, py - sy);
       const limit = node.star.picked ? 18 : 13;
       if (dist > limit) continue;
@@ -193,16 +226,40 @@ export class CosmosSimulation {
     return best;
   }
 
+  hitTestCluster(px: number, py: number): CosmosCluster | null {
+    const m = cosmosMetrics(this.width, this.height);
+    const projected = projectClusters(
+      this.clusters,
+      this.selectedClusterId,
+      this.hoverClusterId,
+      m,
+    );
+    let best: CosmosCluster | null = null;
+    let bestDist = Number.POSITIVE_INFINITY;
+
+    for (const item of projected) {
+      const dist = Math.hypot(px - item.sx, py - item.sy);
+      if (dist <= item.r + 8 && dist < bestDist) {
+        bestDist = dist;
+        best = item.cluster;
+      }
+    }
+
+    this.hoverClusterId = best?.id ?? null;
+    return best;
+  }
+
   clearHover() {
     this.hoverId = null;
+    this.hoverClusterId = null;
   }
 
   draw(ctx: CanvasRenderingContext2D, nowMs: number, staticMode: boolean) {
-    const { cx, cy, maxR } = this.metrics();
+    const m = cosmosMetrics(this.width, this.height);
     const items: ProjectedStar[] = [];
     for (const node of this.nodes.values()) {
       if (node.alpha <= 0.01) continue;
-      const [sx, sy] = this.project(node, cx, cy, maxR);
+      const [sx, sy] = projectStarCoords(node.x, node.y, node.star.familiar, this.orbitScale, m);
       items.push({
         star: node.star,
         sx,
@@ -215,12 +272,15 @@ export class CosmosSimulation {
     renderCosmos(ctx, {
       width: this.width,
       height: this.height,
-      cx,
-      cy,
-      maxR,
+      cx: m.cx,
+      cy: m.cy,
+      maxR: m.maxR,
       orbitScale: this.orbitScale,
       discovery: this.tuning.discovery,
       popShift: this.popShift,
+      energy: this.energy,
+      mood: this.mood,
+      focus: this.focus,
       seedCount: this.tuning.seedCount,
       loading: this.tuning.loading,
       hoverId: this.hoverId,
@@ -228,28 +288,8 @@ export class CosmosSimulation {
       staticMode,
       palette: this.palette,
       items,
+      clusters: projectClusters(this.clusters, this.selectedClusterId, this.hoverClusterId, m),
+      avoids: projectAvoids(this.avoidAnchors, m),
     });
-  }
-
-  private metrics() {
-    const cx = this.width * 0.5;
-    const cy = this.height * 0.5;
-    const maxR = Math.max(48, Math.min(this.width, this.height) * 0.43);
-    return { cx, cy, maxR };
-  }
-
-  private project(node: StarNode, cx: number, cy: number, maxR: number): [number, number] {
-    const radial = Math.hypot(node.x, node.y);
-    const orbitBoost = node.star.familiar ? 0.84 + this.orbitScale * 0.14 : this.orbitScale;
-    const clamped = radial > 0.0001 ? Math.min(0.96, radial * orbitBoost) / radial : 1;
-    return [cx + node.x * clamped * maxR, cy + node.y * clamped * maxR];
-  }
-
-  private radiusFor(star: CosmosStar): number {
-    const plays = star.play_count ?? 0;
-    const logPop = plays > 0 ? Math.min(1, Math.log10(plays + 10) / 7) : 0.35;
-    const popGain = this.targetPopShift * (logPop - 0.5) * 1.4;
-    const base = star.picked ? 5.2 : 2.55;
-    return Math.max(1.8, base + logPop * (star.picked ? 1.8 : 1.0) + popGain);
   }
 }

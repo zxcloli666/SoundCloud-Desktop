@@ -12,16 +12,22 @@ import {
 } from '../../ui';
 import { CosmosCanvas } from './CosmosCanvas';
 import {
+  addAvoidTrack,
+  addSeedTrack,
+  type CosmosAnchor,
+  type CosmosCluster,
   type CosmosStar,
   closeWaveConstructor,
   DEFAULT_WAVE_DRAFT,
   draftToPreset,
   isDraftDefault,
+  MAX_WAVE_SEEDS,
   normalizePreview,
   starTrackUrn,
   toPatchPayload,
   toPreviewArgs,
   useWaveConstructorOpen,
+  type VibeStatus,
   type WavePreset,
   type WaveTuningDraft,
 } from './types';
@@ -70,6 +76,9 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
   const [presets, setPresets] = useState<WavePreset[]>(() => [...initial.presets]);
   const [stars, setStars] = useState<CosmosStar[]>([]);
   const [picked, setPicked] = useState<CosmosStar[]>([]);
+  const [clusters, setClusters] = useState<CosmosCluster[]>([]);
+  const [avoidAnchors, setAvoidAnchors] = useState<CosmosAnchor[]>([]);
+  const [vibeStatus, setVibeStatus] = useState<VibeStatus>('idle');
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -85,6 +94,9 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
           const next = normalizePreview(res);
           setStars(next.stars);
           setPicked(next.picked);
+          setClusters(next.clusters);
+          setAvoidAnchors(next.avoidAnchors);
+          setVibeStatus(next.vibeStatus);
           setFailed(false);
           setLoading(false);
         },
@@ -102,6 +114,40 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
     if (!star.id) return;
     void rpc('library.play', { key: { list: 'track', urn: starTrackUrn(star) } }).catch(() => {});
   }, []);
+
+  const onSeedStar = useCallback((star: CosmosStar) => {
+    setDraft((prev) => addSeedTrack(prev, star));
+  }, []);
+
+  const onAvoidStar = useCallback((star: CosmosStar) => {
+    setDraft((prev) => addAvoidTrack(prev, star));
+  }, []);
+
+  const onToggleCluster = useCallback((clusterId: number) => {
+    setDraft((prev) => ({
+      ...prev,
+      cluster: prev.cluster === clusterId ? null : clusterId,
+      active_preset: null,
+    }));
+  }, []);
+
+  const canSeedStar = useCallback(
+    (star: CosmosStar) => {
+      if (!star.id) return false;
+      if (draft.seed_tracks.some((s) => s.id === star.id)) return draft.anchor !== 'custom';
+      return draft.seed_tracks.length + draft.seed_artists.length < MAX_WAVE_SEEDS;
+    },
+    [draft.anchor, draft.seed_artists.length, draft.seed_tracks],
+  );
+
+  const canAvoidStar = useCallback(
+    (star: CosmosStar) => {
+      if (!star.id) return false;
+      if (draft.avoid_tracks.some((s) => s.id === star.id)) return false;
+      return draft.avoid_tracks.length + draft.avoid_artists.length < MAX_WAVE_SEEDS;
+    },
+    [draft.avoid_artists.length, draft.avoid_tracks],
+  );
 
   const onSavePreset = useCallback(
     (name: string) => {
@@ -146,6 +192,9 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
     () => ({
       discovery: draft.discovery,
       popularity: draft.popularity,
+      energy: draft.energy,
+      mood: draft.mood,
+      focus: draft.focus,
       seedCount:
         draft.anchor === 'custom' ? draft.seed_tracks.length + draft.seed_artists.length : 0,
       loading,
@@ -153,6 +202,9 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
     [
       draft.anchor,
       draft.discovery,
+      draft.energy,
+      draft.focus,
+      draft.mood,
       draft.popularity,
       draft.seed_artists.length,
       draft.seed_tracks.length,
@@ -185,7 +237,19 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
 
       <div className="wc-body">
         <div className="wc-stage">
-          <CosmosCanvas stars={stars} tuning={tuning} onPlayStar={onPlayTrack} />
+          <CosmosCanvas
+            stars={stars}
+            clusters={clusters}
+            avoidAnchors={avoidAnchors}
+            selectedCluster={draft.cluster}
+            tuning={tuning}
+            canSeedStar={canSeedStar}
+            canAvoidStar={canAvoidStar}
+            onPlayStar={onPlayTrack}
+            onSeedStar={onSeedStar}
+            onAvoidStar={onAvoidStar}
+            onToggleCluster={onToggleCluster}
+          />
           <WavePreviewList
             picked={picked}
             loading={loading}
@@ -197,6 +261,7 @@ const WaveConstructorDialog = memo(function WaveConstructorDialog({
         <WaveConstructorControls
           draft={draft}
           customPresets={presets}
+          vibeStatus={vibeStatus}
           onChange={setDraft}
           onSavePreset={onSavePreset}
           onDeletePreset={onDeletePreset}
