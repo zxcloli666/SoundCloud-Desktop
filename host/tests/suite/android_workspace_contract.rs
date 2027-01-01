@@ -81,7 +81,14 @@ fn android_packaging_excludes_local_model_runtimes() {
 
 #[test]
 fn vendored_core_crates_record_the_locked_upstream_commit() {
-    let lock = read("Cargo.lock");
+    // The CI target-cache helper patches Cargo.lock to local Core paths and
+    // keeps the original file in .ci/Cargo.lock.orig; inspect the original pin.
+    let lock_path = if repo_root().join(".ci/Cargo.lock.orig").is_file() {
+        ".ci/Cargo.lock.orig"
+    } else {
+        "Cargo.lock"
+    };
+    let lock = read(lock_path);
     let core_source = lock
         .lines()
         .find(|line| {
