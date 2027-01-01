@@ -5,6 +5,10 @@
 # crate   path
 sc-audio  Cargo.toml
 sc-audio  src/engine/deferred.rs
+sc-audio  src/engine/settings.rs
+sc-audio  src/master/mod.rs
+sc-audio  src/master/render.rs
+sc-audio  src/master/tests.rs
 sc-audio  src/output/sink.rs
 sc-auth   Cargo.toml
 sc-auth   src/account.rs
