@@ -2,18 +2,36 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-explorer__tabs {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 8px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.rc-explorer__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.rc-explorer__tabs > * {
+  flex: 0 0 auto;
 }
 
 .rc-explorer__body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-galaxy-layout {
@@ -21,11 +39,14 @@
   grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
   gap: 16px;
   align-items: start;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-galaxy-stage {
   position: relative;
   height: 540px;
+  min-width: 0;
   border-radius: 20px;
   border: 1px solid var(--rc-line-2);
   background: color-mix(in srgb, var(--rc-surface-1) 86%, transparent);
@@ -38,6 +59,7 @@
   height: 100%;
   display: block;
   cursor: grab;
+  touch-action: none;
 }
 
 .rc-galaxy-canvas:active {
@@ -59,9 +81,24 @@
 
 .rc-galaxy-chips {
   display: flex;
-  flex-wrap: wrap;
+  flex: 1;
+  flex-wrap: nowrap;
   gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
   pointer-events: auto;
+}
+
+.rc-galaxy-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.rc-galaxy-chips > * {
+  flex: 0 0 auto;
 }
 
 .rc-galaxy-reset {
@@ -161,4 +198,73 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+}
+
+html[data-mobile] .rc-explorer {
+  gap: 12px;
+}
+
+html[data-mobile] .rc-explorer__body {
+  gap: 12px;
+}
+
+html[data-mobile] .rc-explorer__tabs {
+  gap: 6px;
+}
+
+html[data-mobile] .rc-explorer__tabs .ui-chip {
+  height: 30px;
+  padding: 0 10px;
+  font-size: 10.5px;
+}
+
+html[data-mobile] .rc-galaxy-layout {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+html[data-mobile] .rc-galaxy-stage {
+  height: min(54vh, 380px);
+  min-height: 280px;
+  border-radius: 16px;
+}
+
+html[data-mobile] .rc-galaxy-bar {
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  gap: 6px;
+}
+
+html[data-mobile] .rc-galaxy-chips {
+  gap: 5px;
+}
+
+html[data-mobile] .rc-galaxy-chips .ui-chip {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 10.5px;
+}
+
+html[data-mobile] .rc-galaxy-reset {
+  height: 28px;
+  padding: 0 8px;
+  font-size: 10px;
+}
+
+html[data-mobile] .rc-galaxy-reset span {
+  display: none;
+}
+
+html[data-mobile] .rc-galaxy-hint {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  font-size: 10px;
+}
+
+html[data-mobile] .rc-galaxy-tip {
+  width: min(196px, calc(100% - 20px));
+  padding: 7px 8px;
 }

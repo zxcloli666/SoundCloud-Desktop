@@ -270,6 +270,52 @@ test('network check service rows fit the mobile modal width', () => {
   assert.match(mobileRows, /\.nc-table__col,\s*\.nc-cell\s*\{[^}]*width:\s*24px/);
 });
 
+test('recap hides the player and the search field in mobile and desktop shells', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  const { navigate } = await vite.ssrLoadModule('/src/router/index.ts');
+  apply(store, 'auth.session', {
+    logged_in: true,
+    user: { urn: 'soundcloud:users:1', username: 'Tester', avatar_url: null },
+    premium: false,
+  });
+  apply(store, 'settings.core', { language: 'en' });
+  const zones = { title: [], left: [], before: [], after: [], right: [] };
+  const surface = { entries: [], zones, all_zones: zones, is_default: true };
+  apply(store, 'ui.layouts', {
+    sidebar: [{ id: 'home', hidden: false }],
+    quick: [],
+    library: [],
+    home: [],
+    stations: [],
+    player: surface,
+    deck: surface,
+  });
+  apply(store, 'ui.player_track', {
+    ...trackView(),
+  });
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  await ensureLocale('en');
+  const { AppShell } = await vite.ssrLoadModule('/src/shell/AppShell.tsx');
+  navigate('/recap');
+  try {
+    mobile.setMobileUi(true);
+    const mobileHtml = renderToStaticMarkup(createElement(AppShell));
+    assert.doesNotMatch(mobileHtml, /data-ui="player"/);
+    assert.doesNotMatch(mobileHtml, /data-ui="mobile-player-bar"/);
+    assert.doesNotMatch(mobileHtml, /data-ui="search"/);
+    mobile.setMobileUi(false);
+
+    const desktopHtml = renderToStaticMarkup(createElement(AppShell));
+    assert.doesNotMatch(desktopHtml, /data-ui="player"/);
+    assert.doesNotMatch(desktopHtml, /data-ui="search"/);
+    assert.match(desktopHtml, /data-ui="titlebar"/);
+  } finally {
+    mobile.setMobileUi(false);
+    navigate('/home', true);
+  }
+});
+
 test('mobile settings uses a menu list and opens sections on a separate screen', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });

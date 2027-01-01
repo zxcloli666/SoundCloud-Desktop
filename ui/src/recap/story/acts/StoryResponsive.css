@@ -150,7 +150,7 @@
   .rc-contrast,
   .rc-twin-cols,
   .rc-duo-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rc-track-spot__cover {
     margin: 0 auto;
@@ -167,4 +167,221 @@
   .rc-pill-row--left {
     justify-content: center;
   }
+}
+
+html[data-mobile] .rc-story {
+  max-width: 100%;
+  gap: 6px;
+}
+
+html[data-mobile] .rc-bars {
+  gap: 3px;
+}
+
+html[data-mobile] .rc-bar {
+  height: 10px;
+  padding: 3px 0;
+}
+
+html[data-mobile] .rc-stage {
+  padding: 12px 10px 46px;
+  border-radius: 20px;
+}
+
+html[data-mobile] .rc-tap {
+  width: 28px;
+}
+
+html[data-mobile] .rc-tap__arrow {
+  width: 28px;
+  height: 28px;
+}
+
+html[data-mobile] .rc-act-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+html[data-mobile] .rc-act {
+  gap: 9px;
+  max-width: 100%;
+}
+
+html[data-mobile] .rc-act__narrow {
+  max-width: 100%;
+  gap: 8px;
+}
+
+html[data-mobile] .rc-eyebrow {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+
+html[data-mobile] .rc-title {
+  font-size: 19px;
+}
+
+html[data-mobile] .rc-title-btn {
+  font-size: 24px;
+}
+
+html[data-mobile] .rc-lead {
+  font-size: 13px;
+  line-height: 1.38;
+}
+
+html[data-mobile] .rc-opening__year {
+  font-size: clamp(56px, 18vw, 84px);
+}
+
+html[data-mobile] .rc-triptych {
+  margin-top: 2px;
+  padding: 4px 0 2px;
+}
+
+html[data-mobile] .rc-triptych__card {
+  width: 82px;
+  height: 82px;
+  border-radius: 14px;
+}
+
+html[data-mobile] .rc-triptych__card--1 {
+  width: 94px;
+  height: 94px;
+}
+
+html[data-mobile] .rc-hero-num {
+  font-size: clamp(48px, 15vw, 76px);
+}
+
+html[data-mobile] .rc-scale-strip {
+  max-width: 100%;
+}
+
+html[data-mobile] .rc-scale-stat {
+  flex-basis: 92px;
+  padding: 9px 8px;
+}
+
+html[data-mobile] .rc-scale-stat__val {
+  font-size: 16px;
+}
+
+html[data-mobile] .rc-scale-stat__lbl {
+  font-size: 10px;
+}
+
+html[data-mobile] .rc-top-list {
+  max-width: 100%;
+  gap: 5px;
+}
+
+html[data-mobile] .rc-top-row {
+  padding: 6px 8px;
+  gap: 8px;
+  border-radius: 12px;
+}
+
+html[data-mobile] .rc-top-row__art {
+  width: 32px;
+  height: 32px;
+}
+
+html[data-mobile] .rc-top-row__name {
+  font-size: 12.5px;
+}
+
+html[data-mobile] .rc-top-row__sub {
+  font-size: 11px;
+}
+
+html[data-mobile] .rc-top-row__count {
+  font-size: 10.5px;
+}
+
+html[data-mobile] .rc-track-spot {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 100%;
+  gap: 8px;
+}
+
+html[data-mobile] .rc-quiz-grid,
+html[data-mobile] .rc-contrast,
+html[data-mobile] .rc-twin-cols,
+html[data-mobile] .rc-duo-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-mobile] .rc-track-spot__cover {
+  width: min(44vw, 150px);
+  height: min(44vw, 150px);
+  border-radius: 16px;
+}
+
+html[data-mobile] .rc-track-spot__info {
+  gap: 6px;
+}
+
+html[data-mobile] .rc-lyric {
+  max-width: 100%;
+  padding: 7px 10px;
+  font-size: 12.5px;
+}
+
+html[data-mobile] .rc-quiz-grid,
+html[data-mobile] .rc-contrast,
+html[data-mobile] .rc-twin-cols,
+html[data-mobile] .rc-duo-grid {
+  max-width: 100%;
+  gap: 8px;
+}
+
+html[data-mobile] .rc-quiz-opt {
+  padding: 7px 10px;
+  gap: 8px;
+}
+
+html[data-mobile] .rc-quiz-opt__art {
+  width: 34px;
+  height: 34px;
+}
+
+html[data-mobile] .rc-glass-card {
+  padding: 10px;
+  border-radius: 14px;
+  gap: 6px;
+}
+
+html[data-mobile] .rc-contrast__side {
+  padding: 12px;
+  border-radius: 15px;
+}
+
+html[data-mobile] .rc-twin-hero {
+  max-width: 100%;
+  gap: 10px;
+}
+
+html[data-mobile] .rc-twin-orb {
+  width: 52px;
+  height: 52px;
+}
+
+html[data-mobile] .rc-pill-row {
+  gap: 5px;
+}
+
+html[data-mobile] .rc-pill {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+html[data-mobile] .rc-story-foot .rc-mono-foot:last-child {
+  display: none;
+}
+
+html[data-mobile] .rc-soundtrack {
+  bottom: 8px;
+  max-width: calc(100% - 64px);
 }

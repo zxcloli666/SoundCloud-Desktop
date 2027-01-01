@@ -2,6 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 .rc-axes {
@@ -105,9 +107,25 @@
   .rc-galaxy-layout,
   .rc-timeline-split,
   .rc-charts-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .rc-eras-grid--explorer {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .rc-eras-grid--explorer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .rc-era-tile {
+    padding: 8px;
+    border-radius: 12px;
+  }
+
+  .rc-era-tile__artist {
+    font-size: 12px;
   }
 }
