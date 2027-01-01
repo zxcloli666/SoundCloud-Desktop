@@ -5,4 +5,5 @@ export {
   openTrackMenu,
   type TrackMenuOpenOptions,
 } from './openMenu';
+export { RowMenuButton } from './RowMenuButton';
 export { TrackContextMenuHost } from './TrackContextMenuHost';

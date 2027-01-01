@@ -1,9 +1,10 @@
 import { memo, useEffect, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
 import { LibraryHubBody } from './LibraryHubBody';
 import { ProfileGate } from './LibraryNotices';
+import { MobileLibraryPage } from './MobileLibraryPage';
 import { SoundPrintMasthead } from './SoundPrintMasthead';
 import './LibraryPage.css';
 
@@ -11,7 +12,7 @@ function openLibraryMenu(event: React.MouseEvent) {
   if (!event.defaultPrevented) openLayoutContextMenu('library', event);
 }
 
-export const LibraryPage = memo(function LibraryPage() {
+const DesktopLibraryPage = memo(function DesktopLibraryPage() {
   const hasUser = useSlice('ui.library_layout', (l) => Boolean(l?.username));
   const tint = useSlice('ui.library_hub', (h) => h?.soundprint.tint ?? null);
   const pageRef = useRef<HTMLDivElement | null>(null);
@@ -59,4 +60,9 @@ export const LibraryPage = memo(function LibraryPage() {
       </div>
     </ProfileScope>
   );
+});
+
+export const LibraryPage = memo(function LibraryPage() {
+  const mobile = useMobileUi();
+  return mobile ? <MobileLibraryPage /> : <DesktopLibraryPage />;
 });

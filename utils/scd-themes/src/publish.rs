@@ -68,9 +68,6 @@ impl ThemesManager {
             name: trial.version.name.clone(),
             version: trial.version.version.clone(),
             hash: trial.version.hash.clone(),
-            until_ms: trial.until_ms,
-            remaining_secs: trial.remaining_secs,
-            total_secs: trial.total_secs,
         });
         self.slices.trial.set_if_changed(TrialSlice { active });
     }

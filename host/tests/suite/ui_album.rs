@@ -220,5 +220,7 @@ async fn album_offline_save_updates_save_slice_and_offline_copy_flag() {
     let cache = fixture.host.app().state::<Cache>();
     assert!(cache.is_cached("soundcloud:tracks:201"));
     assert!(cache.is_cached("soundcloud:tracks:202"));
+    assert!(cache.is_pinned("soundcloud:tracks:201"));
+    assert!(cache.is_pinned("soundcloud:tracks:202"));
     assert!(!cache.is_cached("soundcloud:tracks:203"));
 }

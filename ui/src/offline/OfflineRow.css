@@ -3,6 +3,12 @@
   flex: 1;
 }
 
+.off-row__dl {
+  margin-left: 2px;
+  width: 16px;
+  height: 16px;
+}
+
 .off-row__title {
   margin: 0;
   overflow: hidden;
@@ -24,6 +30,10 @@
 }
 
 .off-row__sub {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   margin: 2px 0 0;
   overflow: hidden;
   text-overflow: ellipsis;

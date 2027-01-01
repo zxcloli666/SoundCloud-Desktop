@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import type { Zone } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { IconButton, NextIcon, PrevIcon } from '../ui';
@@ -207,11 +207,13 @@ export const PlayerZone = memo(function PlayerZone({
   onContextMenu?: MouseEventHandler;
 }) {
   const board = useContext(BoardCtx);
-  const ids = useSlice(
+  const mobile = useMobileUi();
+  const allIds = useSlice(
     'ui.layouts',
     (l) => (surface === 'deck' ? l?.deck.zones[zone] : l?.player.zones[zone]) ?? EMPTY,
     sameIds,
   );
+  const ids = mobile ? allIds.filter((id) => id !== 'volume' && id !== 'mic') : allIds;
 
   const dragging = board?.dragging ?? null;
   if (ids.length === 0 && !dragging) return null;

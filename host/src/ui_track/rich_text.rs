@@ -3,7 +3,10 @@ use serde::Serialize;
 use serde_json::json;
 use ts_rs::TS;
 
-const IMAGES_UPSTREAM: &str = "https://images.scnative.dev";
+const IMAGES_UPSTREAMS: [&str; 2] = [
+    "https://images.scnative.dev",
+    "https://images.scnative.space",
+];
 
 #[derive(Debug, Clone, PartialEq, Serialize, TS)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -197,7 +200,10 @@ pub fn proxy_image_url(raw: Option<&str>, size: &str) -> Option<String> {
         return Some(trimmed.to_owned());
     }
     let sized = replace_large_suffix(trimmed, size);
-    let payload = json!([sized, IMAGES_UPSTREAM]).to_string();
+    let mut payload = Vec::with_capacity(IMAGES_UPSTREAMS.len() + 1);
+    payload.push(json!(sized));
+    payload.extend(IMAGES_UPSTREAMS.iter().map(|upstream| json!(upstream)));
+    let payload = serde_json::to_string(&payload).ok()?;
     let b64 = encode_base64_uri(payload.as_bytes());
     Some(format!("/m/img/{b64}"))
 }

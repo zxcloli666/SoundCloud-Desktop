@@ -56,10 +56,10 @@ const LikeButton = memo(function LikeButton({
 }) {
   const t = useT();
   const onTap = useCallback(() => {
-    void rpc('library.like', { urn, on: !liked }).catch(() => {});
+    void rpc('ui.like_track', { urn, on: !liked }).catch(() => {});
   }, [liked, urn]);
   const onSuperlike = useCallback(
-    () => rpc('library.superlike', { urn, on: !superliked }).catch(() => false),
+    () => rpc('ui.superlike_track', { urn, on: !superliked }).catch(() => false),
     [superliked, urn],
   );
   const gesture = useHeartGesture({ superliked, onTap, onSuperlike });

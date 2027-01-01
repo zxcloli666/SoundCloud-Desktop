@@ -188,8 +188,13 @@ test('schedule resolves standalone remote promo campaigns first, respects target
   const homeSrc = readFileSync(resolve('src/home/HomePage.tsx'), 'utf8');
   const overlayCss = readFileSync(resolve('src/promo-showcase/PromoShowcaseOverlay.css'), 'utf8');
   assert.ok(shellSrc.includes('<PromoShowcase'));
+  assert.ok(shellSrc.includes('<PromoShowcase dockHidden={deckChrome} />'));
   assert.ok(!homeSrc.includes('PromoShowcase'));
   assert.ok(overlayCss.includes('position: absolute;'));
+  assert.ok(
+    overlayCss.includes('html[data-mobile] .ps-overlay[data-dock-hidden="1"]'),
+    'mobile promo clears the tab bar when the player dock is hidden',
+  );
 
   assert.equal(resolvePromoLocale('zh-CN'), 'zh');
   assert.equal(resolvePromoLocale('ru-RU'), 'ru');

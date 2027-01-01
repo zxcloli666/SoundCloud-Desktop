@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc } from '../core';
+import { rpc, useMobileUi } from '../core';
 import { useT } from '../i18n';
 import { navigate } from '../router';
 import { CloseIcon, FullscreenIcon, MiniPlayerIcon } from '../ui';
@@ -9,7 +9,9 @@ import { ChatThread } from './thread/ChatThread';
 
 export const PageThreadActions = memo(function PageThreadActions({ convId }: { convId: string }) {
   const t = useT();
+  const mobile = useMobileUi();
   const moveToDock = useMoveToDock();
+  if (mobile) return null;
   return (
     <button
       type="button"

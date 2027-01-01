@@ -48,6 +48,7 @@ export const settingsAppearanceAr = {
   apUiScaleWheel: 'العجلة',
   apUiScaleKeysWheel: 'مرر للتكبير',
   apAppIconDock: 'عند إغلاق التطبيق، يعرض شريط Dock الأيقونة القياسية.',
+  apAppIconMobileDesc: 'أيقونة الشاشة الرئيسية. غيّر أيقونة التطبيق على الشاشة الرئيسية.',
   apMiniPlayerDesc: 'يُفتح من أيقونة شريط النظام',
   apCoverPreviewIdle: 'شغّل مقطعاً لرؤية ألوانه',
   apFontSystem: 'النظام',
@@ -197,4 +198,8 @@ export const settingsAppearanceAr = {
   apActRoomCount: 'غرفة · {count}/{max}',
   apActJoin: 'انضمام',
   apActListen: 'استماع',
+  stMobileTitle: 'واجهة الجوال',
+  stMobileDesc: 'وضع هاتف منفصل للاختبار. يتم إخفاء الشريط الجانبي وشريط العنوان في سطح المكتب.',
+  stMobileToggle: 'تمكين وضع الجوال',
+  stMobileToggleDesc: 'تنقل سفلي أسفل المشغل وشريط علوي مدمج وصفحات مهيأة للشاشات الضيقة',
 } as const;

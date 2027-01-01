@@ -172,3 +172,57 @@
   letter-spacing: 0.2em;
   color: var(--ui-subtle);
 }
+
+/* Mobile: compact action buttons under the playlist title */
+
+html[data-mobile] .pl-acts {
+  gap: 8px;
+}
+
+html[data-mobile] .pl-act-play {
+  height: 38px;
+  gap: 8px;
+  padding: 0 16px 0 6px;
+  font-size: 12.5px;
+}
+
+html[data-mobile] .pl-act-play__ic {
+  width: 26px;
+  height: 26px;
+}
+
+html[data-mobile] .pl-act-pill {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 13px;
+  font-size: 12px;
+}
+
+html[data-mobile] .pl-rail {
+  height: 38px;
+  padding: 0 4px;
+  border-radius: 13px;
+}
+
+html[data-mobile] .pl-rail .pl-rail__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+html[data-mobile] .pl-rail__sep {
+  height: 16px;
+  margin: 0 2px;
+}
+
+html[data-mobile] .ui-save-trig--rail {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+html[data-mobile] .pl-follow {
+  height: 34px;
+  padding: 0 16px;
+  font-size: 12.5px;
+}

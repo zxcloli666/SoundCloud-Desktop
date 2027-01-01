@@ -1,26 +1,41 @@
 use std::sync::Arc;
-use std::thread::{self, JoinHandle};
 
-use crossbeam_channel::{Sender, bounded, select};
-use muda::MenuEvent;
 use tokio::runtime::Handle;
 use tokio::sync::mpsc;
-use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
 
 use crate::driver::{RawTrayEvent, TrayBackend, TrayDriver};
 use crate::icon::TrayIconImage;
-use crate::menu::{MenuItemId, MenuState};
-use crate::muda_menu::to_tray_rect;
+use crate::menu::MenuState;
 
 pub type MainThread = Arc<dyn Fn(Box<dyn FnOnce() + Send>) + Send + Sync>;
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) const TRAY_ID: &str = "com.soundcloud.desktop";
 
+#[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+pub(crate) struct EventPump;
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use crossbeam_channel::{Sender, bounded, select};
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use muda::MenuEvent;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use std::thread::{self, JoinHandle};
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use tray_icon::{MouseButton, MouseButtonState, TrayIconEvent};
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use crate::menu::MenuItemId;
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+use crate::muda_menu::to_tray_rect;
+
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) struct EventPump {
     stop_tx: Option<Sender<()>>,
     thread: Option<JoinHandle<()>>,
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 impl EventPump {
     pub(crate) fn start(tx: mpsc::UnboundedSender<RawTrayEvent>) -> Self {
         let (stop_tx, stop_rx) = bounded::<()>(1);
@@ -61,6 +76,7 @@ impl EventPump {
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 impl Drop for EventPump {
     fn drop(&mut self) {
         if let Some(stop_tx) = self.stop_tx.take() {
@@ -72,6 +88,7 @@ impl Drop for EventPump {
     }
 }
 
+#[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
 pub(crate) fn map_tray_event(event: TrayIconEvent) -> Option<RawTrayEvent> {
     let TrayIconEvent::Click {
         id,
@@ -141,13 +158,24 @@ pub(crate) fn start_pump(
     backend: TrayBackend,
     tx: mpsc::UnboundedSender<RawTrayEvent>,
 ) -> Option<EventPump> {
-    if backend != TrayBackend::Native {
-        return None;
+    #[cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))]
+    {
+        if backend != TrayBackend::Native {
+            return None;
+        }
+        Some(EventPump::start(tx))
     }
-    Some(EventPump::start(tx))
+    #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
+    {
+        let _ = (backend, tx);
+        None
+    }
 }
 
-#[cfg(test)]
+#[cfg(all(
+    test,
+    any(target_os = "linux", target_os = "macos", target_os = "windows")
+))]
 mod tests {
     use super::*;
     use tray_icon::dpi::{PhysicalPosition, PhysicalSize};

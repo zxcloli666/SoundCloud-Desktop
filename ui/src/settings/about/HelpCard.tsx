@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef, useState } from 'react';
-import { APP_LINKS, rpc, useSlice } from '../../core';
+import { APP_LINKS, rpc, useCapabilities, useSlice } from '../../core';
 import { useLang, useT } from '../../i18n';
 import {
   ActivityIcon,
@@ -20,6 +20,7 @@ const DOCS_ERRORS = {
 export const HelpCard = memo(function HelpCard() {
   const t = useT();
   const lang = useLang();
+  const caps = useCapabilities();
   const sending = useSlice('ui.settings_actions', (a) => a?.report_sending ?? false);
   const report = useSlice('ui.settings_actions', (a) => a?.report_result ?? null);
   const failed = useSlice('ui.settings_actions', (a) => a?.report_failed ?? false);
@@ -103,11 +104,13 @@ export const HelpCard = memo(function HelpCard() {
             <code className="set-mono set-truncate">{report.file}</code>
             <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>
               <span className="set-muted">{t('dgAttach')}</span>
-              <SettingsButton
-                icon={<FolderIcon size={13} />}
-                label={t('dgReveal')}
-                onClick={() => void rpc('diag.reveal_report').catch(() => {})}
-              />
+              {caps.file_reveal && (
+                <SettingsButton
+                  icon={<FolderIcon size={13} />}
+                  label={t('dgReveal')}
+                  onClick={() => void rpc('diag.reveal_report').catch(() => {})}
+                />
+              )}
             </div>
           </div>
         ) : (
@@ -126,13 +129,15 @@ export const HelpCard = memo(function HelpCard() {
           </div>
         )}
       </SettingsRow>
-      <SettingsRow title={t('stHelpLog')} desc={t('stHelpLogDesc')}>
-        <SettingsButton
-          icon={<FolderIcon size={13} />}
-          label={t('stDiagReveal')}
-          onClick={() => void rpc('diag.reveal_log').catch(() => {})}
-        />
-      </SettingsRow>
+      {caps.file_reveal && (
+        <SettingsRow title={t('stHelpLog')} desc={t('stHelpLogDesc')}>
+          <SettingsButton
+            icon={<FolderIcon size={13} />}
+            label={t('stDiagReveal')}
+            onClick={() => void rpc('diag.reveal_log').catch(() => {})}
+          />
+        </SettingsRow>
+      )}
       <SettingsRow title="Discord" desc={t('stHelpDiscordDesc')}>
         <SettingsButton
           tone="quiet"

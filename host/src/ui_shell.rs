@@ -175,7 +175,14 @@ pub fn register(app: &mut Builder) -> AbortHandle {
         |app: App, a: ShellOpenArgs| async move { update_rpc(&app, |s| s.lyrics_open = a.open) },
     );
     app.method("ui.toggle_lyrics", |app: App, _: ()| async move {
-        update_rpc(&app, |s| s.lyrics_open = !s.lyrics_open)
+        let opening = !app.state::<ShellController>().shell_slice.get().lyrics_open;
+        if opening {
+            app.state::<crate::ui_lyrics::LyricsPanelController>()
+                .open_panel(&app, Some(crate::ui_lyrics::LyricsPanelTab::Lyrics), None);
+            Ok(app.state::<ShellController>().shell_slice.get())
+        } else {
+            update_rpc(&app, |s| s.lyrics_open = false)
+        }
     });
     app.method(
         "ui.set_shortcuts_open",

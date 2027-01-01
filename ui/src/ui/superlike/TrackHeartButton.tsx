@@ -52,14 +52,14 @@ const TrackHeartCore = memo(function TrackHeartCore({
 
   const onTap = useCallback(() => {
     if (unsuperlikeOnClick) {
-      void rpc('library.superlike', { urn, on: false }).catch(() => {});
+      void rpc('ui.superlike_track', { urn, on: false }).catch(() => {});
       return;
     }
-    void rpc('library.like', { urn, on: !liked }).catch(() => {});
+    void rpc('ui.like_track', { urn, on: !liked }).catch(() => {});
   }, [liked, unsuperlikeOnClick, urn]);
 
   const onSuperlike = useCallback(
-    () => rpc('library.superlike', { urn, on: !superliked }).catch(() => false),
+    () => rpc('ui.superlike_track', { urn, on: !superliked }).catch(() => false),
     [superliked, urn],
   );
 

@@ -1,7 +1,7 @@
 .deck-scene {
   position: absolute;
   inset: -34% -52%;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
   -webkit-mask-image: radial-gradient(
@@ -103,15 +103,31 @@
 
 .dk-frame {
   position: relative;
+  isolation: isolate;
   width: min(100%, clamp(168px, min(26vw, 29vh), 276px));
   aspect-ratio: 1;
   flex-shrink: 0;
 }
 
 .dk-frame__inner {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   transition: opacity 200ms ease;
+}
+
+.dk-cover-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 220ms var(--ease-apple);
+  will-change: transform;
+}
+
+.dk-cover-stage.is-dragging,
+.dk-cover-stage.is-settling {
+  transition: none;
 }
 
 .dk-cover {
@@ -128,7 +144,72 @@
   box-shadow: 0 24px 60px -18px rgb(var(--shade) / calc(0.7 * var(--shade-alpha)));
   cursor: pointer;
   outline: none;
-  transition: transform 280ms var(--ease-apple);
+  transition:
+    transform 280ms var(--ease-apple),
+    opacity 220ms ease;
+}
+
+.dk-cover-enter-next {
+  animation: dk-cover-next 320ms var(--ease-apple);
+}
+
+.dk-cover-enter-prev {
+  animation: dk-cover-prev 320ms var(--ease-apple);
+}
+
+@keyframes dk-cover-next {
+  from {
+    opacity: 0.4;
+    transform: translate3d(32px, 0, 0) scale(0.74);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dk-cover-prev {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-32px, 0, 0) scale(0.74);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+html[data-perf="light"] .dk-cover-enter-next,
+html[data-perf="light"] .dk-cover-enter-prev {
+  animation: none;
+}
+
+.dk-cover--adjacent {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 16px);
+  z-index: 2;
+  pointer-events: none;
+  cursor: default;
+  transition: none;
+}
+
+.dk-cover.dk-cover-settle {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  cursor: default;
+  will-change: transform, opacity;
+  transition:
+    transform 220ms var(--ease-apple),
+    opacity 200ms ease;
+}
+
+.dk-cover--adjacent.is-prev {
+  right: calc(100% + 16px);
+  left: auto;
 }
 
 .dk-cover:active {
@@ -279,4 +360,13 @@
   background: rgb(var(--paper) / 0.14);
   display: inline-grid;
   place-items: center;
+}
+
+/* Cover swipe on mobile: keep vertical page scrolling but own horizontal swipes. */
+html[data-mobile] .dk-cover {
+  touch-action: pan-y;
+}
+
+.dk-cover-stage.is-dragging .dk-cover {
+  transition: none;
 }

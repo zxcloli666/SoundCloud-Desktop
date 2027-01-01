@@ -122,5 +122,7 @@ export const offlinePt = {
   offErrorLoad: 'Não foi possível carregar a biblioteca offline',
   offErrorClearCache: 'Não foi possível limpar o cache',
   offNetCheck: 'Verificar rede',
+  offDownloadedTitle: 'Baixados',
+  offDownloadedEmpty: 'Nenhuma faixa baixada ainda.',
   offExportCached: 'Exportar cache',
 };

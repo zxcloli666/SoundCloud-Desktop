@@ -55,16 +55,25 @@ impl ActionsController {
 }
 
 pub(crate) fn register(app: &mut Builder, slice: Slice<SettingsActionsView>) {
+    let caps = *app
+        .state::<crate::capabilities::Capabilities>()
+        .unwrap_or(&crate::capabilities::Capabilities::desktop());
     app.provide(ActionsController::new(slice));
     app.method("ui.settings_set_output", set_output);
-    app.method("ui.settings_set_autostart", set_autostart);
-    app.method("ui.settings_set_autostart_minimized", set_autostart_min);
+    if caps.autostart {
+        app.method("ui.settings_set_autostart", set_autostart)
+            .method("ui.settings_set_autostart_minimized", set_autostart_min);
+    }
     app.method("ui.settings_clear_cache", clear_cache);
     app.method("ui.settings_start_cache_likes", start_cache_likes);
-    app.method("ui.settings_forget_storage", forget_storage);
-    app.method("ui.settings_record_hotkey", record_hotkey);
-    app.method("ui.settings_set_hotkey", set_hotkey);
-    app.method("ui.settings_clear_hotkey_problem", clear_hotkey_problem);
+    if caps.desktop_layout {
+        app.method("ui.settings_forget_storage", forget_storage);
+    }
+    if caps.hotkeys {
+        app.method("ui.settings_record_hotkey", record_hotkey)
+            .method("ui.settings_set_hotkey", set_hotkey)
+            .method("ui.settings_clear_hotkey_problem", clear_hotkey_problem);
+    }
     app.method("ui.settings_scrobble_refresh", scrobble_refresh);
     app.method("ui.settings_scrobble_lb_connect", scrobble_lb_connect);
     app.method(
@@ -74,7 +83,9 @@ pub(crate) fn register(app: &mut Builder, slice: Slice<SettingsActionsView>) {
     app.method("ui.settings_scrobble_action", scrobble_action);
     app.method("ui.settings_send_report", send_report);
     app.method("ui.settings_add_css_asset", add_css_asset);
-    app.method("ui.settings_check_updates", check_updates);
+    if caps.updater {
+        app.method("ui.settings_check_updates", check_updates);
+    }
 }
 
 async fn set_output(app: App, args: SettingsOutputArgs) -> Result<(), RpcError> {

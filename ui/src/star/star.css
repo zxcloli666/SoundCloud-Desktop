@@ -69,7 +69,7 @@
 
 .sp-header__tab.is-active {
   background: var(--color-accent);
-  color: #fff;
+  color: var(--color-accent-contrast);
 }
 
 .sp-header__star {
@@ -306,4 +306,9 @@
   border: 2px solid color-mix(in srgb, var(--color-accent) 26%, transparent);
   border-top-color: var(--color-accent);
   animation: sp-spin 0.8s linear infinite;
+}
+
+/* Mobile Profile Style: no heading, centered section tabs */
+html[data-mobile] .sp-header.is-tabs-only {
+  justify-content: center;
 }

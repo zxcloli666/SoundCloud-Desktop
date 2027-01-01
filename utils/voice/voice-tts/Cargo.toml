@@ -10,8 +10,10 @@ static = ["sherpa-onnx/static"]
 shared = ["sherpa-onnx/shared"]
 
 [dependencies]
-sherpa-onnx = { version = "=2.0.1", default-features = false }
 voice-g2p = { path = "../voice-g2p" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+sherpa-onnx = { version = "=2.0.1", default-features = false }
 
 [dev-dependencies]
 hound = "3"

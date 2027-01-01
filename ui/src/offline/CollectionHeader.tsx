@@ -34,6 +34,7 @@ export const CollectionHeader = memo(function CollectionHeader() {
         type="button"
         onClick={() => void rpc('ui.offline_open_collection', { scope: undefined }).catch(() => {})}
         aria-label={t('back')}
+        data-ui="back"
         className="off-chead__back"
       >
         <ChevronLeftIcon size={18} />

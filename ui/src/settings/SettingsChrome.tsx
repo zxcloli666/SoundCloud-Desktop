@@ -1,7 +1,7 @@
 import { memo, type ReactNode } from 'react';
 import { useSlice } from '../core';
 import { useT } from '../i18n';
-import { SearchIcon } from '../ui';
+import { ChevronLeftIcon, ChevronRightIcon, SearchIcon } from '../ui';
 import type { SettingsCategory, SettingsCategoryId, SettingsPageSpec } from './registry';
 
 export const SettingsNav = memo(function SettingsNav({
@@ -47,6 +47,79 @@ export const SettingsNav = memo(function SettingsNav({
         {rare.map(renderItem)}
       </nav>
     </aside>
+  );
+});
+
+export type MobileSettingsRow = {
+  id: string;
+  label: string;
+  summary?: string;
+  icon: ReactNode;
+};
+
+export const MobileSettingsList = memo(function MobileSettingsList({
+  groups,
+  label,
+  dataUi,
+  onPick,
+}: {
+  groups: MobileSettingsRow[][];
+  label: string;
+  dataUi: string;
+  onPick: (id: string) => void;
+}) {
+  return (
+    <nav data-ui={dataUi} className="set-mobile-menu" aria-label={label}>
+      {groups
+        .filter((rows) => rows.length > 0)
+        .map((rows, index) => (
+          <div key={index} className="set-mobile-group">
+            {rows.map((row) => (
+              <button
+                key={row.id}
+                type="button"
+                data-ui="settings-nav-item"
+                data-settings-id={row.id}
+                className="set-mobile-item"
+                onClick={() => onPick(row.id)}
+              >
+                <span className="set-mobile-item__icon">{row.icon}</span>
+                <span className="set-mobile-item__text">
+                  <span className="set-mobile-item__label">{row.label}</span>
+                  {row.summary && <span className="set-mobile-item__sum">{row.summary}</span>}
+                </span>
+                <span className="set-mobile-item__chev" aria-hidden="true">
+                  <ChevronRightIcon size={16} />
+                </span>
+              </button>
+            ))}
+          </div>
+        ))}
+    </nav>
+  );
+});
+
+export const MobileSettingsBar = memo(function MobileSettingsBar({
+  title,
+  onBack,
+}: {
+  title: string;
+  onBack: () => void;
+}) {
+  const t = useT();
+  return (
+    <header className="set-mobile-bar">
+      <button
+        type="button"
+        data-ui="settings-mobile-back"
+        className="set-mobile-back"
+        aria-label={t('back')}
+        onClick={onBack}
+      >
+        <ChevronLeftIcon size={20} />
+      </button>
+      <h1 className="set-mobile-bar__title">{title}</h1>
+    </header>
   );
 });
 

@@ -75,7 +75,6 @@ pub use crate::slices::{
     LOOK_KEY, NOTICE_EVENT, TRIAL_KEY,
 };
 
-pub const DEFAULT_TRIAL_SECS: u32 = 20;
 const DEFAULT_STARTUP_IDLE: Duration = Duration::from_secs(20);
 const DEFAULT_CHECK_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 const DEFAULT_CHECK_JITTER: Duration = Duration::from_secs(30 * 60);
@@ -88,7 +87,6 @@ pub struct ThemesConfig {
     pub startup_idle: Duration,
     pub check_interval: Duration,
     pub check_jitter: Duration,
-    pub trial_secs: u32,
     pub sentinel_settle: Duration,
     pub background_sync: bool,
     pub dev_theme_dir: Option<PathBuf>,
@@ -102,7 +100,6 @@ impl ThemesConfig {
             startup_idle: DEFAULT_STARTUP_IDLE,
             check_interval: DEFAULT_CHECK_INTERVAL,
             check_jitter: DEFAULT_CHECK_JITTER,
-            trial_secs: DEFAULT_TRIAL_SECS,
             sentinel_settle: DEFAULT_SENTINEL_SETTLE,
             background_sync: true,
             dev_theme_dir: None,
@@ -121,11 +118,6 @@ impl ThemesConfig {
 
     pub fn with_background_sync(mut self, enabled: bool) -> Self {
         self.background_sync = enabled;
-        self
-    }
-
-    pub fn with_trial_secs(mut self, secs: u32) -> Self {
-        self.trial_secs = secs;
         self
     }
 
@@ -182,7 +174,6 @@ pub fn register(
             settings,
             desktop,
             instance: instance.clone(),
-            trial_secs: config.trial_secs,
             sentinel_settle: config.sentinel_settle,
         },
     )?;

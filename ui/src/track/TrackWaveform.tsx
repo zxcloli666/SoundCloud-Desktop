@@ -28,8 +28,12 @@ const MomentMarks = memo(function MomentMarks({
     const timers = new Map<number, number>();
     const tick = () => {
       const clock = store.get('player.clock') as PlayerClock | undefined;
+      if (!clock?.playing) {
+        lastPos = -1;
+        return;
+      }
       const pos = extrapolatePosition(clock, 0);
-      if (clock?.playing && lastPos >= 0) {
+      if (lastPos >= 0) {
         const prevRatio = lastPos / durationSec;
         const nextRatio = pos / durationSec;
         const step = nextRatio - prevRatio;
@@ -122,8 +126,12 @@ const WaveVoices = memo(function WaveVoices({
     const durSec = durationMs / 1000;
     const tick = () => {
       const clock = store.get('player.clock') as PlayerClock | undefined;
+      if (!clock?.playing) {
+        lastPos = -1;
+        return;
+      }
       const pos = extrapolatePosition(clock, 0);
-      if (clock?.playing && lastPos >= 0) {
+      if (lastPos >= 0) {
         const prevRatio = lastPos / durSec;
         const nextRatio = pos / durSec;
         const delta = nextRatio - prevRatio;

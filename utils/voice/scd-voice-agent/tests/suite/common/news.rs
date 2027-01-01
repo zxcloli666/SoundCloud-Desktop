@@ -155,9 +155,12 @@ impl NewsRig {
 
 pub fn sample_index() -> serde_json::Value {
     let now = chrono::Utc::now();
+    let stamp = |days_ago: i64| {
+        (now - chrono::Duration::days(days_ago)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true)
+    };
     json!({
         "schema": 1,
-        "generated": (now - chrono::Duration::days(0)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        "generated": stamp(0),
         "rev": REV,
         "items": [
             {
@@ -165,7 +168,7 @@ pub fn sample_index() -> serde_json::Value {
                 "rev": REV,
                 "hash": HASH_OLD,
                 "kind": "chat",
-                "publishedAt": (now - chrono::Duration::days(4)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+                "publishedAt": stamp(4),
                 "priority": 0,
                 "style": { "accent": "sky", "tone": "info" },
                 "text": {
@@ -180,7 +183,7 @@ pub fn sample_index() -> serde_json::Value {
                 "rev": REV,
                 "hash": HASH_NEW,
                 "kind": "chat",
-                "publishedAt": (now - chrono::Duration::days(1)).to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+                "publishedAt": stamp(1),
                 "priority": 0,
                 "style": { "accent": "violet", "tone": "feature" },
                 "text": {

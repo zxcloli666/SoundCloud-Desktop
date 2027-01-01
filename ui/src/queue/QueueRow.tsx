@@ -8,6 +8,7 @@ import { openTrackMenu } from '../menu';
 import { navigate } from '../router';
 import {
   CloseIcon,
+  DownloadedMark,
   formatTime,
   GripIcon,
   imageProxyUrl,
@@ -222,6 +223,7 @@ export const QueueRow = memo(function QueueRow({
             ))}
         </span>
 
+        <DownloadedMark urn={urn} className="q-row__dl" />
         <TrackRating rating={rating} hasVideo={hasVideo} />
 
         <span className="q-row__tail">

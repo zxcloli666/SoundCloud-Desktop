@@ -1,5 +1,5 @@
 import { memo, type ReactNode, type RefObject, Suspense, useEffect, useState } from 'react';
-import { useSlice } from '../core';
+import { useCapabilities, useSlice } from '../core';
 import { observeScroll } from '../core/scrollFrame';
 import { useT } from '../i18n';
 import { navigate, type RouteMatch, startupPath, useRoute } from '../router';
@@ -105,12 +105,17 @@ function renderPage(route: Exclude<RouteMatch, { kind: 'index' }>): ReactNode {
 
 export const PageOutlet = memo(function PageOutlet() {
   const route = useRoute();
+  const caps = useCapabilities();
   const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? true);
   const offlineBypass = useSlice('api.hosts', (h) => h?.offline_bypass ?? false);
   const startup = useSlice('settings.desktop', (s) => s?.startup_page);
   const savedRoute = useSlice('ui.route', (r) => (r === undefined ? undefined : r.pathname));
 
   useEffect(() => {
+    if (route.kind === 'star' && !caps.payments) {
+      navigate('/home', true);
+      return;
+    }
     if (!loggedIn && offlineBypass) {
       if (route.kind !== 'offline' && route.kind !== 'settings') {
         navigate('/offline', true);
@@ -122,8 +127,9 @@ export const PageOutlet = memo(function PageOutlet() {
       const target = savedRoute && savedRoute !== '/' ? savedRoute : startupPath(startup);
       navigate(target, true);
     }
-  }, [loggedIn, offlineBypass, route.kind, savedRoute, startup]);
+  }, [loggedIn, offlineBypass, route.kind, savedRoute, startup, caps.payments]);
 
+  if (route.kind === 'star' && !caps.payments) return null;
   if (!loggedIn && !offlineBypass) return null;
 
   if (!loggedIn && offlineBypass && route.kind !== 'offline' && route.kind !== 'settings') {

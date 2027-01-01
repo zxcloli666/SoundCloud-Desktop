@@ -122,5 +122,7 @@ export const offlineDe = {
   offErrorLoad: 'Offline-Bibliothek konnte nicht geladen werden',
   offErrorClearCache: 'Cache konnte nicht geleert werden',
   offNetCheck: 'Netz prüfen',
+  offDownloadedTitle: 'Heruntergeladen',
+  offDownloadedEmpty: 'Noch keine heruntergeladenen Titel.',
   offExportCached: 'Cache exportieren',
 };

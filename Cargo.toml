@@ -1,5 +1,5 @@
 [workspace]
-members = ["utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-boot", "utils/scd-call", "utils/scd-chat", "utils/scd-diag", "utils/scd-dialogs", "utils/scd-discord", "utils/scd-first-run", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-lyrics-align", "utils/scd-media-keys", "utils/scd-miniplayer", "utils/scd-mobile-sync", "utils/scd-native-ui", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-obs", "utils/scd-opener", "utils/scd-paint", "utils/scd-recognize", "utils/scd-settings", "utils/scd-storage", "utils/scd-surface", "utils/scd-transcode", "utils/scd-tray", "utils/scd-updater", "utils/scd-wallpaper", "utils/scd-themes", "utils/voice/scd-voice-agent", "installer/package", "installer/windows", "host", "shell/native"]
+members = ["utils/scd-android-secret", "utils/scd-app-icon", "utils/scd-autostart", "utils/scd-badge", "utils/scd-boot", "utils/scd-call", "utils/scd-chat", "utils/scd-diag", "utils/scd-dialogs", "utils/scd-discord", "utils/scd-first-run", "utils/scd-hotkeys", "utils/scd-http", "utils/scd-instance", "utils/scd-keychain", "utils/scd-lyrics-align", "utils/scd-media-keys", "utils/scd-miniplayer", "utils/scd-mobile-sync", "utils/scd-native-ui", "utils/scd-netprobe", "utils/scd-notify", "utils/scd-obs", "utils/scd-opener", "utils/scd-paint", "utils/scd-recognize", "utils/scd-settings", "utils/scd-storage", "utils/scd-surface", "utils/scd-transcode", "utils/scd-tray", "utils/scd-updater", "utils/scd-wallpaper", "utils/scd-themes", "utils/voice/scd-voice-agent", "vendor/sc-auth", "installer/package", "installer/windows", "host", "shell/native", "shell/android"]
 exclude = [
     "utils/call",
     "utils/decrypt",
@@ -55,6 +55,13 @@ sc-store = { git = "https://github.com/zxcloli666/SoundCloud-Core", branch = "ma
 [profile.release]
 lto = "thin"
 panic = "unwind"
+
+# Fast Android development builds: no LTO link across the full host graph, so
+# rebuilding after a UI/`ui/dist` change takes minutes instead of ~20 minutes.
+[profile.android-dev]
+inherits = "release"
+lto = false
+opt-level = 2
 
 [profile.dev.package.signalsmith-stretch]
 opt-level = 3
@@ -127,3 +134,7 @@ opt-level = 3
 
 [profile.dev.package.blake2]
 opt-level = 3
+
+[patch."https://github.com/zxcloli666/SoundCloud-Core"]
+sc-audio = { path = "vendor/sc-audio" }
+sc-auth = { path = "vendor/sc-auth" }

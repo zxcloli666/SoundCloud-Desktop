@@ -72,6 +72,7 @@ test('player_seek_style lives in LookCards and no unexpected Cyrillic remains ou
     'settings/appearance/FontCard.tsx',
     'recap/RecapStates.tsx',
     'star/tags-shop/format.ts',
+    'i18n/mobileText.ts',
   ]);
   const codeFiles = [...walk(SRC, '.ts'), ...walk(SRC, '.tsx')];
   for (const file of codeFiles) {

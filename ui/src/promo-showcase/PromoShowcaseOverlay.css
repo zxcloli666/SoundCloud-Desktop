@@ -15,6 +15,10 @@
   bottom: 20px;
 }
 
+html[data-mobile] .ps-overlay[data-dock-hidden="1"] {
+  bottom: calc(var(--mobile-tabbar-height, 56px) + 26px);
+}
+
 .ps-overlay .ps-banner {
   pointer-events: auto;
   box-shadow:

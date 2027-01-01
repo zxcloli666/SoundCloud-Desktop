@@ -1,5 +1,5 @@
 import { memo, useRef, useState } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { SyncActionKind, SyncPhase } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
@@ -82,10 +82,11 @@ export const SyncBreakdownPills = memo(function SyncBreakdownPills({
 
 function SyncDetailsPopover({ copy, onClose }: { copy: SyncCopy; onClose: () => void }) {
   const t = useT();
+  const caps = useCapabilities();
   const mobileCanStart = useSlice('desktop.mobile_sync', (s) =>
     Boolean(s?.can_start || s?.phase === 'needs_consent'),
   );
-  const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
+  const canStartMobileSync = caps.mobile_sync && mobileCanStart && copy.state !== 'relogin';
 
   return (
     <div className="sync-pop">

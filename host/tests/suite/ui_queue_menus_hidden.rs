@@ -27,6 +27,20 @@ async fn context_menu_surfaces_and_playlist_menu() {
         )
         .await;
     fixture.rpc(&cookie, "player.pause", json!(null)).await;
+    wait_slice(
+        &fixture,
+        "queue track 1 published",
+        "track:soundcloud:tracks:1",
+        |v| v["title"] == "Nightcall",
+    )
+    .await;
+    wait_slice(
+        &fixture,
+        "queue track 2 published",
+        "track:soundcloud:tracks:2",
+        |v| v["title"] == "Acid Rain",
+    )
+    .await;
 
     fixture
         .rpc(

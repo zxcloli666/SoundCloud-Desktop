@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { APP_LINKS, rpc } from '../core';
+import { APP_LINKS, rpc, useCapabilities } from '../core';
 import type { DiagReportResult, DiagTrigger } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { CheckIcon, FolderIcon, LifeBuoyIcon, MessageCircleIcon, RefreshIcon } from '../ui';
@@ -16,6 +16,7 @@ export const ReportButton = memo(function ReportButton({
   discordAfter?: boolean;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const [phase, setPhase] = useState<Phase>({ name: 'idle' });
   const btnClass = primary ? 'hs-btn-primary' : 'hs-btn-sec';
 
@@ -56,14 +57,16 @@ export const ReportButton = memo(function ReportButton({
     return (
       <div className="nc-report-box">
         <code className="nc-report-file">{file}</code>
-        <button
-          type="button"
-          onClick={() => void rpc('diag.reveal_report').catch(() => {})}
-          className={btnClass}
-        >
-          <FolderIcon size={14} />
-          {t('dgReveal')}
-        </button>
+        {caps.file_reveal && (
+          <button
+            type="button"
+            onClick={() => void rpc('diag.reveal_report').catch(() => {})}
+            className={btnClass}
+          >
+            <FolderIcon size={14} />
+            {t('dgReveal')}
+          </button>
+        )}
         <p className="nc-report-note">{t('dgAttach')}</p>
       </div>
     );

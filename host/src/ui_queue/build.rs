@@ -35,6 +35,19 @@ pub(crate) fn build_head(store: &Store, player: &Player, starting_wave: bool) ->
         (Some(QueueContextKind::Album), Some(id)) => read_album_title(store, id),
         _ => None,
     };
+    let cover_at = |index: usize| {
+        let urn = raw.tracks.get(index)?;
+        let track = tracks.get(index).map(Arc::as_ref);
+        row_meta(store, urn, track).cover_raw
+    };
+    let prev_cover_raw = raw
+        .index
+        .and_then(|index| index.checked_sub(1))
+        .and_then(cover_at);
+    let next_cover_raw = raw
+        .index
+        .and_then(|index| index.checked_add(1))
+        .and_then(cover_at);
 
     QueueHeadView {
         empty,
@@ -45,6 +58,8 @@ pub(crate) fn build_head(store: &Store, player: &Player, starting_wave: bool) ->
         starting_wave,
         context_kind: raw.context_kind,
         playlist_title,
+        prev_cover_raw,
+        next_cover_raw,
     }
 }
 
@@ -133,13 +148,14 @@ pub(crate) fn build_list(store: &Store, player: &Player, played_open: bool) -> Q
             for idx in 0..played {
                 out.push_track(idx, QueueRowTone::Played, false);
             }
-            if let Some(cur) = raw.index
-                && cur < raw.tracks.len()
-                && !raw.detached
-            {
-                out.push_track(cur, QueueRowTone::Now, false);
-            }
         }
+    }
+
+    if let Some(cur) = raw.index
+        && cur < raw.tracks.len()
+        && !raw.detached
+    {
+        out.push_track(cur, QueueRowTone::Now, false);
     }
 
     let start = upcoming_start(&raw);

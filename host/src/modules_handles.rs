@@ -5,6 +5,7 @@ use sc_app_icon::AppIcon;
 use sc_diag_app::DiagHandle;
 use sc_net::HealthHandle;
 use scd_app_icon::SystemDriver;
+use scd_autostart::AutostartHandle;
 use scd_badge::BadgeHandle;
 use scd_boot::BootHandle;
 use scd_call::CallHandle;
@@ -29,27 +30,28 @@ use crate::miniplayer::MiniPlayerHandle;
 pub struct Handles {
     pub health: Option<HealthHandle>,
     pub diag: DiagHandle,
+    pub autostart: Option<AutostartHandle>,
     pub app_icon: AppIcon,
     pub window_icon: Option<Arc<SystemDriver>>,
     pub badge: BadgeHandle,
     pub boot: BootHandle,
-    pub call: CallHandle,
-    pub discord: DiscordHandle,
+    pub call: Option<CallHandle>,
+    pub discord: Option<DiscordHandle>,
     pub instance: InstanceHandle,
     pub dock: DockHandle,
     pub title: watch::Receiver<String>,
-    pub hotkeys: HotkeysHandle,
+    pub hotkeys: Option<HotkeysHandle>,
     pub lyrics_align: LyricsAlignHandle,
     pub media_keys: MediaKeysHandle,
-    pub miniplayer: MiniPlayerHandle,
-    pub(crate) mobile_sync: crate::mobile_sync::Registered,
+    pub miniplayer: Option<MiniPlayerHandle>,
+    pub(crate) mobile_sync: Option<crate::mobile_sync::Registered>,
     pub notify: NotifyHandle,
-    pub obs: ObsHandle,
+    pub obs: Option<ObsHandle>,
     pub themes: ThemesHandle,
     pub tasks: Vec<AbortHandle>,
     pub started_hidden: Arc<AtomicBool>,
-    pub tray: TrayHandle,
-    pub updater: UpdaterHandle,
-    pub voice: VoiceHandle,
-    pub wallpaper: WallpaperHandle,
+    pub tray: Option<TrayHandle>,
+    pub updater: Option<UpdaterHandle>,
+    pub voice: Option<VoiceHandle>,
+    pub wallpaper: Option<WallpaperHandle>,
 }

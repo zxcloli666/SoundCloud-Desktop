@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useMobileUi, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { modelErrorKey, sameAlignModel } from '../../lyrics/lyricsSyncError';
 import {
@@ -220,6 +220,9 @@ const LocalModelRow = memo(function LocalModelRow() {
 });
 
 export const LyricsLocalRows = memo(function LyricsLocalRows() {
+  const caps = useCapabilities();
+  const mobile = useMobileUi();
+  if (!caps.lyrics_align || mobile) return null;
   return (
     <>
       <AutoSyncRow />

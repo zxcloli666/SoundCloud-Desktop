@@ -15,6 +15,7 @@ use scd_themes::ThemesHandle;
 use scd_wallpaper::WallpaperHandle;
 use tokio::task::AbortHandle;
 
+use crate::capabilities::Capabilities;
 use crate::ui_collection::helpers::set_if_changed;
 use crate::ui_gate::{Batch, run_projection};
 
@@ -47,11 +48,13 @@ pub(crate) fn on_appearance_open(app: &App) {
     if !app.drawing() {
         return;
     }
-    let wallpaper = app.state::<WallpaperHandle>().clone();
+    if app.state::<Capabilities>().wallpaper {
+        let wallpaper = app.state::<WallpaperHandle>().clone();
+        app.runtime().spawn(async move {
+            let _ = wallpaper.probe_desktop().await;
+        });
+    }
     let themes = app.state::<ThemesHandle>().clone();
-    app.runtime().spawn(async move {
-        let _ = wallpaper.probe_desktop().await;
-    });
     if themes.is_catalog_stale(THEMES_STALE_MS) {
         app.runtime().spawn(async move {
             let _ = themes.refresh(false).await;
@@ -64,7 +67,7 @@ pub struct AppearanceSlices {
     layouts: Slice<LayoutsView>,
     layout_menu: Slice<LayoutMenuView>,
     actions: Slice<AppearanceActionsView>,
-    wallpaper_search: Slice<AppearanceWallpaperSearchView>,
+    wallpaper_search: Option<Slice<AppearanceWallpaperSearchView>>,
 }
 
 #[derive(Default)]
@@ -84,8 +87,9 @@ pub(crate) struct AppearanceController {
 
 impl AppearanceController {
     fn attach(&self, slices: AppearanceSlices) {
-        self.wallpaper_search
-            .attach(slices.wallpaper_search.clone());
+        if let Some(slice) = slices.wallpaper_search.clone() {
+            self.wallpaper_search.attach(slice);
+        }
         self.inner
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
@@ -220,16 +224,21 @@ fn apply_custom_font_name(app: &App, clean: String) {
 }
 
 pub(crate) fn register(app: &mut Builder) -> AppearanceSlices {
+    let caps = *app
+        .state::<Capabilities>()
+        .unwrap_or(&Capabilities::desktop());
     let _meta = app.slice(UI_APPEARANCE_META_KEY, build_meta());
     let slices = AppearanceSlices {
         themes: app.slice(UI_APPEARANCE_THEMES_KEY, AppearanceThemesView::default()),
         layouts: app.slice(UI_LAYOUTS_KEY, build_layouts_view(app.store())),
         layout_menu: app.slice(UI_LAYOUT_MENU_KEY, LayoutMenuView::default()),
         actions: app.slice(UI_APPEARANCE_ACTIONS_KEY, AppearanceActionsView::default()),
-        wallpaper_search: app.slice(
-            UI_APPEARANCE_WALLPAPER_SEARCH_KEY,
-            AppearanceWallpaperSearchView::default(),
-        ),
+        wallpaper_search: caps.wallpaper.then(|| {
+            app.slice(
+                UI_APPEARANCE_WALLPAPER_SEARCH_KEY,
+                AppearanceWallpaperSearchView::default(),
+            )
+        }),
     };
     app.provide(AppearanceController::default());
     actions::register_methods(app);
@@ -237,13 +246,19 @@ pub(crate) fn register(app: &mut Builder) -> AppearanceSlices {
 }
 
 pub(crate) fn bind(app: &App, slices: AppearanceSlices) -> AbortHandle {
+    let caps = *app.state::<Capabilities>();
     let app_bg = app.clone();
     let controller = app.state::<AppearanceController>().clone();
+    let has_wallpaper_search = slices.wallpaper_search.is_some();
     controller.attach(slices);
     controller.publish_themes(&app_bg);
-    controller.publish_layouts(&app_bg);
-    controller.publish_layout_menu(&app_bg);
-    controller.wallpaper_search.publish(&app_bg);
+    if caps.desktop_layout {
+        controller.publish_layouts(&app_bg);
+        controller.publish_layout_menu(&app_bg);
+    }
+    if has_wallpaper_search {
+        controller.wallpaper_search.publish(&app_bg);
+    }
     let drawing = app.watch_drawing();
 
     app.runtime()
@@ -251,11 +266,11 @@ pub(crate) fn bind(app: &App, slices: AppearanceSlices) -> AbortHandle {
             let store = app_bg.store().clone();
             run_projection(store, drawing, move |batch| {
                 let (themes_hit, layouts_hit, wp_search_hit) = match &batch {
-                    Batch::All => (true, true, true),
+                    Batch::All => (true, caps.desktop_layout, caps.wallpaper),
                     Batch::Keys(keys) => (
                         keys.iter().any(|k| is_theme_key(k)),
-                        keys.iter().any(|k| is_layout_key(k)),
-                        keys.iter().any(|k| is_wallpaper_search_key(k)),
+                        caps.desktop_layout && keys.iter().any(|k| is_layout_key(k)),
+                        caps.wallpaper && keys.iter().any(|k| is_wallpaper_search_key(k)),
                     ),
                 };
                 if themes_hit {

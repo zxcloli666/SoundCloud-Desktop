@@ -33,6 +33,7 @@ export function Header({
             size="md"
             aria-label={backLabel ?? 'Back'}
             icon={<ChevronLeftIcon size={16} />}
+            data-ui="back"
             onClick={onBack}
           />
         )}

@@ -1,6 +1,7 @@
 import type { LibraryMessages } from './en';
 
 export const libraryZh: LibraryMessages = {
+  libLikesMinutes: '{likes} 个喜欢 · 约 {minutes} 分钟',
   libGreetNight: '夜深了，{name}',
   libGreetMorning: '早上好，{name}',
   libGreetDay: '下午好，{name}',

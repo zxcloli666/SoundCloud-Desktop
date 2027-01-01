@@ -29,7 +29,7 @@ impl ThemesManager {
             let state = self.state.lock().unwrap_or_else(PoisonError::into_inner);
             state.trial.is_some() || active_theme(&persisted, &self.app_version).is_some()
         };
-        self.cancel_trial_task();
+        self.clear_trial();
         self.cancel_settle_task();
         self.desktop.set_custom_css_enabled(false);
         self.doc.update(|data| data.enabled = false);

@@ -13,13 +13,15 @@ use super::types::{
     VoiceSearchArgs,
 };
 
-pub(crate) fn register_methods(app: &mut Builder) {
+pub(crate) fn register_methods(app: &mut Builder, voice_enabled: bool) {
     app.method("ui.set_route", set_route)
-        .method("ui.set_settings_section", set_settings_section)
-        .method("ui.voice_toggle_mic", toggle_mic)
-        .method("ui.voice_fix_error", fix_error)
-        .method("ui.voice_search", voice_search);
-    register_settings_methods(app);
+        .method("ui.set_settings_section", set_settings_section);
+    if voice_enabled {
+        app.method("ui.voice_toggle_mic", toggle_mic)
+            .method("ui.voice_fix_error", fix_error)
+            .method("ui.voice_search", voice_search);
+        register_settings_methods(app);
+    }
 }
 
 async fn set_route(app: App, args: UiRouteArgs) -> Result<UiRoute, RpcError> {

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import type { CacheClearKind } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import {
@@ -12,6 +12,7 @@ import {
   TrashIcon,
   useFormatBytes,
 } from '../../ui';
+import { DesktopOnly } from '../DesktopOnly';
 import {
   SettingsBlock,
   SettingsButton,
@@ -225,10 +226,11 @@ const CacheCard = memo(function CacheCard() {
 });
 
 export const StorageTab = memo(function StorageTab() {
+  const caps = useCapabilities();
   return (
     <>
       <CacheCard />
-      <StorageLocationCard />
+      <DesktopOnly>{caps.desktop_layout && <StorageLocationCard />}</DesktopOnly>
       <SoundForgeCard />
     </>
   );

@@ -158,7 +158,7 @@ async fn hash_mismatch_is_rejected_and_leaves_no_file() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn try_countdown_and_revert_on_seam_clock() {
+async fn try_stays_active_until_keep_or_revert() {
     let server = CatalogServer::start().await;
     let hash1 = sha256_hex(b"trial-v1");
     server.put(&format!("{REV1}/themes/midnight/theme.css"), CSS_V1);
@@ -176,27 +176,20 @@ async fn try_countdown_and_revert_on_seam_clock() {
     env.themes.refresh(true).await.unwrap();
     env.themes.start_trial("midnight").await.unwrap();
 
-    assert_eq!(
-        env.themes.trial().active.as_ref().unwrap().remaining_secs,
-        20
-    );
+    assert!(env.themes.trial().active.is_some());
     assert!(env.themes.active().trying);
     assert_eq!(env.themes.active().id.as_deref(), Some("midnight"));
 
-    for expected in (1..20).rev() {
-        env.clock.advance(Duration::from_secs(1));
-        env.wait_for(|| {
-            env.themes
-                .trial()
-                .active
-                .as_ref()
-                .is_some_and(|t| t.remaining_secs == expected)
-        })
-        .await;
-    }
+    env.clock.advance(Duration::from_secs(600));
+    tokio::task::yield_now().await;
+    assert!(
+        env.themes.trial().active.is_some(),
+        "trial must not expire on its own"
+    );
+    assert!(env.themes.active().trying);
 
-    env.clock.advance(Duration::from_secs(1));
-    env.wait_for(|| env.themes.trial().active.is_none()).await;
+    env.themes.revert_trial();
+    assert!(env.themes.trial().active.is_none());
     assert_eq!(env.themes.active().id, None);
     assert!(env.themes.installed().items.is_empty());
 

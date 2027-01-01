@@ -19,9 +19,9 @@ use crate::patch::{
 use crate::perf_probe::{PerfProbeInput, PerfProbeOutcome, PerfProbePlan};
 use crate::secret::{WALLHAVEN_API_KEY, apply_wallhaven_key};
 use crate::types::DesktopSettings;
-use crate::{pins, theme};
+use crate::{DesktopSettingsFeatures, pins, theme};
 
-pub(crate) fn register_methods(app: &mut Builder) {
+pub(crate) fn register_methods_with_features(app: &mut Builder, features: DesktopSettingsFeatures) {
     app.method("settings.desktop_patch", patch)
         .method("settings.desktop_reset", reset)
         .method("settings.desktop_set_accent_color", set_accent_color)
@@ -30,43 +30,47 @@ pub(crate) fn register_methods(app: &mut Builder) {
         .method("settings.desktop_set_perf_mode", set_perf_mode)
         .method("settings.desktop_perf_probe_plan", perf_probe_plan)
         .method("settings.desktop_report_perf_probe", report_perf_probe)
-        .method("settings.desktop_reset_theme", reset_theme)
-        .method("settings.desktop_toggle_sidebar", toggle_sidebar)
-        .method("settings.desktop_set_track_column", set_track_column)
-        .method("settings.desktop_pin_playlist", pin_playlist)
-        .method("settings.desktop_unpin_playlist", unpin_playlist)
-        .method(
-            "settings.desktop_rename_pinned_playlist",
-            rename_pinned_playlist,
-        )
-        .method(
-            "settings.desktop_reorder_pinned_playlists",
-            reorder_pinned_playlists,
-        )
-        .method("settings.desktop_pin_artist", pin_artist)
-        .method("settings.desktop_unpin_artist", unpin_artist)
-        .method(
-            "settings.desktop_refresh_pinned_artist",
-            refresh_pinned_artist,
-        )
-        .method(
-            "settings.desktop_reorder_pinned_artists",
-            reorder_pinned_artists,
-        )
-        .method("settings.desktop_set_global_hotkey", set_global_hotkey)
-        .method(
-            "settings.desktop_reset_global_hotkeys",
-            reset_global_hotkeys,
-        )
-        .method("settings.desktop_set_layout", set_layout)
-        .method("settings.desktop_reset_layout", reset_layout)
-        .method("settings.desktop_step_scale", step_scale)
-        .method("settings.desktop_folder_create", folder_create)
-        .method("settings.desktop_folder_rename", folder_rename)
-        .method("settings.desktop_folder_delete", folder_delete)
-        .method("settings.desktop_folder_assign", folder_assign)
-        .method("settings.desktop_folder_reorder", folder_reorder)
-        .method("settings.desktop_folder_toggle", folder_toggle);
+        .method("settings.desktop_reset_theme", reset_theme);
+    if features.desktop_layout {
+        app.method("settings.desktop_toggle_sidebar", toggle_sidebar)
+            .method("settings.desktop_set_track_column", set_track_column)
+            .method("settings.desktop_pin_playlist", pin_playlist)
+            .method("settings.desktop_unpin_playlist", unpin_playlist)
+            .method(
+                "settings.desktop_rename_pinned_playlist",
+                rename_pinned_playlist,
+            )
+            .method(
+                "settings.desktop_reorder_pinned_playlists",
+                reorder_pinned_playlists,
+            )
+            .method("settings.desktop_pin_artist", pin_artist)
+            .method("settings.desktop_unpin_artist", unpin_artist)
+            .method(
+                "settings.desktop_refresh_pinned_artist",
+                refresh_pinned_artist,
+            )
+            .method(
+                "settings.desktop_reorder_pinned_artists",
+                reorder_pinned_artists,
+            )
+            .method("settings.desktop_set_layout", set_layout)
+            .method("settings.desktop_reset_layout", reset_layout)
+            .method("settings.desktop_step_scale", step_scale)
+            .method("settings.desktop_folder_create", folder_create)
+            .method("settings.desktop_folder_rename", folder_rename)
+            .method("settings.desktop_folder_delete", folder_delete)
+            .method("settings.desktop_folder_assign", folder_assign)
+            .method("settings.desktop_folder_reorder", folder_reorder)
+            .method("settings.desktop_folder_toggle", folder_toggle);
+    }
+    if features.hotkeys {
+        app.method("settings.desktop_set_global_hotkey", set_global_hotkey)
+            .method(
+                "settings.desktop_reset_global_hotkeys",
+                reset_global_hotkeys,
+            );
+    }
 }
 
 fn bad_args(message: String) -> RpcError {

@@ -19,7 +19,7 @@ pub struct Follow {
     pub chat: Chat,
     pub dock: DockHandle,
     pub desktop: DesktopSettingsHandle,
-    pub tray: TrayHandle,
+    pub tray: Option<TrayHandle>,
     pub title: Arc<watch::Sender<String>>,
 }
 
@@ -39,7 +39,9 @@ pub fn follow(app: &Builder, follow: Follow) -> AbortHandle {
                     count: badge.count,
                     mention: badge.mention,
                 };
-                follow.tray.set_unread(state.has_unread());
+                if let Some(tray) = &follow.tray {
+                    tray.set_unread(state.has_unread());
+                }
                 follow.title.send_if_modified(|title| {
                     let next = state.title(BASE_TITLE);
                     let changed = *title != next;

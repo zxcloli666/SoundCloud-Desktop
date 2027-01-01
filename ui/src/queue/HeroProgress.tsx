@@ -18,12 +18,22 @@ export const HeroProgress = memo(function HeroProgress({ thin = false }: { thin?
   const dragRef = useRef<number | null>(null);
 
   useEffect(() => {
+    let lastNow = '';
+    let lastTotal = '';
     const paint = () => {
       const at = dragRef.current ?? extrapolatePosition(clockRef.current, durationSec);
       const ratio = durationSec > 0 ? Math.min(1, Math.max(0, at / durationSec)) : 0;
       if (fillRef.current) fillRef.current.style.transform = `scaleX(${ratio})`;
-      if (nowRef.current) nowRef.current.textContent = formatTime(at);
-      if (totalRef.current) totalRef.current.textContent = formatTime(durationSec);
+      const nowText = formatTime(at);
+      if (nowRef.current && nowText !== lastNow) {
+        lastNow = nowText;
+        nowRef.current.textContent = nowText;
+      }
+      const totalText = formatTime(durationSec);
+      if (totalRef.current && totalText !== lastTotal) {
+        lastTotal = totalText;
+        totalRef.current.textContent = totalText;
+      }
     };
 
     let stopRaf: (() => void) | null = null;

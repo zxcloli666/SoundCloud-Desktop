@@ -8,35 +8,40 @@ pub fn register(app: &mut Builder, api: Api) -> RecapHandle {
     sc_recap::register(app, RecapDeps { api })
 }
 
-pub fn bind(app: &App) -> AbortHandle {
+pub fn bind(app: &App, payments: bool) -> Option<AbortHandle> {
     sc_recap::bind(app);
+    if !payments {
+        return None;
+    }
     let app = app.clone();
     let rt = app.runtime().clone();
-    rt.spawn(async move {
-        let mut last = sync_pay_window(&app);
-        let mut rx = app.store().bus().subscribe();
-        loop {
-            match rx.recv().await {
-                Ok(Change::Slice(slice)) if slice.key.as_ref() == sc_recap::SLICE_KEY => {
-                    let next = read_window_year(&app);
-                    if next != last {
-                        last = next;
-                        app.state::<Pay>().set_recap_window(next);
+    Some(
+        rt.spawn(async move {
+            let mut last = sync_pay_window(&app);
+            let mut rx = app.store().bus().subscribe();
+            loop {
+                match rx.recv().await {
+                    Ok(Change::Slice(slice)) if slice.key.as_ref() == sc_recap::SLICE_KEY => {
+                        let next = read_window_year(&app);
+                        if next != last {
+                            last = next;
+                            app.state::<Pay>().set_recap_window(next);
+                        }
                     }
-                }
-                Ok(_) => {}
-                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
-                    let next = read_window_year(&app);
-                    if next != last {
-                        last = next;
-                        app.state::<Pay>().set_recap_window(next);
+                    Ok(_) => {}
+                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
+                        let next = read_window_year(&app);
+                        if next != last {
+                            last = next;
+                            app.state::<Pay>().set_recap_window(next);
+                        }
                     }
+                    Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
                 }
-                Err(tokio::sync::broadcast::error::RecvError::Closed) => break,
             }
-        }
-    })
-    .abort_handle()
+        })
+        .abort_handle(),
+    )
 }
 
 fn sync_pay_window(app: &App) -> Option<i32> {

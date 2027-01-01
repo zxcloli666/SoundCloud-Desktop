@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { onEvent, rpc, useSlice } from '../core';
+import { isAndroidPlatform, onEvent, rpc, useCapabilities, useSlice } from '../core';
 import type { ChatOpened } from '../core/gen/rpc';
 import { navigate, usePathname } from '../router';
+import { openSettings } from '../settings/openSettings';
 
 export const DOCK_LIST = 'list';
 export const DOCK_ROOM = 'room';
@@ -72,7 +73,7 @@ export function openChatInContext(convId: string, onPage: boolean): void {
     navigate(chatPath(NEWS_ID));
     return;
   }
-  if (onPage) {
+  if (onPage || isAndroidPlatform()) {
     navigate(chatPath(convId));
   } else {
     void rpc('chat.dock_show', { view: convId }).catch(() => {});
@@ -87,7 +88,7 @@ export function useOpenChat(): (convId: string) => void {
 export function useOpenRoomChat(): () => void {
   const onPage = useOnChatsPage();
   return useCallback(() => {
-    if (onPage) {
+    if (onPage || isAndroidPlatform()) {
       navigate(chatPath(DOCK_ROOM));
     } else {
       void rpc('chat.dock_show', { view: DOCK_ROOM }).catch(() => {});
@@ -99,6 +100,10 @@ export function useMoveToDock(): (convId: string) => void {
   const onPage = useOnChatsPage();
   return useCallback(
     (convId: string) => {
+      if (isAndroidPlatform()) {
+        navigate(chatPath(convId));
+        return;
+      }
       void rpc('chat.dock_show', { view: convId }).catch(() => {});
       if (onPage) navigate(lastOutsidePath());
     },
@@ -129,9 +134,10 @@ function matchesDockHotkey(event: KeyboardEvent, hotkey: string): boolean {
 }
 
 export function useDockHotkey(): void {
+  const caps = useCapabilities();
   const hotkey = useSlice('ui.chat_dock', (d) => d?.hotkey ?? '');
   useEffect(() => {
-    if (!hotkey) return;
+    if (!hotkey || !caps.hotkeys) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat) return;
       if (!matchesDockHotkey(event, hotkey)) return;
@@ -142,7 +148,7 @@ export function useDockHotkey(): void {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [hotkey]);
+  }, [hotkey, caps.hotkeys]);
 }
 
 export function useNotifyOpen(): void {
@@ -152,6 +158,8 @@ export function useNotifyOpen(): void {
       const opened = payload as ChatOpened | null;
       if (opened?.conv) {
         openChat(opened.conv);
+      } else if (isAndroidPlatform()) {
+        openSettings('chats');
       } else {
         navigate('/chats');
       }

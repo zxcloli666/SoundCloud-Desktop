@@ -16,9 +16,15 @@ pub struct FfmpegTranscoder {
 
 impl FfmpegTranscoder {
     pub fn new(install_dir: PathBuf) -> Self {
+        let initial = if cfg!(target_os = "android") {
+            // Android builds do not ship or download an external ffmpeg binary.
+            TranscoderState::Unavailable
+        } else {
+            TranscoderState::Preparing
+        };
         Self {
             install_dir,
-            state: watch::Sender::new(TranscoderState::Preparing),
+            state: watch::Sender::new(initial),
             ffmpeg: Mutex::new(None),
         }
     }

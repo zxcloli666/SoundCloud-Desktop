@@ -43,7 +43,7 @@ export function Meter({
     >
       <div
         className={fillClasses}
-        style={indeterminate ? undefined : { width: `${clamped * 100}%` }}
+        style={indeterminate ? undefined : { transform: `scaleX(${clamped})` }}
       />
     </div>
   );

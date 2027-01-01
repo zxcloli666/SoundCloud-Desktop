@@ -1,9 +1,10 @@
 import { memo, useEffect } from 'react';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import type { ImportSyncEntry } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { ImportSourceIcon, ImportSyncStatus } from '../../import';
 import { DownloadIcon, LockIcon, Switch, SyncIcon } from '../../ui';
+import { DesktopOnly } from '../DesktopOnly';
 import { SettingsBlock, SettingsButton, SettingsCard, SettingsRow } from '../primitives';
 import { DiscordCard } from './DiscordCard';
 import { ObsCard } from './ObsCard';
@@ -92,11 +93,14 @@ const ImportSyncCard = memo(function ImportSyncCard() {
 });
 
 export const IntegrationsTab = memo(function IntegrationsTab() {
+  const caps = useCapabilities();
   return (
     <>
-      <DiscordCard />
+      <DesktopOnly>
+        {caps.discord && <DiscordCard />}
+        {caps.obs && <ObsCard />}
+      </DesktopOnly>
       <ScrobbleCard />
-      <ObsCard />
       <ImportCard />
       <ImportSyncCard />
     </>

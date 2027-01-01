@@ -48,6 +48,7 @@ export const settingsAppearanceDe = {
   apUiScaleWheel: 'Mausrad',
   apUiScaleKeysWheel: 'scrollen zum Zoomen',
   apAppIconDock: 'Wenn die App geschlossen ist, zeigt das Dock das Standardsymbol.',
+  apAppIconMobileDesc: 'Startbildschirm-Symbol. Ändert das App-Symbol auf dem Startbildschirm.',
   apMiniPlayerDesc: 'Öffnet über das Tray-Symbol',
   apCoverPreviewIdle: 'Spiel einen Track ab, um seine Farben zu sehen',
   apFontSystem: 'System',
@@ -199,4 +200,10 @@ export const settingsAppearanceDe = {
   apActRoomCount: 'Raum · {count}/{max}',
   apActJoin: 'Beitreten',
   apActListen: 'Hören',
+  stMobileTitle: 'Mobile Oberfläche',
+  stMobileDesc:
+    'Eigener Telefonmodus zum Testen. Desktop-Seitenleiste und Titelleiste werden ausgeblendet.',
+  stMobileToggle: 'Mobilen Modus aktivieren',
+  stMobileToggleDesc:
+    'Untere Navigation unter dem Player, kompakte Kopfzeile und für schmale Bildschirme angepasste Seiten',
 } as const;

@@ -28,22 +28,28 @@ export const PlaylistSetRibbon = memo(function PlaylistSetRibbon() {
     const fill = fillRef.current;
     if (!fill) return;
     if (!isHere || activeBarIdx < 0 || bars.length === 0) {
-      fill.style.width = '0%';
+      fill.style.transform = 'scaleX(0)';
       return;
     }
 
+    let lastRatio = -1;
     const paint = () => {
       const clock = store.get('player.clock') as PlayerClock | undefined;
       const deck = store.get('player.deck') as { duration?: number } | undefined;
       const dur = deck?.duration ?? 0;
       const pos = extrapolatePosition(clock, dur, Date.now());
       const intra = dur > 0 ? Math.max(0, Math.min(1, pos / dur)) : 0;
-      const pct = ((activeBarIdx + intra) / bars.length) * 100;
-      fill.style.width = `${Math.max(0, Math.min(100, pct)).toFixed(2)}%`;
+      const ratio = Math.max(0, Math.min(1, (activeBarIdx + intra) / bars.length));
+      if (ratio !== lastRatio) {
+        lastRatio = ratio;
+        fill.style.transform = `scaleX(${ratio.toFixed(5)})`;
+      }
     };
 
     const unsub = socket.hold('player.clock');
-    const unlisten = store.listen('player.clock', paint);
+    const unlisten = store.listen('player.clock', () => {
+      if (!playing) paint();
+    });
     if (isPageVisible()) paint();
 
     const stopRaf = playing ? startVisibleRaf(paint, { onShow: paint }) : undefined;

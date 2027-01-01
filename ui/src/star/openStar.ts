@@ -1,4 +1,4 @@
-import { rpc } from '../core';
+import { getCapabilities, rpc } from '../core';
 import type { PayIntent } from '../core/gen/rpc';
 import { navigate } from '../router';
 
@@ -12,6 +12,7 @@ export function openStar(opts?: {
   offerId?: string | null;
   tab?: StarTab;
 }) {
+  if (!getCapabilities().payments) return;
   if (opts?.tab === 'style') {
     navigate('/star?tab=style');
     return;

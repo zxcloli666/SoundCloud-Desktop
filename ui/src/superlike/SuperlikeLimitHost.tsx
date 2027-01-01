@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { Language } from '../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../i18n';
 import { openStar } from '../star';
@@ -23,6 +23,7 @@ function bodyKey(lang: Language, count: number): MessageKey {
 
 export const SuperlikeLimitHost = memo(function SuperlikeLimitHost() {
   const t = useT();
+  const caps = useCapabilities();
   const lang = useLang();
   const perf = usePerfGates();
   const view = useSlice('ui.superlike_limit', (v) => v);
@@ -54,19 +55,23 @@ export const SuperlikeLimitHost = memo(function SuperlikeLimitHost() {
           <SuperHeart size={52} />
           <h2 className="sl-limit__title">
             {titleBefore}
-            <button type="button" onClick={onOpenStar} className="sl-limit__star-badge">
-              <StarIcon size={12} filled />
-              <span>{t('star')}</span>
-            </button>
+            {caps.payments && (
+              <button type="button" onClick={onOpenStar} className="sl-limit__star-badge">
+                <StarIcon size={12} filled />
+                <span>{t('star')}</span>
+              </button>
+            )}
             {titleAfter}
           </h2>
           {view.limit > 0 && (
             <p className="sl-limit__body">{t(bodyKey(lang, view.limit), { count: view.limit })}</p>
           )}
-          <button type="button" onClick={onOpenStar} className="sl-limit__cta">
-            <StarIcon size={16} filled />
-            <span>{t('libSuperGetStar')}</span>
-          </button>
+          {caps.payments && (
+            <button type="button" onClick={onOpenStar} className="sl-limit__cta">
+              <StarIcon size={16} filled />
+              <span>{t('libSuperGetStar')}</span>
+            </button>
+          )}
         </div>
 
         <SlotPicker

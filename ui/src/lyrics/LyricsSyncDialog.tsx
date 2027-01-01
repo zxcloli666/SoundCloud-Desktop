@@ -1,5 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useMobileUi, useSlice } from '../core';
 import type { LyricsSyncDialogView } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { Modal, SparklesIcon } from '../ui';
@@ -27,6 +27,9 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
   artist: string | null;
 }) {
   const t = useT();
+  const mobile = useMobileUi();
+  const caps = useCapabilities();
+  const localAlignEnabled = caps.lyrics_align && !mobile;
   const entryState = useSlice(
     `lyrics:${urn}` as `lyrics:${string}`,
     (e) => ({ status: e?.status ?? null, hasWords: e?.has_words ?? false }),
@@ -34,6 +37,12 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
   );
   const startedLineOnlyRef = useRef(entryState.status === 'synced' && !entryState.hasWords);
   const lineOnly = entryState.status === 'synced' && !entryState.hasWords;
+
+  useEffect(() => {
+    if (mobile && lineOnly) {
+      void rpc('ui.lyrics_sync_close').catch(() => {});
+    }
+  }, [mobile, lineOnly]);
 
   useEffect(() => {
     const done = startedLineOnlyRef.current
@@ -50,6 +59,8 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
 
   const subtitle = artist && title ? `${artist} - ${title}` : (title ?? undefined);
 
+  if (mobile && lineOnly) return null;
+
   return (
     <Modal
       open
@@ -62,10 +73,10 @@ const LyricsSyncDialogBody = memo(function LyricsSyncDialogBody({
     >
       <div data-ui="lyrics-sync-dialog" className="ly-sync-dlg">
         <div className="ly-sync-grid">
-          <LyricsSyncLocalCard urn={urn} />
+          {localAlignEnabled && <LyricsSyncLocalCard urn={urn} />}
           <LyricsSyncServerCard urn={urn} />
         </div>
-        <LyricsSyncAutoBar />
+        {localAlignEnabled && <LyricsSyncAutoBar />}
       </div>
     </Modal>
   );

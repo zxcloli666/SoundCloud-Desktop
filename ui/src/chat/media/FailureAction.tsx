@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useCapabilities } from '../../core';
 import type { ChatFailureAction } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { navigate } from '../../router';
@@ -15,7 +16,9 @@ export const FailureAction = memo(function FailureAction({
   compact?: boolean;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   if (!action) return null;
+  if (action === 'star' && !caps.payments) return null;
 
   if (action === 'star') {
     return (

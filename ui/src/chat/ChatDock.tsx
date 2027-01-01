@@ -2,18 +2,12 @@ import { memo, useCallback, useLayoutEffect } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { navigate } from '../router';
-import { BackdropDialogsHost } from './backdrop/BackdropDialogsHost';
 import { ChatGate } from './ChatGate';
-import { ChatToastHost } from './ChatToastHost';
+import { ChatHosts } from './ChatHosts';
 import { ConversationList } from './ConversationList';
-import { DeleteChatDialog } from './DeleteChatDialog';
-import { DeviceAlertHost } from './DeviceAlertHost';
 import { DockResizeHandle } from './DockResizeHandle';
 import { DockTabs } from './DockTabs';
-import { LightboxHost } from './media/Lightbox';
-import { GateNoteHost } from './media/StarPreview';
 import { UploadTray } from './media/UploadTray';
-import { NewChatSheet } from './NewChatSheet';
 import {
   chatPath,
   DOCK_DEFAULT,
@@ -21,17 +15,11 @@ import {
   DOCK_ROOM,
   type DockMode,
   NEWS_ID,
-  useDockHotkey,
   useDockMode,
-  useNotifyOpen,
   useRememberOutsidePath,
   useViewportWidth,
 } from './openChat';
-import { ReportSheet } from './ReportSheet';
-import { SharePickerHost } from './share/SharePickerHost';
-import { UndoToast } from './storage/UndoToast';
 import { ThreadSlot } from './ThreadSlot';
-import { ThreadModalsHost } from './thread/ThreadModalsHost';
 import './chat-shell.css';
 import './chat-dock.css';
 import './chat-list.css';
@@ -142,26 +130,6 @@ const DockPanel = memo(function DockPanel({ mode }: { mode: Exclude<DockMode, 'h
           <DockBody />
         </div>
       </aside>
-    </>
-  );
-});
-
-const ChatHosts = memo(function ChatHosts() {
-  useDockHotkey();
-  useNotifyOpen();
-  return (
-    <>
-      <ChatToastHost />
-      <NewChatSheet />
-      <ReportSheet />
-      <DeleteChatDialog />
-      <DeviceAlertHost />
-      <ThreadModalsHost />
-      <BackdropDialogsHost />
-      <SharePickerHost />
-      <LightboxHost />
-      <GateNoteHost />
-      <UndoToast />
     </>
   );
 });

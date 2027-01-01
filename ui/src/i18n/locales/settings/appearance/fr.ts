@@ -48,6 +48,7 @@ export const settingsAppearanceFr = {
   apUiScaleWheel: 'Molette',
   apUiScaleKeysWheel: 'défilez pour zoomer',
   apAppIconDock: "Quand l'application est fermée, le Dock affiche l'icône standard.",
+  apAppIconMobileDesc: "Icône d'accueil. Change l'icône de l'app sur l'écran d'accueil.",
   apMiniPlayerDesc: "S'ouvre depuis l'icône de la zone de notification",
   apCoverPreviewIdle: 'Lancez un titre pour voir ses couleurs',
   apFontSystem: 'Système',
@@ -202,4 +203,10 @@ export const settingsAppearanceFr = {
   apActRoomCount: 'Salon · {count}/{max}',
   apActJoin: 'Rejoindre',
   apActListen: 'Écouter',
+  stMobileTitle: 'Interface mobile',
+  stMobileDesc:
+    'Mode téléphone séparé pour les tests. La barre latérale et la barre de titre du bureau sont masquées.',
+  stMobileToggle: 'Activer le mode mobile',
+  stMobileToggleDesc:
+    'Navigation inférieure sous le lecteur, en-tête compact et pages adaptées aux écrans étroits',
 } as const;

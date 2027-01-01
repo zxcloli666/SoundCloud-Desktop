@@ -34,6 +34,12 @@ pub struct AuthSnap {
 
 #[derive(Deserialize, Default)]
 #[serde(rename_all = "snake_case", default)]
+pub struct AccountSnap {
+    pub avatar_url: Option<String>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(rename_all = "snake_case", default)]
 pub struct HostsSnap {
     pub offline: bool,
     pub offline_bypass: bool,

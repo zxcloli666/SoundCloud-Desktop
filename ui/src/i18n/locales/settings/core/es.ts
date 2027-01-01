@@ -190,6 +190,10 @@ export const settingsCoreEs = {
   stFloatingCommentsDesc:
     'Muestra los comentarios de los oyentes en la forma de onda de la pista y los hace aparecer cuando la reproducción pasa por ellos',
   stAudioDevice: 'Salida de audio',
+  stDownloadTitle: 'Descargas',
+  stAutoDownloadLikes: 'Descargar pistas con me gusta',
+  stAutoDownloadLikesDesc:
+    'Las pistas con me gusta se descargan automáticamente. Las que ya te gustaban no se descargan al activarlo.',
   stAudioDeviceDefault: 'Predeterminado del sistema',
   stPlayerSeekStyle: 'Barra de progreso',
   stPlayerSeekStyleDesc: 'Onda de la pista por defecto o barra simple',

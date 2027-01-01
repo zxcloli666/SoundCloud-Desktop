@@ -1,0 +1,513 @@
+html[data-mobile] {
+  --mobile-tabbar-height: 56px;
+  --mobile-header-height: 54px;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+html[data-mobile] body {
+  overscroll-behavior: none;
+}
+
+html[data-mobile] button,
+html[data-mobile] a,
+html[data-mobile] [role="button"] {
+  touch-action: manipulation;
+}
+
+html[data-mobile] .sh-body {
+  min-width: 0;
+}
+
+html[data-mobile] .sh-main {
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+html[data-mobile] .sh-main::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-mobile] .sh-main,
+html[data-mobile] .sh-main.is-deck,
+html[data-mobile] .sh-main.is-moments,
+html[data-mobile] .sh-main.is-fixed {
+  min-width: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+
+html[data-mobile] .sh-main.is-fixed {
+  padding-bottom: var(--dock-height, 110px);
+}
+
+/* Pages scroll under the floating player and dock, with enough end padding */
+
+html[data-mobile] .sh-main > [data-ui="page"] {
+  padding-bottom: calc(var(--dock-height, 110px) + 16px);
+}
+
+/* Deck pages (Home, empty Moments) have no player, only the tab bar */
+
+html[data-mobile] .sh-main.is-deck > [data-ui="page"] {
+  padding-bottom: calc(var(--mobile-tabbar-height) + 36px);
+}
+
+html[data-mobile] .sh-top-btn {
+  display: none;
+}
+
+/* Player: floating rounded card above the tab bar */
+
+html[data-mobile] .npb {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--mobile-tabbar-height) + 10px);
+  z-index: 30;
+  display: block;
+  flex-shrink: 0;
+  margin: 0 10px 10px;
+  padding: 0;
+  pointer-events: auto;
+  transition:
+    opacity 180ms ease,
+    transform 180ms var(--ease-apple);
+}
+
+html[data-mobile] .npb[data-empty="true"] {
+  display: none;
+}
+
+html[data-mobile] .npb[data-home-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(18px) scale(0.98);
+}
+
+html[data-mobile] .m-tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+
+html[data-mobile] .npb-bg-glow {
+  display: none;
+}
+
+html[data-mobile] .npb-dock {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px -12px rgb(var(--shade) / calc(0.55 * var(--shade-alpha)));
+  user-select: none;
+}
+
+html[data-mobile] .npb-glass {
+  border-radius: inherit;
+  border: 1px solid var(--shell-line-hi);
+  backdrop-filter: none;
+  background: var(--shell-side-solid);
+}
+
+html[data-mobile] .m-tabbar {
+  backdrop-filter: none;
+  background: var(--shell-side-solid);
+}
+
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root),
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::before,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root)::after,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::before,
+html[data-mobile-player] [data-ui="app"] > *:not(#portal-root) *::after {
+  animation-play-state: paused;
+}
+
+/* Pages: tighter horizontal rhythm on phone widths */
+
+html[data-mobile] .hm-inner,
+html[data-mobile] .lib-inner,
+html[data-mobile] .lib-col-inner,
+html[data-mobile] .at-wrap,
+html[data-mobile] .tr-page,
+html[data-mobile] .usr-page,
+html[data-mobile] .art-page,
+html[data-mobile] .pl-page,
+html[data-mobile] .alb-page,
+html[data-mobile] .lib-rel-page {
+  padding-left: 14px;
+  padding-right: 14px;
+}
+
+html[data-mobile] .hm-inner {
+  padding-top: 14px;
+  padding-bottom: 28px;
+  gap: 22px;
+}
+
+html[data-mobile] .lib-inner,
+html[data-mobile] .lib-col-inner {
+  padding-top: 14px;
+  padding-bottom: 24px;
+  gap: 20px;
+}
+
+html[data-mobile] .at-wrap {
+  padding-top: 12px;
+  padding-bottom: 24px;
+}
+
+html[data-mobile] .usr-page,
+html[data-mobile] .art-page,
+html[data-mobile] .tr-page {
+  padding-top: 14px;
+  padding-bottom: 32px;
+  gap: 18px;
+}
+
+html[data-mobile] .pl-page,
+html[data-mobile] .alb-page,
+html[data-mobile] .lib-rel-page {
+  padding-top: 14px;
+  padding-bottom: 24px;
+}
+
+html[data-mobile] .off-page {
+  padding: 16px 14px 28px;
+}
+
+/* Settings rail is sticky from the very top, so do not push it down before scroll */
+
+html[data-mobile] .set-wrap {
+  padding: 0 12px 32px;
+}
+
+html[data-mobile] .fl-deck__grid {
+  gap: 26px 0;
+}
+
+html[data-mobile] .dk-head {
+  margin-bottom: 14px;
+}
+
+html[data-mobile] .dk-artist {
+  font-size: clamp(24px, 8vw, 40px);
+}
+
+html[data-mobile] .dk-controls {
+  gap: 14px;
+}
+
+html[data-mobile] .ch-page__wrap {
+  padding: 8px 8px 6px;
+}
+
+html[data-mobile] .ch-panel {
+  border-radius: 20px;
+}
+
+/* Touch targets and pressed feedback */
+
+html[data-mobile] .m-header__search .sh-search__input {
+  font-size: 16px;
+}
+
+html[data-mobile] .mpb-actions .npb-btn {
+  width: 42px;
+  height: 42px;
+}
+
+html[data-mobile] .mpb-actions .npb-play {
+  width: 46px;
+  height: 46px;
+}
+
+html[data-mobile] .m-tab:active {
+  background: rgb(var(--ink) / 0.1);
+}
+
+html[data-mobile] .npb-btn:active:not(:disabled),
+html[data-mobile] .mpb:active {
+  opacity: 0.72;
+}
+
+/* Settings on touch screens */
+
+@container settings (width < 780px) {
+  html[data-mobile] .set-nav-item {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+html[data-mobile] .set-search__kbd {
+  display: none;
+}
+
+/* Toasts sit above the floating player */
+
+html[data-mobile] .sh-toasts {
+  left: 12px;
+  right: 12px;
+  width: auto;
+  align-items: stretch;
+  bottom: calc(var(--dock-height, 96px) + 12px);
+}
+
+/* Compact track rows: no index/columns, like history rows */
+
+html[data-mobile] .ui-crow {
+  gap: 10px;
+  padding: 0 8px;
+}
+
+html[data-mobile] .lib-hrow {
+  gap: 10px;
+  padding: 0 8px 0 10px;
+}
+
+html[data-mobile] .lib-hrow__time {
+  width: auto;
+}
+
+html[data-mobile] .ui-crow__grip,
+html[data-mobile] .ui-crow__idx,
+html[data-mobile] .ui-crow__stat,
+html[data-mobile] .ui-crow__rate,
+html[data-mobile] .ui-crow__act,
+html[data-mobile] .ui-crow__rm,
+html[data-mobile] .lib-hcols,
+html[data-mobile] .ui-clist__cols {
+  display: none;
+}
+
+html[data-mobile] .ui-crow__acts {
+  width: auto;
+  margin-left: auto;
+}
+
+html[data-mobile] .ui-crow__acts > :first-child {
+  opacity: 1;
+}
+
+html[data-mobile] .ui-clist {
+  border-radius: 18px;
+  padding: 8px;
+}
+
+/* Home shelf tabs: horizontally scrollable row */
+
+html[data-mobile] .hs-head {
+  gap: 6px;
+  min-width: 0;
+}
+
+html[data-mobile] .hs-spacer,
+html[data-mobile] .hs-actions {
+  display: none;
+}
+
+html[data-mobile] .hs-tabs {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 6px 4px 2px;
+  margin: -6px -4px -2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+html[data-mobile] .hs-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+html[data-mobile] .hs-tab {
+  flex-shrink: 0;
+  height: 32px;
+}
+
+/* Landscape phones: shorter chrome, tighter page rhythm */
+
+@media (orientation: landscape) and (max-height: 520px) {
+  html[data-mobile] {
+    --mobile-header-height: 46px;
+  }
+
+  html[data-mobile] .m-header__search .sh-search__box {
+    height: 34px;
+  }
+
+  html[data-mobile] .mpb {
+    padding: 8px 10px 4px;
+    gap: 4px;
+  }
+
+  html[data-mobile] .mpb-cover {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  html[data-mobile] .hm-inner,
+  html[data-mobile] .lib-inner,
+  html[data-mobile] .lib-col-inner,
+  html[data-mobile] .at-wrap,
+  html[data-mobile] .tr-page,
+  html[data-mobile] .usr-page,
+  html[data-mobile] .art-page,
+  html[data-mobile] .pl-page,
+  html[data-mobile] .alb-page,
+  html[data-mobile] .lib-rel-page,
+  html[data-mobile] .off-page {
+    padding-top: 10px;
+    padding-bottom: 16px;
+  }
+}
+
+/* Tablets and wide screens: keep the mobile column centered */
+
+@media (min-width: 680px) {
+  html[data-mobile] .m-header {
+    padding-left: max(16px, calc((100% - 760px) / 2));
+    padding-right: max(16px, calc((100% - 760px) / 2));
+  }
+
+  html[data-mobile] .hm-inner,
+  html[data-mobile] .lib-inner,
+  html[data-mobile] .lib-col-inner,
+  html[data-mobile] .at-wrap,
+  html[data-mobile] .tr-page,
+  html[data-mobile] .usr-page,
+  html[data-mobile] .art-page,
+  html[data-mobile] .pl-page,
+  html[data-mobile] .alb-page,
+  html[data-mobile] .lib-rel-page,
+  html[data-mobile] .off-page,
+  html[data-mobile] .set-wrap {
+    width: 100%;
+    max-width: 760px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  html[data-mobile] .m-tabbar,
+  html[data-mobile] .npb {
+    width: min(560px, calc(100% - 20px));
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* Mobile uses the system Back gesture; no in-page Back controls. */
+html[data-mobile] [data-ui="back"] {
+  display: none;
+}
+
+/* Home station list on mobile: show up to 6 tracks and let the page scroll. */
+html[data-mobile] .wv-list {
+  height: auto;
+  overflow: visible;
+  padding-bottom: 0;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+html[data-mobile] .wv-trouble {
+  height: auto;
+  min-height: 120px;
+}
+
+/* Home shelf tabs: leave room for the update badge above the tab pills. */
+html[data-mobile] .hs-head {
+  padding: 8px 4px 0;
+}
+
+/* Stats on mobile: one compact column with no full-bleed wide cards. */
+html[data-mobile] .lib-stats {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-mobile] .lib-stats__two {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+html[data-mobile] .lib-spanel {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 14px;
+  border-radius: 18px;
+}
+html[data-mobile] .lib-rank-list {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-mobile] .lib-top-lead,
+html[data-mobile] .lib-rank-row,
+html[data-mobile] .lib-strack {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  gap: 8px;
+  padding: 6px 2px;
+}
+html[data-mobile] .lib-top-lead__name,
+html[data-mobile] .lib-rank-row__name,
+html[data-mobile] .lib-strack__title,
+html[data-mobile] .lib-strack__artist {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-mobile] .lib-rank-row__val {
+  font-size: 11px;
+}
+
+/* Moments swipe: the whole stage owns vertical drags on touch screens. */
+html[data-mobile] .mo-stage,
+html[data-mobile] .mo-stage * {
+  touch-action: none;
+}
+
+html[data-mobile] .mo-card {
+  overscroll-behavior: contain;
+}
+
+/* Queue on mobile uses the shared MobileSheet component. */
+html[data-mobile] .msheet__panel.q-panel {
+  height: min(82dvh, 720px);
+  max-height: calc(100dvh - 20px);
+  border: 1px solid var(--queue-line);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  box-shadow: var(--queue-shadow);
+  overscroll-behavior: contain;
+}
+html[data-mobile] .msheet__panel.q-panel.is-expanded {
+  height: calc(100dvh - 20px);
+  max-height: calc(100dvh - 20px);
+}
+html[data-mobile] .msheet__panel.q-panel .q-head {
+  touch-action: none;
+}
+
+/* Lyrics/comments cover the full-screen player instead of replacing it. */
+html[data-mobile] .ly-panel {
+  z-index: 160;
+}
+
+/* The home-hidden dock still has layout; it must not catch taps. */
+html[data-mobile] .npb[data-home-hidden="true"] .npb-dock {
+  pointer-events: none;
+}

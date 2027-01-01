@@ -6,6 +6,7 @@ export const libraryTr: LibraryMessages = {
   libGreetDay: 'İyi günler, {name}',
   libGreetEvening: 'İyi akşamlar, {name}',
   libPlayYourSound: 'Sesini çal',
+  libLikesMinutes: '{likes} beğeni · ~{minutes} dakika',
   libSoundprint: 'Ses izi',
   libFreshTitle: 'Takip ettiklerinden yeniler',
   libFreshNew: 'Yeni',

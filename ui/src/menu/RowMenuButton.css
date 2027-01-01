@@ -1,0 +1,28 @@
+.row-more {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-subtle);
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    background 140ms ease;
+}
+
+.row-more:active {
+  background: rgb(var(--ink) / 0.08);
+  color: var(--ui-text);
+}
+
+@media (hover: hover) {
+  .row-more:hover {
+    background: rgb(var(--ink) / 0.06);
+    color: var(--ui-text);
+  }
+}

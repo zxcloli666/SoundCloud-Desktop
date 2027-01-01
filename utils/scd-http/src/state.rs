@@ -31,7 +31,7 @@ impl State {
         let csp = format!(
             "default-src 'self'; script-src {scripts}; style-src 'self' 'unsafe-inline'; \
              connect-src 'self' ws://127.0.0.1:{port} ws://localhost:{port}; \
-             img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; \
+             img-src 'self' data: blob: https://images.scnative.dev https://images.scnative.space; media-src 'self' blob:; font-src 'self' data:; \
              frame-src 'self' http://127.0.0.1:*; \
              object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
         );

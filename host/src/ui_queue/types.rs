@@ -34,6 +34,8 @@ pub struct QueueHeadView {
     pub starting_wave: bool,
     pub context_kind: Option<QueueContextKind>,
     pub playlist_title: Option<String>,
+    pub prev_cover_raw: Option<String>,
+    pub next_cover_raw: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]

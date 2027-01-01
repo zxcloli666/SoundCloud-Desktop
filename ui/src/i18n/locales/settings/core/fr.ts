@@ -193,6 +193,10 @@ export const settingsCoreFr = {
   stFloatingCommentsDesc:
     "Affiche les commentaires des auditeurs sur la forme d'onde du titre et les fait apparaître au passage de la tête de lecture",
   stAudioDevice: 'Sortie audio',
+  stDownloadTitle: 'Téléchargements',
+  stAutoDownloadLikes: 'Télécharger les titres aimés',
+  stAutoDownloadLikesDesc:
+    'Les titres aimés sont téléchargés automatiquement. Les titres déjà aimés ne sont pas téléchargés quand tu actives cette option.',
   stAudioDeviceDefault: 'Par défaut du système',
   stPlayerSeekStyle: 'Barre de progression',
   stPlayerSeekStyleDesc: 'Onde du morceau par défaut ou barre simple',

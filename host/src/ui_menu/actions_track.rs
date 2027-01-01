@@ -1,12 +1,11 @@
 use sc_app::{App, PickText};
-use sc_cache::{Cache, Priority};
+use sc_cache::Cache;
 use sc_library::{Library, LibraryPlaylistTrack, LibrarySearchFrom, OrderTarget};
 use sc_model::display::track_display;
 use sc_player::{Player, PlayerIndex, PlayerTracks};
 use sc_rpc::RpcError;
 use serde_json::Value;
 
-use crate::track_ask::track_ask;
 use crate::tray::OpenPlaylistPickerArgs;
 use crate::ui_chat_thread::ChatShareOpenUrnArg;
 use crate::ui_library::{LibraryOrderSection, LibraryReorderArgs};
@@ -82,13 +81,13 @@ pub(crate) async fn run_track_action(
         "toggle_like" => {
             let library = app.state::<Library>();
             let liked = library.reaction(urn).liked;
-            library.like(urn, !liked).await;
+            crate::track_download::like_track(app, urn, !liked).await;
         }
         "toggle_superlike" => {
             let library = app.state::<Library>();
             let r = library.reaction(urn);
             let on = !(r.superliked && r.liked);
-            library.superlike(urn, on).await;
+            crate::track_download::superlike_track(app, urn, on).await;
         }
         "add_to_playlist" => {
             let _ = app
@@ -111,27 +110,38 @@ pub(crate) async fn run_track_action(
             }
         }
         "save_offline" => {
-            let cache = app.state::<Cache>().clone();
-            if cache.is_pinned(urn) {
-                cache.remove_cached(urn);
+            let downloader = crate::track_download::TrackDownloader::from_app(app);
+            if downloader.is_saved(urn) {
+                let _ = downloader.remove(urn).await;
             } else {
-                let ask = track_ask(&track);
-                let req = cache.request_for(urn, &ask, Priority::Playback, true);
-                cache.offline_remember_tracks(vec![track]);
-                let _ = cache.save_offline(req, false).await;
+                let urn = urn.clone();
+                app.runtime().spawn(async move {
+                    let _ = downloader.save(&urn).await;
+                });
             }
         }
         "download_track" => {
-            let text = PickText {
-                title: Some("Save track".to_owned()),
-                label: Some("Audio".to_owned()),
-            };
-            if let Ok(Some(_)) = app
-                .state::<Library>()
-                .save_track_pick(urn, None, text)
-                .await
+            #[cfg(target_os = "android")]
             {
-                push_toast(app, ToastTone::Ok, "menu.downloaded", None);
+                let downloader = crate::track_download::TrackDownloader::from_app(app);
+                let download_urn = urn.clone();
+                app.runtime().spawn(async move {
+                    let _ = downloader.save(&download_urn).await;
+                });
+            }
+            #[cfg(not(target_os = "android"))]
+            {
+                let text = PickText {
+                    title: Some("Save track".to_owned()),
+                    label: Some("Audio".to_owned()),
+                };
+                if let Ok(Some(_)) = app
+                    .state::<Library>()
+                    .save_track_pick(urn, None, text)
+                    .await
+                {
+                    push_toast(app, ToastTone::Ok, "menu.downloaded", None);
+                }
             }
         }
         "download_cover" => {

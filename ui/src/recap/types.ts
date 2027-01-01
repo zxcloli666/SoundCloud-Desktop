@@ -1,4 +1,5 @@
 import type { RecapSoundTwin } from '../core/gen/rpc';
+import { isMobileUi } from '../core/mobile';
 import type { MessageKey } from '../i18n';
 
 export type RecapLocaleKey = MessageKey;
@@ -189,7 +190,9 @@ export function buildTwinClues(
     clues.push(t('recapTwinClueSince', { year: twin.twin_desktop_since_year }));
   }
   if (twin.twin_platform) {
-    clues.push(t('recapTwinCluePlatform', { platform: twin.twin_platform }));
+    const platform =
+      isMobileUi() && /^desktop$/i.test(twin.twin_platform) ? 'SoundCloud' : twin.twin_platform;
+    clues.push(t('recapTwinCluePlatform', { platform }));
   }
   if (twin.shared_genre && clues.length < limit) {
     clues.push(t('recapTwinClueGenre', { genre: twin.shared_genre }));

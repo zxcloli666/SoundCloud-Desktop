@@ -6,7 +6,7 @@ import { usePlaybackSeek } from '../player/usePlaybackSeek';
 import { Seek } from '../ui';
 import './DeckControls.css';
 
-const DeckSeek = memo(function DeckSeek() {
+export const DeckSeek = memo(function DeckSeek() {
   const t = useT();
   const { track, playback, bars, barsRef, onSeek, disconnected } = usePlaybackSeek(84);
   const trim = useSlice('settings.core', (s) =>

@@ -70,10 +70,6 @@ pub struct TrialState {
     pub name: String,
     pub version: String,
     pub hash: String,
-    #[ts(type = "number")]
-    pub until_ms: u64,
-    pub remaining_secs: u32,
-    pub total_secs: u32,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]

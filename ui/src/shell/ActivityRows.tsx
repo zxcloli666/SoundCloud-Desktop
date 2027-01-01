@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { ActivityItem } from '../core/gen/rpc';
 import { useLang, useT } from '../i18n';
 import { navigate } from '../router';
@@ -105,6 +105,7 @@ function itemIcon(item: ActivityItem): ReactNode {
 
 function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => void }) {
   const t = useT();
+  const caps = useCapabilities();
   const snap = useSyncSnap();
   const copy = useSyncCopy(snap);
   const mobileSync = useSlice('desktop.mobile_sync', (s) => s);
@@ -117,7 +118,7 @@ function SyncJobCard({ item, onClose }: { item: ActivityItem; onClose: () => voi
   const mobileCanStart =
     mobileSync?.phase !== 'syncing' &&
     Boolean(mobileSync?.can_start || mobileSync?.phase === 'needs_consent' || hasPending);
-  const canStartMobileSync = mobileCanStart && copy.state !== 'relogin';
+  const canStartMobileSync = caps.mobile_sync && mobileCanStart && copy.state !== 'relogin';
   const title =
     copy.state === 'delayed'
       ? t('activitySyncWaiting')

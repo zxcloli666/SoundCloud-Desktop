@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { rpc } from '../../core';
+import { rpc, useCapabilities } from '../../core';
 import type { ChatRoomMemberPuckView, RoomStarState } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { StyledNick } from '../../nick/StyledNick';
@@ -23,13 +23,14 @@ export const MemberMenu = memo(function MemberMenu({
   onDone: () => void;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const [banArmed, setBanArmed] = useState(false);
   const actions = member.actions;
   if (!actions) return null;
 
   const locked = Boolean(actions.moderator && actions.moderators_full && starState !== 'star');
-  const moreMods = locked && starState === 'free';
-  const soon = locked && starState === 'soon';
+  const moreMods = locked && starState === 'free' && caps.payments;
+  const soon = locked && starState === 'soon' && caps.payments;
 
   return (
     <div role="menu" className="ch-rm-mmenu">

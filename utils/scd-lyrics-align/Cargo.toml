@@ -9,7 +9,6 @@ description = "Local lyrics forced alignment: model management, ONNX Runtime bri
 [dependencies]
 bytes = "1"
 futures-util = "0.3"
-ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "alternative-backend"] }
 sc-app.workspace = true
 sc-audio.workspace = true
 sc-auth.workspace = true
@@ -23,12 +22,15 @@ scd-settings = { path = "../scd-settings" }
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 sha2 = "0.10.9"
-sherpa-onnx-sys = { version = "=2.0.1", default-features = false, features = ["static"] }
 tokio = { version = "1.54.1", features = ["rt", "sync", "time", "macros"] }
 tracing = "0.1.44"
 ts-rs = { version = "12.0.1", features = ["serde-json-impl", "no-serde-warnings"] }
 unicode-normalization = "0.1"
 voice-models = { path = "../voice/voice-models" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "alternative-backend"] }
+sherpa-onnx-sys = { version = "=2.0.1", default-features = false, features = ["static"] }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

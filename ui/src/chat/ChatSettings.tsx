@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { ChatSettings as ChatSettingsData, DmPolicy, PreviewMode } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { SettingsCard, SettingsRow, SettingsSegmented } from '../settings/primitives';
@@ -191,6 +191,7 @@ const ChatNotifyCard = memo(function ChatNotifyCard() {
 
 export const ChatSettings = memo(function ChatSettings() {
   const t = useT();
+  const caps = useCapabilities();
   const shown = useSlice('ui.chat_shell', (s) => s?.settings_shown ?? false);
   const ready = useSlice('ui.chat_shell', (s) => s?.phase === 'ready');
   const settings = useSlice('chat.settings', (s) => s);
@@ -211,7 +212,7 @@ export const ChatSettings = memo(function ChatSettings() {
     <>
       <ChatGate loading={null}>{settings && <PrivacyCards settings={settings} />}</ChatGate>
       <ChatNotifyCard />
-      <DockHotkeyCard />
+      {caps.hotkeys && <DockHotkeyCard />}
       {ready && <DevicesCard />}
       {ready && <KeysCard />}
       {ready && settings && <BlockedCard blocked={settings.blocked} />}

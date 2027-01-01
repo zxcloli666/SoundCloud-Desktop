@@ -33,6 +33,7 @@ export {
   formatSignedDelta,
   formatTime,
 } from './clock';
+export { DownloadedMark } from './DownloadedMark';
 export { Empty, type EmptyProps } from './Empty';
 export { EntityHero, type EntityHeroProps } from './EntityHero';
 export {
@@ -63,6 +64,7 @@ export { Input, type InputProps } from './Input';
 export { Marquee, type MarqueeProps } from './Marquee';
 export { Menu, MenuItem, type MenuItemProps, type MenuProps, MenuSeparator } from './Menu';
 export { Meter, type MeterProps, type MeterSize, type MeterTone } from './Meter';
+export { MobileSheet, type MobileSheetProps } from './MobileSheet';
 export { Modal, type ModalProps } from './Modal';
 export { type DisplayTrack, imageProxyUrl, resolveTrackDisplay } from './media';
 export { type PerfGates, usePerfGates, useReducedMotion } from './motion';
@@ -91,6 +93,7 @@ export {
   type TrackHeartButtonProps,
   useHeartGesture,
 } from './superlike';
+export { TrackActivityRow, type TrackActivityRowProps } from './TrackActivityRow';
 export {
   ColumnHandle,
   TRACK_COLUMN_DEFAULTS,

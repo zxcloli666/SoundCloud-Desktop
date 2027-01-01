@@ -1,5 +1,5 @@
 import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent } from 'react';
-import type { CollectionTrackItem, TrackMenuSurface } from '../core/gen/rpc';
+import type { CollectionTrackItem, LibraryOrderSection, TrackMenuSurface } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { RowLikeLeaf } from '../library/RowLikeLeaf';
@@ -42,10 +42,14 @@ export type CollectionTrackRowProps = {
   playlistUrn?: string | null;
   menuSurface?: TrackMenuSurface;
   reorderable?: boolean;
+  reserveGrip?: boolean;
   dragging?: boolean;
   showGenreBar?: boolean;
   showAddToPlaylist?: boolean;
   showReleaseDate?: boolean;
+  orderSection?: LibraryOrderSection | null;
+  fixedLiked?: boolean;
+  fixedSuperliked?: boolean;
   onPlay: (index: number) => void;
   onHover?: (urn: string | null) => void;
   onRemove?: (urn: string) => void;
@@ -77,12 +81,15 @@ export function sameCollectionTrack(a: TrackRowItem, b: TrackRowItem): boolean {
 export const TrackRowColumns = memo(function TrackRowColumns({
   wideActs,
   removable,
+  reserveGrip = false,
 }: {
   wideActs: boolean;
   removable: boolean;
+  reserveGrip?: boolean;
 }) {
   return (
     <div data-ui="track-columns" className="ui-clist__cols">
+      {reserveGrip && <span className="ui-clist__col-grip" />}
       <span className="ui-clist__cols-grow" />
       <span className="ui-clist__col-rate" />
       <span className="ui-col-cell ui-clist__col-plays">
@@ -106,6 +113,8 @@ export const CollectionTrackActions = memo(function CollectionTrackActions({
   urn,
   albumId,
   showAddToPlaylist,
+  fixedLiked,
+  fixedSuperliked,
   onAddPlaylist,
   onOpenAlbum,
   onPlayNext,
@@ -113,6 +122,8 @@ export const CollectionTrackActions = memo(function CollectionTrackActions({
   urn: string;
   albumId: string | null;
   showAddToPlaylist: boolean;
+  fixedLiked?: boolean;
+  fixedSuperliked?: boolean;
   onAddPlaylist: (e?: MouseEvent) => void;
   onOpenAlbum: (e?: MouseEvent) => void;
   onPlayNext: (e?: MouseEvent) => void;
@@ -121,7 +132,7 @@ export const CollectionTrackActions = memo(function CollectionTrackActions({
   return (
     <div className={showAddToPlaylist ? 'ui-crow__acts is-wide' : 'ui-crow__acts'}>
       <ProfileScope id="row-like">
-        <RowLikeLeaf urn={urn} />
+        <RowLikeLeaf urn={urn} fixedLiked={fixedLiked} fixedSuperliked={fixedSuperliked} />
       </ProfileScope>
       {showAddToPlaylist && (
         <button

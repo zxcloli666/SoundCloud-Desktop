@@ -22,6 +22,10 @@ mod ui_search_support;
 #[allow(dead_code)]
 mod ui_track_support;
 
+mod android_bridge_contract;
+mod android_lifecycle_contract;
+mod android_token_contract;
+mod android_workspace_contract;
 mod app_icon;
 mod appearance_settings_propagation;
 mod audio_host;
@@ -50,6 +54,7 @@ mod notify_badge;
 mod notify_clicks;
 mod obs;
 mod offline;
+mod offline_intents;
 mod offline_order_probe_cancel;
 mod palette;
 mod parity_fixes;

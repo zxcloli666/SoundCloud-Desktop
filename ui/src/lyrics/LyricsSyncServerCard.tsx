@@ -1,11 +1,12 @@
 import { memo } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import { useT } from '../i18n';
 import { openStar } from '../star';
 import { Button, CloudIcon, LoaderIcon, SparklesIcon, StarIcon } from '../ui';
 
 export const LyricsSyncServerCard = memo(function LyricsSyncServerCard({ urn }: { urn: string }) {
   const t = useT();
+  const caps = useCapabilities();
   const premium = useSlice('auth.session', (s) => s?.premium ?? false);
   const key = `lyrics:${urn}` as `lyrics:${string}`;
   const own = useSlice(key, (e) => e?.own ?? false);
@@ -17,6 +18,7 @@ export const LyricsSyncServerCard = memo(function LyricsSyncServerCard({ urn }: 
   const available =
     !own && !alreadySynced && (alignStatus === 'available' || alignStatus === 'queued');
   const queued = Boolean(available && (alignRequesting || alignStatus === 'queued'));
+  if (!premium && !caps.payments) return null;
 
   const openBuyStar = () => {
     void rpc('ui.lyrics_sync_close').catch(() => {});

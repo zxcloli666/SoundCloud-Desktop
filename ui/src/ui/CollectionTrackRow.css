@@ -94,6 +94,19 @@
   gap: 2px;
 }
 
+.ui-crow__head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ui-crow__dl {
+  width: 15px;
+  height: 15px;
+}
+
 .ui-crow__title,
 .ui-crow__artist {
   max-width: 100%;

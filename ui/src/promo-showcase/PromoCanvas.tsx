@@ -6,7 +6,7 @@ import type { PointerField, PromoEffectConfig } from './types';
 
 function readIsLightScheme(): boolean {
   if (typeof document === 'undefined') return false;
-  return document.documentElement.getAttribute('data-scheme') === 'white';
+  return document.documentElement?.dataset?.scheme === 'white';
 }
 
 export const PromoCanvas = memo(function PromoCanvas({

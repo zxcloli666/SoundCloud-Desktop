@@ -24,6 +24,9 @@ mod windows_layered;
 #[cfg(target_os = "windows")]
 mod windows_pacer;
 
+#[cfg(target_os = "android")]
+mod android;
+
 #[cfg(target_os = "linux")]
 mod linux;
 #[cfg(target_os = "linux")]
@@ -41,6 +44,8 @@ mod linux_x11_helpers;
 #[cfg(target_os = "linux")]
 mod linux_x11_shm;
 
+#[cfg(target_os = "android")]
+pub(crate) use android::PlatformSurface;
 #[cfg(target_os = "linux")]
 pub(crate) use linux::PlatformSurface;
 #[cfg(target_os = "macos")]

@@ -1,3 +1,5 @@
+export { pushBackHandler, useBackHandler } from './backHandler';
+export { getCapabilities, useCapabilities } from './capabilities';
 export {
   installContextMenuGuard,
   isEditableContextTarget,
@@ -13,8 +15,19 @@ export {
   reportUiError,
   setupUiDiag,
 } from './diag';
+export { useDownloadedSet, useIsDownloaded } from './downloaded';
 export { installDragGuard, shouldBlockDragFromTarget } from './dragGuard';
 export { APP_LINKS } from './links';
+export {
+  isMobileUi,
+  MOBILE_DOCK_SPACE,
+  MOBILE_PLAYER_MARGIN,
+  MOBILE_TAB_BAR_HEIGHT,
+  MOBILE_TAB_BAR_MARGIN,
+  setMobileUi,
+  useMobileUi,
+} from './mobile';
+export { isAndroidPlatform, isAndroidUa, usePlatform } from './platform';
 export { RPC_WARN_MS, RpcFailure, rpc, rpcBytes } from './rpc';
 export { bindScrollSync, type ScrollField } from './scrollSync';
 export { hydrateBoot, login } from './session';

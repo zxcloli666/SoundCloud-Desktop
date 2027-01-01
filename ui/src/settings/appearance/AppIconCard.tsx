@@ -1,5 +1,5 @@
 import { memo, useCallback, useState } from 'react';
-import { RpcFailure, rpc, useSlice } from '../../core';
+import { RpcFailure, rpc, useMobileUi, useSlice } from '../../core';
 import { type MessageKey, useT } from '../../i18n';
 import {
   AlertCircleIcon,
@@ -55,6 +55,7 @@ function formatError(err: unknown): string | null {
 
 export const AppIconCard = memo(function AppIconCard() {
   const t = useT();
+  const mobile = useMobileUi();
   const state = useSlice('app_icon.state', (v) => v);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -107,7 +108,7 @@ export const AppIconCard = memo(function AppIconCard() {
   return (
     <SettingsCard
       title={t('stAppIcon')}
-      desc={t('stAppIconDesc')}
+      desc={t(mobile ? 'apAppIconMobileDesc' : 'stAppIconDesc')}
       info={info}
       icon={<ImageIcon size={17} />}
       action={<span className="set-muted">{iconLabel(choice, t)}</span>}

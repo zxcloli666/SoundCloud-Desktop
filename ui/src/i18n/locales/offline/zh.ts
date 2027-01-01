@@ -121,5 +121,7 @@ export const offlineZh = {
   offErrorLoad: '无法加载离线音乐库',
   offErrorClearCache: '无法清除缓存',
   offNetCheck: '检查网络',
+  offDownloadedTitle: '已下载',
+  offDownloadedEmpty: '还没有已下载的曲目。',
   offExportCached: '导出缓存',
 };

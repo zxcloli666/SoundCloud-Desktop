@@ -1,8 +1,8 @@
 import { type MouseEvent, memo, type PointerEvent as ReactPointerEvent, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useMobileUi, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useLang, useT } from '../i18n';
-import { openTrackMenu } from '../menu';
+import { openTrackMenu, RowMenuButton } from '../menu';
 import { navigate } from '../router';
 import { useRowSelect } from '../selection';
 import {
@@ -11,6 +11,7 @@ import {
   sameCollectionTrack,
 } from './CollectionTrackParts';
 import { formatCount, formatDateShort, formatTime } from './clock';
+import { DownloadedMark } from './DownloadedMark';
 import {
   GripIcon,
   HeadphonesIcon,
@@ -35,10 +36,14 @@ function sameRowProps(a: CollectionTrackRowProps, b: CollectionTrackRowProps): b
     a.playlistUrn === b.playlistUrn &&
     a.menuSurface === b.menuSurface &&
     a.reorderable === b.reorderable &&
+    a.reserveGrip === b.reserveGrip &&
     a.dragging === b.dragging &&
     a.showGenreBar === b.showGenreBar &&
     a.showAddToPlaylist === b.showAddToPlaylist &&
     a.showReleaseDate === b.showReleaseDate &&
+    a.orderSection === b.orderSection &&
+    a.fixedLiked === b.fixedLiked &&
+    a.fixedSuperliked === b.fixedSuperliked &&
     a.onPlay === b.onPlay &&
     a.onHover === b.onHover &&
     a.onRemove === b.onRemove &&
@@ -54,10 +59,14 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
   playlistUrn,
   menuSurface = 'collection',
   reorderable = false,
+  reserveGrip = false,
   dragging = false,
   showGenreBar = false,
   showAddToPlaylist = false,
   showReleaseDate = false,
+  orderSection,
+  fixedLiked,
+  fixedSuperliked,
   onPlay,
   onHover,
   onRemove,
@@ -65,6 +74,7 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
 }: CollectionTrackRowProps) {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileUi();
   const playState = useSlice('player.now', (n) => (n?.track !== item.urn ? 0 : n.playing ? 2 : 1));
   const select = useRowSelect(selectionKey, item.urn);
   const active = playState > 0;
@@ -114,9 +124,10 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         surface: menuSurface,
         selectionKey,
         playlistUrn,
+        orderSection: reorderable ? (orderSection ?? undefined) : undefined,
       });
     },
-    [item.urn, menuSurface, playlistUrn, selectionKey],
+    [item.urn, menuSurface, orderSection, playlistUrn, reorderable, selectionKey],
   );
 
   const handlePointerDown = useCallback(
@@ -147,10 +158,17 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         data-ui="track-row"
         data-active={active ? 'true' : undefined}
         data-picked={select['data-picked']}
+        data-menu-scope={
+          reorderable && orderSection
+            ? orderSection === 'likes'
+              ? 'liked-order'
+              : 'superliked-order'
+            : undefined
+        }
         data-dragging={dragging ? 'true' : undefined}
         onClickCapture={select.onClickCapture}
         onPointerDown={reorderable ? handlePointerDown : undefined}
-        onContextMenu={handleContextMenu}
+        onContextMenu={mobile ? undefined : handleContextMenu}
         onMouseEnter={onHover ? handleEnter : undefined}
         onMouseLeave={onHover ? handleLeave : undefined}
         className={cls}
@@ -163,9 +181,9 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           />
         )}
 
-        {reorderable && (
+        {(reorderable || reserveGrip) && (
           <span className="ui-crow__grip" aria-hidden="true">
-            <GripIcon size={13} />
+            {reorderable && <GripIcon size={13} />}
           </span>
         )}
 
@@ -205,14 +223,20 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
         </button>
 
         <div className="ui-crow__info">
-          <button
-            type="button"
-            data-ui="track-title"
-            onClick={() => navigate(`/track/${encodeURIComponent(item.urn)}`)}
-            className="ui-crow__title"
-          >
-            {item.title}
-          </button>
+          <div className="ui-crow__head">
+            <button
+              type="button"
+              data-ui="track-title"
+              onClick={() => {
+                if (mobile) handlePlay();
+                else navigate(`/track/${encodeURIComponent(item.urn)}`);
+              }}
+              className="ui-crow__title"
+            >
+              {item.title}
+            </button>
+            <DownloadedMark urn={item.urn} className="ui-crow__dl" />
+          </div>
           <div className="ui-crow__sub">
             <button
               type="button"
@@ -262,6 +286,8 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           urn={item.urn}
           albumId={item.album_id}
           showAddToPlaylist={showAddToPlaylist}
+          fixedLiked={fixedLiked}
+          fixedSuperliked={fixedSuperliked}
           onAddPlaylist={handleAddPlaylist}
           onOpenAlbum={handleOpenAlbum}
           onPlayNext={handlePlayNext}
@@ -279,6 +305,17 @@ export const CollectionTrackRow = memo(function CollectionTrackRow({
           >
             <TrashIcon size={13} />
           </button>
+        )}
+
+        {mobile && (
+          <RowMenuButton
+            className="ui-crow__more"
+            urn={item.urn}
+            surface={menuSurface}
+            selectionKey={selectionKey}
+            playlistUrn={playlistUrn}
+            orderSection={reorderable ? (orderSection ?? undefined) : undefined}
+          />
         )}
       </div>
     </ProfileScope>

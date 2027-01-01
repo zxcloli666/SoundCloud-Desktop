@@ -1,6 +1,13 @@
 const SIZE = 96;
 
 let tile: HTMLCanvasElement | null = null;
+let tileUrl: string | null = null;
+
+export function grainDataUrl(): string {
+  if (tileUrl) return tileUrl;
+  tileUrl = grainTile().toDataURL('image/png');
+  return tileUrl;
+}
 
 export function grainTile(): HTMLCanvasElement {
   if (tile) return tile;

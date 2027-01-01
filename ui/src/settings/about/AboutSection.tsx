@@ -1,5 +1,5 @@
 import { memo, useEffect, useState } from 'react';
-import { APP_LINKS, rpc, useSlice } from '../../core';
+import { APP_LINKS, rpc, useCapabilities, useSlice } from '../../core';
 import type { InstallKind } from '../../core/gen/rpc';
 import { type MessageKey, useLang, useT } from '../../i18n';
 import { openStar } from '../../star';
@@ -13,6 +13,7 @@ import {
   Switch,
   WrenchIcon,
 } from '../../ui';
+import { DesktopOnly } from '../DesktopOnly';
 import {
   SettingsBlock,
   SettingsButton,
@@ -112,6 +113,7 @@ const UpdatesCard = memo(function UpdatesCard() {
 
 const SupportAndMobileCards = memo(function SupportAndMobileCards() {
   const t = useT();
+  const caps = useCapabilities();
   return (
     <>
       <SettingsCard
@@ -119,14 +121,16 @@ const SupportAndMobileCards = memo(function SupportAndMobileCards() {
         desc={t('stSupportDesc')}
         icon={<StarIcon size={17} filled />}
       >
-        <SettingsRow title={t('stStarStatus')} desc={t('stSupportStarDesc')}>
-          <SettingsButton
-            tone="accent"
-            icon={<StarIcon size={14} filled />}
-            label={t('stStarStatus')}
-            onClick={() => openStar()}
-          />
-        </SettingsRow>
+        {caps.payments && (
+          <SettingsRow title={t('stStarStatus')} desc={t('stSupportStarDesc')}>
+            <SettingsButton
+              tone="accent"
+              icon={<StarIcon size={14} filled />}
+              label={t('stStarStatus')}
+              onClick={() => openStar()}
+            />
+          </SettingsRow>
+        )}
         <SettingsRow title="Boosty" desc={t('stSupportDonateDesc')}>
           <SettingsButton
             icon={<OpenExternalIcon size={13} />}
@@ -184,11 +188,13 @@ const DiagnosticsCard = memo(function DiagnosticsCard() {
     <SettingsCard title={t('stDiagTitle')} desc={t('stDiagDesc')} icon={<WrenchIcon size={17} />}>
       <SettingsRow title={t('stDiagTitle')} desc={logDir || undefined}>
         <div className="set-inline-row">
-          <SettingsButton
-            icon={<FolderIcon size={14} />}
-            label={t('stStorageLocOpen')}
-            onClick={() => void rpc('diag.open_log_dir').catch(() => {})}
-          />
+          <DesktopOnly>
+            <SettingsButton
+              icon={<FolderIcon size={14} />}
+              label={t('stStorageLocOpen')}
+              onClick={() => void rpc('diag.open_log_dir').catch(() => {})}
+            />
+          </DesktopOnly>
           {logDir && (
             <SettingsButton
               tone="quiet"
@@ -213,9 +219,14 @@ const DiagnosticsCard = memo(function DiagnosticsCard() {
 });
 
 export const AboutSection = memo(function AboutSection() {
+  const caps = useCapabilities();
   return (
     <>
-      <UpdatesCard />
+      {caps.updater && (
+        <DesktopOnly>
+          <UpdatesCard />
+        </DesktopOnly>
+      )}
       <HelpCard />
       <SupportAndMobileCards />
       <DiagnosticsCard />

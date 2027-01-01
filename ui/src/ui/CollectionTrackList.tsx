@@ -155,7 +155,11 @@ export const CollectionTrackList = memo(function CollectionTrackList({
         <>
           {tracks.length > 0 && (
             <>
-              <TrackRowColumns wideActs={showAddToPlaylist} removable={Boolean(onRemove)} />
+              <TrackRowColumns
+                wideActs={showAddToPlaylist}
+                removable={Boolean(onRemove)}
+                reserveGrip={reorderable}
+              />
               <VirtualList
                 items={tracks}
                 rowHeight={64}

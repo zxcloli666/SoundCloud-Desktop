@@ -95,15 +95,15 @@ impl Host {
             MiniPlayerAction::ToggleMute => app.state::<Player>().toggle_mute(),
             MiniPlayerAction::ResetVolume => app.state::<Player>().reset_volume(),
             MiniPlayerAction::ToggleLike { urn, on } => {
-                let library = app.state::<Library>().clone();
+                let app = app.clone();
                 rt.spawn(async move {
-                    library.like(&urn, on).await;
+                    crate::track_download::like_track(&app, &urn, on).await;
                 });
             }
             MiniPlayerAction::ToggleSuperlike { urn, on } => {
-                let library = app.state::<Library>().clone();
+                let app = app.clone();
                 rt.spawn(async move {
-                    library.superlike(&urn, on).await;
+                    crate::track_download::superlike_track(&app, &urn, on).await;
                 });
             }
             MiniPlayerAction::ToggleDislike { urn, on } => {
@@ -137,13 +137,13 @@ impl Host {
                     let _ = library.play_featured().await;
                 });
             }
-            MiniPlayerAction::OpenMainWindow => self.tray.show_window(),
-            MiniPlayerAction::Close => self.miniplayer.close(),
+            MiniPlayerAction::OpenMainWindow => self.tray().show_window(),
+            MiniPlayerAction::Close => self.miniplayer().close(),
             MiniPlayerAction::ToggleGameMode => {
-                let _ = self.miniplayer.toggle_mode();
+                let _ = self.miniplayer().toggle_mode();
             }
             MiniPlayerAction::EnableClickThrough => {
-                let _ = self.miniplayer.set_click_through(true);
+                let _ = self.miniplayer().set_click_through(true);
             }
             MiniPlayerAction::StartWindowDrag => {}
         }

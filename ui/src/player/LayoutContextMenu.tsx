@@ -1,6 +1,6 @@
 import { type MouseEvent, memo, type ReactNode, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { rpc, useSlice } from '../core';
+import { getCapabilities, rpc, useSlice } from '../core';
 import type { LayoutScope } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { layoutItemMeta } from '../settings/appearance/layoutItems';
@@ -18,6 +18,7 @@ function portalRoot(): HTMLElement {
 export function openLayoutContextMenu(scope: LayoutScope, event: MouseEvent) {
   event.preventDefault();
   event.stopPropagation();
+  if (!getCapabilities().desktop_layout) return;
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
   anchorPoint = { x: event.clientX, y: event.clientY };
   void rpc('ui.layout_menu_open', { scope }).catch(() => {});

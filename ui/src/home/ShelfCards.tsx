@@ -1,5 +1,5 @@
 import { memo, useCallback } from 'react';
-import { rpc, useSlice } from '../core';
+import { rpc, useCapabilities, useSlice } from '../core';
 import type { HomeShelfItem, HomeShelfKind } from '../core/gen/rpc';
 import { useT } from '../i18n';
 import { openArtistMenu, openPlaylistMenu, openTrackMenu } from '../menu';
@@ -39,11 +39,11 @@ const RemoveAction = memo(function RemoveAction({
     (e: React.MouseEvent) => {
       e.stopPropagation();
       if (kind === 'superlike') {
-        void rpc('library.superlike', { urn, on: false }).catch(() => {});
+        void rpc('ui.superlike_track', { urn, on: false }).catch(() => {});
       } else if (kind === 'playlist') {
         void rpc('library.like_playlist', { urn, on: false }).catch(() => {});
       } else {
-        void rpc('library.like', { urn, on: false }).catch(() => {});
+        void rpc('ui.like_track', { urn, on: false }).catch(() => {});
       }
     },
     [urn, kind],
@@ -103,6 +103,7 @@ export const TrackShelfCard = memo(function TrackShelfCard({
       onSubtitleClick={item.artist_route ? onSubtitleClick : undefined}
       onContextMenu={(e) => openTrackMenu(e, { urn: item.urn, surface: 'home' })}
       bottomLeft={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
+      downloadedUrn={item.urn}
       action={removes ? <RemoveAction urn={item.urn} kind={removes} /> : undefined}
     />
   );
@@ -164,6 +165,7 @@ export const ReleaseShelfCard = memo(function ReleaseShelfCard({ item }: { item:
         ) : undefined
       }
       bottomRight={<TrackRating rating={item.rating} hasVideo={item.has_video} onArt />}
+      downloadedUrn={item.urn}
     />
   );
 });
@@ -230,6 +232,8 @@ export const PlaylistShelfCard = memo(function PlaylistShelfCard({
 
 export const ReleaseTeaser = memo(function ReleaseTeaser() {
   const t = useT();
+  const caps = useCapabilities();
+  if (!caps.payments) return null;
   return (
     <div data-ui="shelf-locked" className="hs-locked">
       <div aria-hidden="true" className="hs-locked__tiles">

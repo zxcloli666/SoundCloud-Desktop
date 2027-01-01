@@ -48,6 +48,7 @@ export const settingsAppearancePt = {
   apUiScaleWheel: 'Roda',
   apUiScaleKeysWheel: 'role para dar zoom',
   apAppIconDock: 'Com o aplicativo fechado, o Dock mostra o ícone padrão.',
+  apAppIconMobileDesc: 'Ícone da tela inicial. Muda o ícone do app na tela inicial.',
   apMiniPlayerDesc: 'Abre pelo ícone da bandeja',
   apCoverPreviewIdle: 'Toque uma faixa para ver as cores dela',
   apFontSystem: 'Sistema',
@@ -202,4 +203,10 @@ export const settingsAppearancePt = {
   apActRoomCount: 'Sala · {count}/{max}',
   apActJoin: 'Entrar',
   apActListen: 'Ouvir',
+  stMobileTitle: 'Interface móvel',
+  stMobileDesc:
+    'Modo móvel separado para testes. A barra lateral e a barra de título do desktop ficam ocultas.',
+  stMobileToggle: 'Ativar o modo móvel',
+  stMobileToggleDesc:
+    'Navegação inferior abaixo do player, cabeçalho compacto e páginas adaptadas para telas estreitas',
 } as const;

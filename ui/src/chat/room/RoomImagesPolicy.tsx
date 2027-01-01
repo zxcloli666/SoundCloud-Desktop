@@ -1,5 +1,5 @@
 import { type KeyboardEvent, memo, useRef } from 'react';
-import { rpc } from '../../core';
+import { rpc, useCapabilities } from '../../core';
 import type { RoomImages, RoomStarState } from '../../core/gen/rpc';
 import { useT } from '../../i18n';
 import { navigate } from '../../router';
@@ -49,6 +49,7 @@ export const RoomImagesPolicy = memo(function RoomImagesPolicy({
   starState: RoomStarState;
 }) {
   const t = useT();
+  const caps = useCapabilities();
   const closePop = useRoomPopoverClose();
   const radios = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -122,7 +123,7 @@ export const RoomImagesPolicy = memo(function RoomImagesPolicy({
         })}
       </div>
 
-      {starState !== 'star' && (
+      {starState !== 'star' && caps.payments && (
         <div className="ch-rm-policy__star">
           {starState === 'free' ? (
             <>

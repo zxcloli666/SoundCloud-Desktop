@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from 'react';
 import { QrLinkSheet } from '../../auth';
-import { rpc, useSlice } from '../../core';
+import { rpc, useCapabilities, useSlice } from '../../core';
 import { useT } from '../../i18n';
 import { StyledNick } from '../../nick/StyledNick';
 import { openStar } from '../../star';
@@ -92,6 +92,7 @@ const ProfileStyleRow = memo(function ProfileStyleRow() {
 
 export const AccountSection = memo(function AccountSection() {
   const t = useT();
+  const caps = useCapabilities();
   const loggedIn = useSlice('auth.session', (s) => s?.logged_in ?? false);
   const accountLoaded = useSlice('auth.account', (a) => a?.loaded ?? false);
   const [qrOpen, setQrOpen] = useState(false);
@@ -131,8 +132,8 @@ export const AccountSection = memo(function AccountSection() {
       <ProfileBlock onEdit={openEdit} />
       <SoundCloudCard />
       <ProvidersCard />
-      <StarStatusRow />
-      <ProfileStyleRow />
+      {caps.payments && <StarStatusRow />}
+      {caps.payments && <ProfileStyleRow />}
       <DeleteAccountCard />
       <SettingsBlock>
         <div className="set-inline-row" style={{ justifyContent: 'space-between' }}>

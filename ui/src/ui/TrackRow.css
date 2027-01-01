@@ -154,6 +154,10 @@
   align-items: center;
 }
 
+.ui-trow__dl {
+  margin-left: 2px;
+}
+
 .ui-trow__dur {
   flex-shrink: 0;
   padding-right: 2px;

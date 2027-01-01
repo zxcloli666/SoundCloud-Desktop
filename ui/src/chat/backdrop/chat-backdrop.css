@@ -73,6 +73,23 @@
   height: 100%;
 }
 
+.ch-bg-stage__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-size: 192px 192px;
+  background-repeat: repeat;
+  contain: strict;
+}
+
+.ch-bg-stage__grain[data-tone="dark"] {
+  opacity: 0.16;
+}
+
+.ch-bg-stage__grain[data-tone="light"] {
+  opacity: 0.1;
+}
+
 .ch-bg-stage__scrim {
   position: absolute;
   inset: 0;

@@ -6,6 +6,11 @@ use sc_app::Builder;
 use sc_auth::Auth;
 use sc_chat::api::wire::RegisterDevice;
 use sc_chat::channel::OckPin;
+#[cfg(target_os = "android")]
+use sc_chat::{
+    ChatError, ChatResult, LinkClaimed, LinkCreated, LinkMode, LinkPoll, LoginBegin, LoginPoll,
+    LoginTarget, async_trait,
+};
 use sc_chat_app::{Chat, Deps, Origins};
 use sc_chat_runtime::SystemClock;
 use sc_library::Library;
@@ -67,6 +72,73 @@ pub struct Chats {
     pub dock: DockHandle,
 }
 
+/// Sealed chat login needs a working encrypted channel. On Android it can be
+/// unavailable (for example when the chat keys are not ready yet), and the login
+/// screen would otherwise only show "failed" instead of opening a browser.
+/// Turning those failures into `Disabled` makes `sc-link` use its plain login flow.
+#[cfg(target_os = "android")]
+struct AndroidSealedFallback(Arc<dyn Sealed>);
+
+#[cfg(target_os = "android")]
+#[async_trait]
+impl Sealed for AndroidSealedFallback {
+    async fn login_begin(&self, target: LoginTarget) -> ChatResult<LoginBegin> {
+        match self.0.login_begin(target).await {
+            Ok(done) => Ok(done),
+            Err(error) => {
+                tracing::warn!(?error, "sealed login failed, using plain login");
+                Err(ChatError::Disabled)
+            }
+        }
+    }
+
+    async fn login_poll(&self, id: &str) -> ChatResult<LoginPoll> {
+        self.0.login_poll(id).await
+    }
+
+    async fn provider_begin(&self, provider: &str, target: LoginTarget) -> ChatResult<LoginBegin> {
+        match self.0.provider_begin(provider, target).await {
+            Ok(done) => Ok(done),
+            Err(error) => {
+                tracing::warn!(?error, %provider, "sealed provider login failed, using plain login");
+                Err(ChatError::Disabled)
+            }
+        }
+    }
+
+    async fn provider_poll(&self, id: &str) -> ChatResult<LoginPoll> {
+        self.0.provider_poll(id).await
+    }
+
+    async fn link_create(&self, mode: LinkMode) -> ChatResult<LinkCreated> {
+        match self.0.link_create(mode).await {
+            Ok(done) => Ok(done),
+            Err(error) => {
+                tracing::warn!(?error, "sealed link create failed, using plain flow");
+                Err(ChatError::Disabled)
+            }
+        }
+    }
+
+    async fn link_claim(&self, mode: LinkMode, token: &str) -> ChatResult<LinkClaimed> {
+        match self.0.link_claim(mode, token).await {
+            Ok(done) => Ok(done),
+            Err(error) => {
+                tracing::warn!(?error, "sealed link claim failed, using plain flow");
+                Err(ChatError::Disabled)
+            }
+        }
+    }
+
+    async fn link_poll(&self, id: &str) -> ChatResult<LinkPoll> {
+        self.0.link_poll(id).await
+    }
+
+    fn cancel(&self) {
+        self.0.cancel();
+    }
+}
+
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Chats, StartError> {
     let dock = scd_chat::register(app, &wiring.store)?;
     let deps = Deps {
@@ -90,6 +162,8 @@ pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Chats, StartError> 
         .expect("the chat module provides itself")
         .clone();
     let sealed: Arc<dyn Sealed> = chat.runtime().clone();
+    #[cfg(target_os = "android")]
+    let sealed: Arc<dyn Sealed> = Arc::new(AndroidSealedFallback(sealed));
     let link = sc_link::register(app, &wiring.store, &wiring.api, &wiring.auth, Some(sealed))?;
     Ok(Chats { chat, link, dock })
 }

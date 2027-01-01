@@ -1,11 +1,15 @@
+#[cfg(not(target_os = "android"))]
 use std::io::ErrorKind;
 use std::path::Path;
 use std::process::Stdio;
+#[cfg(not(target_os = "android"))]
 use std::time::Duration;
 
 use tokio::process::Command;
 
+#[cfg(not(target_os = "android"))]
 const BUSY_TRIES: u32 = 10;
+#[cfg(not(target_os = "android"))]
 const BUSY_PAUSE: Duration = Duration::from_millis(20);
 
 #[cfg(windows)]
@@ -44,6 +48,7 @@ pub async fn run(mut cmd: Command, what: &str) -> Result<(), String> {
     ))
 }
 
+#[cfg(not(target_os = "android"))]
 pub async fn runs(program: &Path) -> bool {
     for _ in 0..BUSY_TRIES {
         let mut cmd = bare(program);

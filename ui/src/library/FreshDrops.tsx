@@ -119,6 +119,7 @@ export const FreshDropRow = memo(function FreshDropRow({ item }: { item: Library
   return (
     <div className={item.heard && !active ? 'lib-fresh-row is-heard' : 'lib-fresh-row'}>
       <TrackRow
+        urn={item.urn}
         cover={cover}
         title={item.title}
         subtitle={item.artist}

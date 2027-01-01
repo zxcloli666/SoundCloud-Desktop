@@ -52,10 +52,13 @@ pub fn register(app: &mut Builder, playback: Playback) -> Result<Registered, Sta
     let cache_dir = app.config().cache_dir.clone();
     let player = sc_player::register(app, &playback.store, &playback.api, Timing::default())?;
     let transcoder = Arc::new(FfmpegTranscoder::new(cache_dir.join(FFMPEG_DIR)));
+    #[cfg(not(target_os = "android"))]
     if playback.ffmpeg {
         let ffmpeg = transcoder.clone();
         app.runtime().spawn(async move { ffmpeg.acquire().await });
     }
+    #[cfg(target_os = "android")]
+    let _ = playback.ffmpeg;
     let cache = sc_cache::register(
         app,
         Deps {

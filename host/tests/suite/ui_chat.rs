@@ -90,7 +90,11 @@ async fn ui_chat_hidden_publishes_zero_slices_and_rebuilds_badge_on_show() {
     );
 
     fixture.host.set_surface("main", true);
-    settle().await;
+    until::<Value>(&fixture, UI_CHAT_SHELL_KEY, |s| s["shown"] == true).await;
+    until::<Value>(&fixture, UI_CHAT_LIST_KEY, |s| {
+        s["ids"] == json!([id.to_string()])
+    })
+    .await;
     let shown = collect_chat_ui(&mut bus);
     assert!(shown.contains(&UI_CHAT_SHELL_KEY.to_owned()));
     assert!(shown.contains(&UI_CHAT_BADGE_KEY.to_owned()));

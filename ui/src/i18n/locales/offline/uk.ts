@@ -122,5 +122,7 @@ export const offlineUk = {
   offErrorLoad: 'Не вдалося завантажити офлайн-бібліотеку',
   offErrorClearCache: 'Не вдалося очистити кеш',
   offNetCheck: 'Перевірити мережу',
+  offDownloadedTitle: 'Завантажені',
+  offDownloadedEmpty: 'Завантажених треків поки немає.',
   offExportCached: 'Експорт кешу',
 };

@@ -5582,7 +5582,6 @@ dependencies = [
 [[package]]
 name = "sc-audio"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=main#84eb5d16aace9c7556a50b8b225cd7d2c9e69b92"
 dependencies = [
  "audiopus",
  "cpal",
@@ -5627,15 +5626,16 @@ dependencies = [
 [[package]]
 name = "sc-auth"
 version = "0.1.0"
-source = "git+https://github.com/zxcloli666/SoundCloud-Core?branch=main#84eb5d16aace9c7556a50b8b225cd7d2c9e69b92"
 dependencies = [
  "sc-api",
  "sc-app",
  "sc-model",
  "sc-rpc",
  "sc-store",
+ "scd-android-secret",
  "serde",
  "serde_json",
+ "tempfile",
  "tokio",
  "tracing",
  "ts-rs",
@@ -6384,6 +6384,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "scd-android-secret"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "jni",
+ "ndk-context",
+]
+
+[[package]]
 name = "scd-app-icon"
 version = "0.1.0"
 dependencies = [
@@ -6742,6 +6751,7 @@ dependencies = [
  "sc-chat",
  "sc-chat-runtime",
  "sc-rpc",
+ "scd-android-secret",
  "secret-service",
  "security-framework",
  "serde",
@@ -7015,6 +7025,31 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+ "ts-rs",
+]
+
+[[package]]
+name = "scd-shell-android"
+version = "10.3.0"
+dependencies = [
+ "async-trait",
+ "jni",
+ "ndk-context",
+ "rustls",
+ "sc-app",
+ "sc-app-icon",
+ "sc-cache",
+ "sc-pay",
+ "sc-rpc",
+ "scd-app-icon",
+ "scd-dialogs",
+ "scd-host",
+ "scd-http",
+ "scd-media-keys",
+ "scd-notify",
+ "scd-opener",
+ "serde_json",
+ "tokio",
  "ts-rs",
 ]
 

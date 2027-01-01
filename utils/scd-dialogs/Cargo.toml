@@ -8,10 +8,12 @@ description = "Desktop native file, folder and save dialogs behind the sc-app Fi
 
 [dependencies]
 raw-window-handle = "0.6"
-rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "wayland"] }
 sc-app.workspace = true
 tokio = { version = "1", features = ["sync", "time"] }
 tracing = "0.1.44"
+
+[target.'cfg(any(target_os = "linux", target_os = "macos", target_os = "windows"))'.dependencies]
+rfd = { version = "0.18", default-features = false, features = ["xdg-portal", "wayland"] }
 
 [dev-dependencies]
 tokio = { version = "1.54.1", features = ["rt", "rt-multi-thread", "macros", "sync", "time"] }

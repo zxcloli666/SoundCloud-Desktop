@@ -187,6 +187,10 @@ export const settingsCoreTr = {
   stFloatingCommentsDesc:
     'Dinleyici yorumlarını parça dalga formunda göster ve çalma noktası geldiğinde baloncuk olarak aç',
   stAudioDevice: 'Ses çıkışı',
+  stDownloadTitle: 'İndirmeler',
+  stAutoDownloadLikes: 'Beğenilen parçaları indir',
+  stAutoDownloadLikesDesc:
+    'Beğenilen parçalar otomatik olarak indirilir. Bu ayarı açtığında daha önce beğendiğin parçalar indirilmez.',
   stAudioDeviceDefault: 'Sistem varsayılanı',
   stPlayerSeekStyle: 'Oynatıcı sarma çubuğu',
   stPlayerSeekStyleDesc: 'Varsayılan olarak dalga formu veya sade çubuk',
