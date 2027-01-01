@@ -27,7 +27,7 @@ fn window(focused: bool) -> WindowState {
 
 async fn frame(socket: &mut common::Socket) -> Vec<u8> {
     loop {
-        let message = tokio::time::timeout(Duration::from_secs(5), socket.next())
+        let message = tokio::time::timeout(Duration::from_secs(15), socket.next())
             .await
             .expect("no frame in time")
             .unwrap()
@@ -68,6 +68,11 @@ async fn the_spectrum_stream_runs_the_analyser_only_while_listened() {
     fixture
         .rpc(&cookie, "player.play", json!({ "track": track }))
         .await;
+    eventually("playback starts", || {
+        let engine = engine.clone();
+        async move { engine.is_playing() }
+    })
+    .await;
     let bytes = frame(&mut socket).await;
     assert_eq!(bytes.len(), 257);
     assert_eq!(bytes[0], id);

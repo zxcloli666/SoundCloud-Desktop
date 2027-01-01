@@ -347,11 +347,18 @@ async fn like_auto_downloads_only_new_likes_and_toggle_saves_a_track() {
         .await;
     assert_eq!(liked, json!(true));
     common::eventually("fresh like downloaded in background", || {
-        let cache = cache.clone();
+        let app = app.clone();
         let fresh = fresh.clone();
-        async move { cache.is_pinned(&fresh) }
+        async move {
+            app.store().get(sc_cache::SAVED_KEY).is_some_and(|slice| {
+                slice.value["urns"]
+                    .as_array()
+                    .is_some_and(|urns| urns.iter().any(|urn| urn == fresh.as_str()))
+            })
+        }
     })
     .await;
+    assert!(cache.is_pinned(&fresh));
     assert!(!cache.is_pinned(&already));
 
     let removed = fixture
