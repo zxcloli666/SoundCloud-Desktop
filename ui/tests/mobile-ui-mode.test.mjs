@@ -250,6 +250,26 @@ test('mobile dock and player are floating rounded cards', () => {
   assert.match(hiddenDockRule, /pointer-events:\s*none\s*;/);
 });
 
+test('network check service rows fit the mobile modal width', () => {
+  const modalCss = readFileSync(uiPath('src/ui/Modal.css'), 'utf8');
+  const backdrop = modalCss.match(/\.ui-modal-backdrop\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(backdrop, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*;/);
+  const wrap = modalCss.match(/\.ui-modal-wrap\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(wrap, /min-width:\s*0\s*;/);
+
+  const netCss = readFileSync(uiPath('src/net-check/NetCheck.css'), 'utf8');
+  const mobileNet = netCss.match(/@media \(max-width: 560px\)\s*\{([\s\S]*)\}/)?.[1] ?? '';
+  assert.match(mobileNet, /\.nc-scroll\s*\{[^}]*padding:\s*22px 14px 4px/);
+
+  const rowsCss = readFileSync(uiPath('src/net-check/NetCheckRows.css'), 'utf8');
+  const table = rowsCss.match(/\.nc-table\s*\{([^}]*)\}/)?.[1] ?? '';
+  assert.match(table, /min-width:\s*0\s*;/);
+  assert.match(table, /overflow:\s*hidden\s*;/);
+  const mobileRows = rowsCss.match(/@media \(max-width: 560px\)\s*\{([\s\S]*)\}/)?.[1] ?? '';
+  assert.match(mobileRows, /\.nc-row\s*\{[^}]*padding:\s*9px 10px/);
+  assert.match(mobileRows, /\.nc-table__col,\s*\.nc-cell\s*\{[^}]*width:\s*24px/);
+});
+
 test('mobile settings uses a menu list and opens sections on a separate screen', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   apply(store, 'settings.core', { language: 'en' });
