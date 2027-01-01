@@ -506,3 +506,8 @@ html[data-mobile] .msheet__panel.q-panel .q-head {
 html[data-mobile] .ly-panel {
   z-index: 160;
 }
+
+/* The home-hidden dock still has layout; it must not catch taps. */
+html[data-mobile] .npb[data-home-hidden="true"] .npb-dock {
+  pointer-events: none;
+}

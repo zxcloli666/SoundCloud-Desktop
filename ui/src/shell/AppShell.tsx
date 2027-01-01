@@ -240,7 +240,7 @@ export const AppShell = memo(function AppShell() {
           )}
 
           <ProfileScope id="promo-showcase">
-            <PromoShowcase dockHidden={hideNowPlaying} />
+            <PromoShowcase dockHidden={deckChrome} />
           </ProfileScope>
         </>
       )}

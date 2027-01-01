@@ -243,6 +243,11 @@ test('mobile dock and player are floating rounded cards', () => {
   assert.match(hostRule, /margin:\s*0\s*10px\s*10px\s*;/);
   const dockRule = shellCss.match(/html\[data-mobile\]\s+\.npb-dock\s*\{([^}]*)\}/)?.[1] ?? '';
   assert.match(dockRule, /border-radius:\s*20px\s*;/);
+  const hiddenDockRule =
+    shellCss.match(
+      /html\[data-mobile\]\s+\.npb\[data-home-hidden="true"\]\s+\.npb-dock\s*\{([^}]*)\}/,
+    )?.[1] ?? '';
+  assert.match(hiddenDockRule, /pointer-events:\s*none\s*;/);
 });
 
 test('mobile library shows profile card, toolbar without Soundprint and loading list', async () => {

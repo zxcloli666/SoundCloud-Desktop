@@ -37,16 +37,29 @@ export function usePlayerDockStatus(dockRef: RefObject<HTMLDivElement | null>) {
 export function usePlayerDockHeight(
   dockRef: RefObject<HTMLDivElement | null>,
   extraHeight: number,
+  hiddenHeight: number | null = null,
 ) {
   useEffect(() => {
     const dock = dockRef.current;
     if (!dock) return;
+    const style = document.documentElement.style;
     let last = '';
+    const clear = () => {
+      if (last && style.getPropertyValue('--dock-height') === last) {
+        style.removeProperty('--dock-height');
+      }
+    };
+    if (hiddenHeight !== null) {
+      last = `${Math.round(hiddenHeight)}px`;
+      if (style.getPropertyValue('--dock-height') !== last) {
+        style.setProperty('--dock-height', last);
+      }
+      return clear;
+    }
     const apply = (rawHeight: number) => {
       const h = Math.round(rawHeight + extraHeight);
       const next = `${h}px`;
       if (next === last) return;
-      const style = document.documentElement.style;
       const current = style.getPropertyValue('--dock-height');
       if (!current && h === 110) {
         last = next;
@@ -64,6 +77,9 @@ export function usePlayerDockHeight(
       if (boxHeight > 0) apply(boxHeight);
     });
     ro.observe(dock);
-    return () => ro.disconnect();
-  }, [dockRef, extraHeight]);
+    return () => {
+      ro.disconnect();
+      clear();
+    };
+  }, [dockRef, extraHeight, hiddenHeight]);
 }

@@ -1,5 +1,11 @@
 import { memo, type MouseEvent as ReactMouseEvent, useEffect, useRef, useState } from 'react';
-import { MOBILE_DOCK_SPACE, rpc, useSlice } from '../core';
+import {
+  MOBILE_DOCK_SPACE,
+  MOBILE_TAB_BAR_HEIGHT,
+  MOBILE_TAB_BAR_MARGIN,
+  rpc,
+  useSlice,
+} from '../core';
 import { useLayoutContextMenu } from './LayoutContextMenu';
 import { MobileNowPlaying } from './MobileNowPlaying';
 import { MobilePlayerBar } from './MobilePlayerBar';
@@ -19,8 +25,13 @@ export const MobileNowPlayingDock = memo(function MobileNowPlayingDock({
   const { pullState, pullDistanceRef, onPull } = usePlayerPull(hasTrack, setExpanded, pullRootRef);
   const dockRef = useRef<HTMLDivElement | null>(null);
   const layoutMenu = useLayoutContextMenu('player');
+  const dockHidden = !hasTrack || homeHidden;
   usePlayerDockStatus(dockRef);
-  usePlayerDockHeight(dockRef, MOBILE_DOCK_SPACE);
+  usePlayerDockHeight(
+    dockRef,
+    MOBILE_DOCK_SPACE,
+    dockHidden ? MOBILE_TAB_BAR_HEIGHT + MOBILE_TAB_BAR_MARGIN : null,
+  );
 
   useEffect(() => {
     if (hasTrack) return;
