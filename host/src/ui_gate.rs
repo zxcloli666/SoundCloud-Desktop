@@ -39,6 +39,9 @@ pub(crate) async fn run_projection_with_pause(
     let visible = *drawing.borrow();
     let mut bus = visible.then(|| store.bus().subscribe());
     let mut dirty = !visible;
+    if visible {
+        on_batch(Batch::All);
+    }
 
     loop {
         if let Some(rx) = bus.as_mut() {
@@ -158,6 +161,27 @@ mod tests {
         tx.send(true).unwrap();
         tokio::time::sleep(std::time::Duration::from_millis(20)).await;
         assert!(reopened.load(Ordering::Relaxed));
+        task.abort();
+    }
+
+    #[tokio::test]
+    async fn projection_started_visible_refreshes_immediately() {
+        let store = Store::new(16);
+        let (_tx, rx) = watch::channel(true);
+        let refreshed = Arc::new(AtomicBool::new(false));
+        let hook = Arc::clone(&refreshed);
+
+        let task = tokio::spawn(async move {
+            run_projection(store, rx, move |batch| {
+                if matches!(batch, Batch::All) {
+                    hook.store(true, Ordering::Relaxed);
+                }
+            })
+            .await;
+        });
+
+        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
+        assert!(refreshed.load(Ordering::Relaxed));
         task.abort();
     }
 
