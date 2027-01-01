@@ -73,7 +73,7 @@ export { RichText, type RichTextProps } from './RichText';
 export { Row, type RowProps } from './Row';
 export { SafeImg, type SafeImgProps } from './SafeImg';
 export { SaveCollectionMenu } from './SaveCollectionMenu';
-export { formatExportSkipped } from './SaveCollectionProgress';
+export { formatExportSkipped, ProgressRing } from './SaveCollectionProgress';
 export { Seek, type SeekProps, type SeekVariant } from './Seek';
 export { Segmented, type SegmentedOption, type SegmentedProps } from './Segmented';
 export { Shelf, type ShelfProps } from './Shelf';

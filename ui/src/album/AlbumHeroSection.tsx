@@ -1,9 +1,9 @@
-import { type CSSProperties, memo, useCallback, useMemo } from 'react';
+import { type CSSProperties, memo, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
-import type { ExportEffects, ExportFormat } from '../core/gen/rpc';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
 import {
+  ArrowDownToLineIcon,
   Avatar,
   CalendarIcon,
   CheckIcon,
@@ -16,8 +16,8 @@ import {
   LibraryIcon,
   PauseIcon,
   PlayIcon,
+  ProgressRing,
   SafeImg,
-  SaveCollectionMenu,
   ShuffleIcon,
   SparklesIcon,
 } from '../ui';
@@ -46,6 +46,7 @@ const AlbumPlayButtons = memo(function AlbumPlayButtons({
   const t = useT();
   const play = useSlice('ui.album_play', (s) => s);
   const activePlaying = Boolean(play?.playing_from);
+  const label = activePlaying ? t('albPauseAlbum') : t('albPlayAlbum');
 
   return (
     <>
@@ -53,21 +54,23 @@ const AlbumPlayButtons = memo(function AlbumPlayButtons({
         type="button"
         data-ui="album-play"
         disabled={disabled}
+        aria-label={label}
+        title={label}
         className={star ? 'alb-play-btn is-star' : 'alb-play-btn'}
         onClick={() => void rpc('ui.album_play_all', { shuffle: false }).catch(() => {})}
       >
-        {activePlaying ? <PauseIcon size={16} /> : <PlayIcon size={16} />}
-        <span>{activePlaying ? t('albPauseAlbum') : t('albPlayAlbum')}</span>
+        {activePlaying ? <PauseIcon size={20} /> : <PlayIcon size={20} />}
       </button>
       <button
         type="button"
         data-ui="album-shuffle"
         disabled={disabled}
+        aria-label={t('shuffle')}
+        title={t('shuffle')}
         className="alb-pill-btn"
         onClick={() => void rpc('ui.album_play_all', { shuffle: true }).catch(() => {})}
       >
-        <ShuffleIcon size={15} />
-        <span>{t('shuffle')}</span>
+        <ShuffleIcon size={17} />
       </button>
     </>
   );
@@ -77,52 +80,68 @@ const AlbumLikeButton = memo(function AlbumLikeButton() {
   const t = useT();
   const like = useSlice('ui.album_like', (s) => s);
   const liked = Boolean(like?.liked);
+  const label = liked ? t('albSaved') : t('albSave');
 
   return (
     <button
       type="button"
       data-ui="album-like"
       data-active={liked ? 'true' : undefined}
+      aria-label={label}
+      aria-pressed={liked}
+      title={liked ? t('albSaved') : t('albSaveHint')}
       className={liked ? 'alb-pill-btn is-liked' : 'alb-pill-btn'}
       onClick={() => void rpc('ui.album_toggle_like').catch(() => {})}
     >
-      <HeartIcon size={15} filled={liked} />
-      <span>{liked ? t('albSaved') : t('albSave')}</span>
+      <HeartIcon size={17} filled={liked} />
     </button>
   );
 });
 
-const AlbumSaveMenu = memo(function AlbumSaveMenu() {
+const AlbumDownloadButton = memo(function AlbumDownloadButton({ disabled }: { disabled: boolean }) {
   const t = useT();
-  const onSaveCache = useCallback(() => {
+  const save = useSlice('ui.album_save', (s) => s);
+  const caching = Boolean(save?.caching);
+  const total = save?.total ?? 0;
+  const saved = save?.saved ?? 0;
+  const complete = !caching && total > 0 && saved >= total;
+  const progress = save && save.cache_total > 0 ? save.cache_done / save.cache_total : 0;
+  const label = caching
+    ? t('saveCacheProgress')
+    : complete
+      ? t('saveCacheAllSaved')
+      : t('saveMenuLabel');
+  const inactive = !caching && complete;
+
+  const onClick = () => {
+    if (disabled || inactive) return;
+    if (caching) {
+      void rpc('ui.album_cancel_cache').catch(() => {});
+      return;
+    }
     void rpc('ui.album_save_cache').catch(() => {});
-  }, []);
-  const onCancelCache = useCallback(() => {
-    void rpc('ui.album_cancel_cache').catch(() => {});
-  }, []);
-  const onExport = useCallback(
-    (format: ExportFormat, effects?: ExportEffects) => {
-      void rpc('ui.album_export', {
-        format,
-        effects,
-        dialog: { title: t('savePickFolder') },
-      }).catch(() => {});
-    },
-    [t],
-  );
-  const onCancelExport = useCallback(() => {
-    void rpc('ui.album_cancel_export').catch(() => {});
-  }, []);
+  };
 
   return (
-    <SaveCollectionMenu
-      sliceKey="ui.album_save"
-      variant="pill"
-      onCacheStart={onSaveCache}
-      onCacheCancel={onCancelCache}
-      onExportStart={onExport}
-      onExportCancel={onCancelExport}
-    />
+    <button
+      type="button"
+      data-ui="album-download"
+      disabled={disabled || inactive}
+      aria-label={label}
+      title={label}
+      className={caching || complete ? 'alb-pill-btn is-lit' : 'alb-pill-btn'}
+      onClick={onClick}
+    >
+      <span className="alb-round-ic">
+        {caching ? (
+          <ProgressRing value={progress} size={18} />
+        ) : complete ? (
+          <CheckIcon size={16} />
+        ) : (
+          <ArrowDownToLineIcon size={17} />
+        )}
+      </span>
+    </button>
   );
 });
 
@@ -250,7 +269,7 @@ export const AlbumHeroSection = memo(function AlbumHeroSection() {
           <div className="alb-actions">
             <AlbumPlayButtons disabled={hero.available_count === 0} star={hero.has_star} />
             <AlbumLikeButton />
-            <AlbumSaveMenu />
+            <AlbumDownloadButton disabled={hero.available_count === 0} />
           </div>
         }
       />
