@@ -10,6 +10,7 @@ import { OfferBar, OfferProof, OfferTimer } from './OfferCopy';
 import { PartnerBonusBanner } from './PartnerBonusBanner';
 import { activePartnerAttribution, computePartnerDiscount } from './partner';
 import { ReceiptActions, ReceiptExtras } from './ReceiptActions';
+import { monthsFromPlan } from './renewalFormat';
 import { StarBadge } from './StarBadge';
 import { GiftIcon } from './StarIcons';
 import { LegalNote } from './StarWidgets';
@@ -77,11 +78,18 @@ const ReceiptLines = memo(function ReceiptLines() {
   const bonusTag = useSlice('pay.chooser', (c) => c?.receipt.bonus_tag ?? null);
   const offerId = useSlice('pay.chooser', (c) => c?.offer_id ?? null);
   const hasRefBonus = useSlice('pay.chooser', (c) => c?.ref_bonus != null);
+  const renewal = useSlice('pay.subscription', (s) => s?.renewal ?? null);
   const partner = useSlice('pay.partner', (p) => p ?? null);
 
   const payingContinue = continueUntil != null && step === 'pay' && activeOrder != null;
-  const shownTier = payingContinue ? activeOrder.tier : tier;
-  const months = payingContinue ? 1 : chooserMonths;
+  const continuePlan = renewal?.continue ?? null;
+  const shownTier = payingContinue ? (continuePlan?.tier ?? activeOrder.tier) : tier;
+  const months = payingContinue
+    ? monthsFromPlan(
+        continuePlan?.plan_id ?? activeOrder.plan_id ?? renewal?.plan_id,
+        renewal?.period_days,
+      )
+    : chooserMonths;
   const method = payingContinue ? activeOrder.method : chooserMethod;
   const recurring = payingContinue ? true : chooserRecurring;
   const nextRenewAt = payingContinue ? continueUntil : chooserRenewAt;

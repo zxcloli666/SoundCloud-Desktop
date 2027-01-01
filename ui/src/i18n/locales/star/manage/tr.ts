@@ -190,4 +190,11 @@ export const starManageTr = {
   spErrOfferDeviceUsed: 'Bu teklif bu cihazda zaten kullanıldı.',
   spErrOfferCardUsed: 'Bu teklif bu kartla zaten kullanıldı.',
   spErrMethodUnavailable: 'Bu yöntem bu plan için kullanılamıyor.',
+  spPausedRenewalTitle: 'Kişisel otomatik yenileme duraklatıldı',
+  spPausedRenewalSub: 'Paylaşımlı plandayken ücret alınmaz. Ayrıldığında {count} günün kalır.',
+  spSwitchAutoRenewCancel: 'Mevcut otomatik yenileme ({plan}) ödemeden sonra kapanır.',
+  spSwitchAutoRenewReplace: 'Mevcut otomatik yenileme ({plan}) ödemeden sonra yenisiyle değişir.',
+  spJoinCancelRenewal: 'Plana katıldığında {method} ile kişisel otomatik yenilemen kapanır.',
+  spJoinPauseRenewal:
+    'Katıldığında çifte ücret olmaması için kişisel otomatik yenilemen duraklatılır veya kapanır.',
 };

@@ -187,4 +187,11 @@ export const starManageRu = {
   spErrOfferDeviceUsed: 'На этом устройстве предложение уже использовано.',
   spErrOfferCardUsed: 'С этой картой предложение уже использовано.',
   spErrMethodUnavailable: 'Этот способ недоступен для этого тарифа.',
+  spPausedRenewalTitle: 'Личное автопродление на паузе',
+  spPausedRenewalSub: 'Пока вы в общем тарифе, списаний нет. После выхода останутся {count} дн.',
+  spSwitchAutoRenewCancel: 'Текущее автопродление ({plan}) отключится после оплаты.',
+  spSwitchAutoRenewReplace: 'Текущее автопродление ({plan}) заменится новым после оплаты.',
+  spJoinCancelRenewal: 'Личное автопродление через {method} отключится при вступлении в тариф.',
+  spJoinPauseRenewal:
+    'При вступлении личное автопродление встанет на паузу или отключится, двойных списаний не будет.',
 };

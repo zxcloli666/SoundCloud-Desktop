@@ -192,4 +192,14 @@ export const starManageDe = {
   spErrOfferDeviceUsed: 'Dieses Angebot wurde auf diesem Gerät bereits genutzt.',
   spErrOfferCardUsed: 'Dieses Angebot wurde mit dieser Karte bereits genutzt.',
   spErrMethodUnavailable: 'Diese Methode ist für diesen Tarif nicht verfügbar.',
+  spPausedRenewalTitle: 'Persönliche Auto-Verlängerung pausiert',
+  spPausedRenewalSub:
+    'Keine Abbuchungen im geteilten Tarif. Nach dem Austritt bleiben {count} Tage erhalten.',
+  spSwitchAutoRenewCancel: 'Die aktuelle Auto-Verlängerung ({plan}) endet nach der Zahlung.',
+  spSwitchAutoRenewReplace:
+    'Die aktuelle Auto-Verlängerung ({plan}) wird nach der Zahlung ersetzt.',
+  spJoinCancelRenewal:
+    'Deine persönliche Auto-Verlängerung über {method} wird beim Beitritt beendet.',
+  spJoinPauseRenewal:
+    'Beim Beitritt wird deine persönliche Auto-Verlängerung pausiert oder beendet, damit nichts doppelt abgebucht wird.',
 };

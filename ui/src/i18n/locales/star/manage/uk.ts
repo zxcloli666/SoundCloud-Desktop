@@ -190,4 +190,12 @@ export const starManageUk: Record<keyof typeof starManageEn, string> = {
   spErrOfferDeviceUsed: 'На цьому пристрої пропозицію вже використано.',
   spErrOfferCardUsed: 'З цією карткою пропозицію вже використано.',
   spErrMethodUnavailable: 'Цей спосіб недоступний для цього тарифу.',
+  spPausedRenewalTitle: 'Особисте автопродовження на паузі',
+  spPausedRenewalSub:
+    'Поки ви в спільному тарифі, списань немає. Після виходу залишаться {count} дн.',
+  spSwitchAutoRenewCancel: 'Поточне автопродовження ({plan}) вимкнеться після оплати.',
+  spSwitchAutoRenewReplace: 'Поточне автопродовження ({plan}) заміниться новим після оплати.',
+  spJoinCancelRenewal: 'Особисте автопродовження через {method} вимкнеться після вступу до тарифу.',
+  spJoinPauseRenewal:
+    'Після вступу особисте автопродовження стане на паузу або вимкнеться, подвійних списань не буде.',
 };

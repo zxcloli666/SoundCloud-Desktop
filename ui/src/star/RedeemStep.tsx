@@ -2,7 +2,7 @@ import { memo, useRef, useState } from 'react';
 import { rpc, useSlice } from '../core';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
-import { codeErrorKey } from './format';
+import { codeErrorKey, methodTitleKey } from './format';
 import { isPlainPartnerDraft, parsePartnerSlug, partnerErrorKey } from './partner';
 import { StarBtn, StarTitle } from './StarPrimitives';
 import { StarDone } from './StarWidgets';
@@ -19,6 +19,7 @@ export const RedeemStep = memo(function RedeemStep() {
   const submitting = useSlice('pay.redeem', (r) => r?.submitting ?? false);
   const error = useSlice('pay.redeem', (r) => r?.error ?? null);
   const premium = useSlice('pay.subscription', (s) => s?.premium ?? false);
+  const renewal = useSlice('pay.subscription', (s) => s?.renewal ?? null);
 
   const [draft, setDraft] = useState(raw);
   const [partnerBusy, setPartnerBusy] = useState(false);
@@ -139,6 +140,13 @@ export const RedeemStep = memo(function RedeemStep() {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+        {kind === 'join' && renewal && (
+          <div data-ui="star-join-renew-note" className="sp-join-note">
+            {renewal.method === 'stars'
+              ? t('spJoinCancelRenewal', { method: t(methodTitleKey(renewal.method)) })
+              : t('spJoinPauseRenewal')}
           </div>
         )}
         {error && <div className="sp-redeem-err">{t(codeErrorKey(error))}</div>}

@@ -5,6 +5,7 @@ import { useT } from '../i18n';
 import { CheckIcon, SparklesIcon } from '../ui';
 import { monthsPlanKey, passDate } from './format';
 import { computePartnerDiscount, type PartnerDiscount } from './partner';
+import { type ChooserSwitchSnap, formatRenewalPlan, switchRenewalNoticeKey } from './renewalFormat';
 import { StarLabel, StarPanel } from './StarPrimitives';
 
 const EMPTY_PLANS: PayPlanItem[] = [];
@@ -130,6 +131,45 @@ const CarryPreview = memo(function CarryPreview() {
   );
 });
 
+function sameSwitchSnap(a: ChooserSwitchSnap | null, b: ChooserSwitchSnap | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.tier === b.tier &&
+    a.plan_id === b.plan_id &&
+    a.method_id === b.method_id &&
+    a.recurring === b.recurring &&
+    a.is_gift === b.is_gift
+  );
+}
+
+const SwitchRenewalNotice = memo(function SwitchRenewalNotice() {
+  const t = useT();
+  const renewal = useSlice('pay.subscription', (s) => s?.renewal ?? null);
+  const chooser = useSlice(
+    'pay.chooser',
+    (c): ChooserSwitchSnap | null =>
+      c
+        ? {
+            tier: c.tier,
+            plan_id: c.plan_id,
+            method_id: c.method_id,
+            recurring: c.recurring,
+            is_gift: c.receipt.is_gift,
+          }
+        : null,
+    sameSwitchSnap,
+  );
+  const key = switchRenewalNoticeKey(renewal, chooser);
+  if (!key || !renewal) return null;
+  const plan = formatRenewalPlan(t, renewal.tier, renewal.plan_id, renewal.period_days);
+  return (
+    <div data-ui="star-switch-renew" className="sp-switch-note">
+      {t(key, { plan })}
+    </div>
+  );
+});
+
 export const TermPanel = memo(function TermPanel() {
   const t = useT();
   const loading = useSlice('pay.plans', (p) => Boolean(p?.loading && !p.loaded));
@@ -175,6 +215,7 @@ export const TermPanel = memo(function TermPanel() {
         </div>
       )}
       <CarryPreview />
+      <SwitchRenewalNotice />
     </StarPanel>
   );
 });

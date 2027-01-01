@@ -63,6 +63,10 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
   spRenewTitle: 'Автоподовження',
   spRenewOffOnce: 'Вимкнено: спишемо один раз',
   spRenewEvery: 'Списується автоматично кожні {count} днів',
+  spRenewEveryMonth: 'Списується автоматично щомісяця',
+  spRenewEveryQuarter: 'Списується автоматично раз на 3 міс.',
+  spRenewEveryYear: 'Списується автоматично раз на рік',
+  spPeriodMonths: '{count} міс.',
   spRenewNext: 'Наступне списання {date} · {charge}',
   spRenewRefund:
     'Забув вимкнути? Напиши на пошту протягом 7 днів, повернемо все. Так можна раз на 6 місяців',
@@ -136,7 +140,7 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
   spStarUntilDate: 'до {date}',
   spStarInDays: 'через {count} днів',
   spQrRefresh: 'Оновити QR',
-  spQrRenewNote: 'З автопродовженням щомісяця. Вимкнути можна будь-коли.',
+  spQrRenewNote: 'З автопродовженням. Вимкнути можна будь-коли.',
   spTrialPaidCta: '{count} дн. за {price}',
   spTrialPaidTerms:
     '{count} дн. за {price}, далі {amount} на місяць. Скасувати можна будь-коли до списання.',
@@ -144,7 +148,7 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
   spContinueZeroSub: 'Зараз без списання, наступне продовження {date}. Оплачені дні збережуться.',
   spContinuePaidBindSub:
     "Прив'язка {price}, наступне продовження {date}. Оплачені дні збережуться.",
-  spContinuePrepaySub: 'Оплачені дні до {date} збережуться, новий місяць додасться зверху.',
+  spContinuePrepaySub: 'Оплачені дні до {date} збережуться, новий період додасться зверху.',
   spContinueChooseSub: 'Оберіть новий спосіб оплати. Оплачені дні до {date} збережуться.',
   spPromoBonusTagChip: '+ випадковий тег',
   spPromoBonusLineLabel: 'Бонус акції',

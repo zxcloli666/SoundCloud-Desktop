@@ -193,4 +193,15 @@ export const starManageFr = {
   spErrOfferDeviceUsed: 'Cette promotion a déjà été utilisée sur cet appareil.',
   spErrOfferCardUsed: 'Cette promotion a déjà été utilisée avec cette carte.',
   spErrMethodUnavailable: "Ce moyen de paiement n'est pas disponible pour cette offre.",
+  spPausedRenewalTitle: 'Renouvellement personnel en pause',
+  spPausedRenewalSub:
+    "Aucun prélèvement tant que vous êtes dans l'offre partagée. Il vous restera {count} jours à la sortie.",
+  spSwitchAutoRenewCancel:
+    'Votre renouvellement auto actuel ({plan}) sera désactivé après le paiement.',
+  spSwitchAutoRenewReplace:
+    'Votre renouvellement auto actuel ({plan}) sera remplacé après le paiement.',
+  spJoinCancelRenewal:
+    'Votre renouvellement personnel via {method} sera désactivé en rejoignant le groupe.',
+  spJoinPauseRenewal:
+    'En rejoignant, votre renouvellement personnel sera mis en pause ou désactivé pour éviter tout double prélèvement.',
 };

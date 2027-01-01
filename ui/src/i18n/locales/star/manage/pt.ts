@@ -191,4 +191,14 @@ export const starManagePt = {
   spErrOfferDeviceUsed: 'Esta oferta já foi usada neste dispositivo.',
   spErrOfferCardUsed: 'Esta oferta já foi usada com este cartão.',
   spErrMethodUnavailable: 'Este método não está disponível para este plano.',
+  spPausedRenewalTitle: 'Renovação pessoal pausada',
+  spPausedRenewalSub:
+    'Sem cobranças enquanto estiver no plano compartilhado. Ao sair, restarão {count} dias.',
+  spSwitchAutoRenewCancel:
+    'A renovação automática atual ({plan}) será desativada após o pagamento.',
+  spSwitchAutoRenewReplace:
+    'A renovação automática atual ({plan}) será substituída após o pagamento.',
+  spJoinCancelRenewal: 'Sua renovação pessoal via {method} será desativada ao entrar.',
+  spJoinPauseRenewal:
+    'Ao entrar, sua renovação pessoal será pausada ou desativada para evitar cobrança dupla.',
 };
