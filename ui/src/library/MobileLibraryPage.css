@@ -107,12 +107,7 @@
   padding: 4px;
   border: 1px solid var(--shell-line);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--shell-side-solid) 88%, transparent);
-  backdrop-filter: blur(var(--glass-blur-soft));
-}
-
-html[data-perf="light"] .mlib-seg.ui-segmented {
-  background: rgb(var(--surface));
+  background: var(--shell-side-solid);
 }
 
 .mlib-seg .ui-segmented__btn {

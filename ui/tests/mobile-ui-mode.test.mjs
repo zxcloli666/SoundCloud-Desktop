@@ -385,6 +385,10 @@ test('mobile library shows profile card, toolbar without Soundprint and loading 
     const labels = [...html.matchAll(/ui-segmented__btn[^"]*"[^>]*>([^<]+)</g)].map((m) => m[1]);
     assert.deepEqual(labels, ['Likes', 'Playlists', 'History', 'Offline']);
     assert.match(html, /data-ui="mobile-library-loading"/);
+    const libCss = readFileSync(uiPath('src/library/MobileLibraryPage.css'), 'utf8');
+    const segRule = libCss.match(/\.mlib-seg\.ui-segmented\s*\{([^}]*)\}/)?.[1] ?? '';
+    assert.match(segRule, /background:\s*var\(--shell-side-solid\)\s*;/);
+    assert.doesNotMatch(segRule, /backdrop-filter/);
   } finally {
     mobile.setMobileUi(false);
   }
