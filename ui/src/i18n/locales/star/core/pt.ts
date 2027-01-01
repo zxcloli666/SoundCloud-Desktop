@@ -62,6 +62,10 @@ export const starCorePt = {
   spRenewTitle: 'Renovação automática',
   spRenewOffOnce: 'Desligada: uma cobrança',
   spRenewEvery: 'Cobrança automática a cada {count} dias',
+  spRenewEveryMonth: 'Cobrança automática todo mês',
+  spRenewEveryQuarter: 'Cobrança automática a cada 3 meses',
+  spRenewEveryYear: 'Cobrança automática uma vez por ano',
+  spPeriodMonths: '{count} m.',
   spRenewNext: 'Próxima cobrança {date} · {charge}',
   spRenewRefund:
     'Esqueceu de desativar? Envie um e-mail em até 7 dias e devolvemos tudo, uma vez a cada 6 meses',
@@ -136,7 +140,7 @@ export const starCorePt = {
   spStarUntilDate: 'até {date}',
   spStarInDays: 'em {count} dias',
   spQrRefresh: 'Novo QR',
-  spQrRenewNote: 'Renovação mensal automática. Cancele quando quiser.',
+  spQrRenewNote: 'Renovação automática a cada período. Cancele quando quiser.',
   spTrialPaidCta: '{count} dias por {price}',
   spTrialPaidTerms:
     '{count} dias por {price}, depois {amount} por mês. Cancele quando quiser antes da cobrança.',
@@ -144,7 +148,7 @@ export const starCorePt = {
   spContinueZeroSub: 'Sem cobrança hoje, próxima renovação em {date}. Seus dias pagos permanecem.',
   spContinuePaidBindSub:
     '{price} para vincular, próxima renovação em {date}. Seus dias pagos permanecem.',
-  spContinuePrepaySub: 'Seus dias pagos até {date} permanecem, +1 mês será adicionado.',
+  spContinuePrepaySub: 'Seus dias pagos até {date} permanecem, o novo período será adicionado.',
   spContinueChooseSub: 'Escolha outro método de pagamento. Seus dias pagos até {date} permanecem.',
   spPromoBonusTagChip: '+ tag aleatória',
   spPromoBonusLineLabel: 'Bônus da promo',

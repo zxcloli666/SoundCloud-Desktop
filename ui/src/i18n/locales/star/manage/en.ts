@@ -187,4 +187,12 @@ export const starManageEn = {
   spErrOfferDeviceUsed: 'This offer was already used on this device.',
   spErrOfferCardUsed: 'This offer was already used with this card.',
   spErrMethodUnavailable: 'This method is not available for this plan.',
+  spPausedRenewalTitle: 'Personal auto-renew paused',
+  spPausedRenewalSub:
+    'No charges while you are in a shared plan. {count} days remain after you leave.',
+  spSwitchAutoRenewCancel: 'Current auto-renew ({plan}) will turn off after payment.',
+  spSwitchAutoRenewReplace: 'Current auto-renew ({plan}) will be replaced after payment.',
+  spJoinCancelRenewal: 'Your personal auto-renew via {method} will turn off when you join.',
+  spJoinPauseRenewal:
+    'When you join, your personal auto-renew will pause or turn off so you will not be charged twice.',
 };

@@ -6,6 +6,7 @@ import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
 import { ChevronRightIcon, OpenExternalIcon, PlusIcon, UsersIcon } from '../ui';
 import { methodTitleKey, passDate, sourceLabelKey } from './format';
+import { formatRenewalPlan } from './renewalFormat';
 import { StarBadge } from './StarBadge';
 import { GiftIcon, KeyRoundIcon } from './StarIcons';
 
@@ -47,10 +48,16 @@ export const PassSummary = memo(function PassSummary() {
   let subLine = '';
   if (status) {
     switch (status.kind) {
-      case 'renews':
+      case 'renews': {
         head = passDate(status.at);
-        subLine = `${status.charge} · ${t(methodTitleKey(status.method))}`;
+        const planLabel = sub?.renewal
+          ? formatRenewalPlan(t, sub.renewal.tier, sub.renewal.plan_id, sub.renewal.period_days)
+          : null;
+        subLine = planLabel
+          ? `${planLabel} · ${status.charge} · ${t(methodTitleKey(status.method))}`
+          : `${status.charge} · ${t(methodTitleKey(status.method))}`;
         break;
+      }
       case 'relink':
         head = t('starRelink');
         subLine = passDate(status.at);

@@ -182,4 +182,10 @@ export const starManageZh = {
   spErrOfferDeviceUsed: '此设备已使用过此优惠。',
   spErrOfferCardUsed: '此银行卡已使用过此优惠。',
   spErrMethodUnavailable: '此支付方式不适用于该方案。',
+  spPausedRenewalTitle: '个人自动续费已暂停',
+  spPausedRenewalSub: '在共享方案期间不会扣费，退出后将保留 {count} 天。',
+  spSwitchAutoRenewCancel: '付款后将关闭当前的自动续费（{plan}）。',
+  spSwitchAutoRenewReplace: '付款后将替换当前的自动续费（{plan}）。',
+  spJoinCancelRenewal: '加入后将关闭你的 {method} 个人自动续费。',
+  spJoinPauseRenewal: '加入后你的个人自动续费将暂停或关闭，不会重复扣费。',
 };

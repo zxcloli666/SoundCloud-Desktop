@@ -188,4 +188,10 @@ export const starManageKo = {
   spErrOfferDeviceUsed: '이 기기에서 이미 사용된 혜택입니다.',
   spErrOfferCardUsed: '이 카드로 이미 사용된 혜택입니다.',
   spErrMethodUnavailable: '이 요금제에는 이 수단을 쓸 수 없습니다.',
+  spPausedRenewalTitle: '개인 자동 갱신 일시중지됨',
+  spPausedRenewalSub: '공유 요금제 이용 중에는 결제되지 않으며, 나가면 {count}일이 남습니다.',
+  spSwitchAutoRenewCancel: '결제 후 현재 자동 갱신({plan})이 꺼집니다.',
+  spSwitchAutoRenewReplace: '결제 후 현재 자동 갱신({plan})이 새 설정으로 바뀝니다.',
+  spJoinCancelRenewal: '요금제에 참여하면 {method} 개인 자동 갱신이 꺼집니다.',
+  spJoinPauseRenewal: '참여 시 중복 결제가 없도록 개인 자동 갱신이 일시중지되거나 꺼집니다.',
 };

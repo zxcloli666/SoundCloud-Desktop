@@ -63,6 +63,10 @@ export const starCoreFr = {
   spRenewTitle: 'Renouvellement auto',
   spRenewOffOnce: 'Désactivé : un seul prélèvement',
   spRenewEvery: 'Prélevé automatiquement tous les {count} jours',
+  spRenewEveryMonth: 'Prélevé automatiquement chaque mois',
+  spRenewEveryQuarter: 'Prélevé automatiquement tous les 3 mois',
+  spRenewEveryYear: 'Prélevé automatiquement une fois par an',
+  spPeriodMonths: '{count} mois',
   spRenewNext: 'Prochain prélèvement le {date} · {charge}',
   spRenewRefund:
     'Oublié de le désactiver ? Écrivez-nous sous 7 jours pour un remboursement complet, une fois tous les 6 mois',
@@ -139,7 +143,7 @@ export const starCoreFr = {
   spStarUntilDate: "jusqu'au {date}",
   spStarInDays: 'dans {count} jours',
   spQrRefresh: 'Nouveau QR',
-  spQrRenewNote: 'Renouvellement mensuel auto. Désactivable à tout moment.',
+  spQrRenewNote: 'Renouvellement auto à chaque période. Désactivable à tout moment.',
   spTrialPaidCta: '{count} jours pour {price}',
   spTrialPaidTerms:
     '{count} jours pour {price}, puis {amount} par mois. Annulable à tout moment avant le débit.',
@@ -148,7 +152,8 @@ export const starCoreFr = {
     "Aucun débit aujourd'hui, prochain renouvellement le {date}. Vos jours payés sont conservés.",
   spContinuePaidBindSub:
     '{price} pour lier, prochain renouvellement le {date}. Vos jours payés sont conservés.',
-  spContinuePrepaySub: "Vos jours payés jusqu'au {date} sont conservés, 1 mois s'ajoute ensuite.",
+  spContinuePrepaySub:
+    "Vos jours payés jusqu'au {date} sont conservés, la nouvelle période s'ajoute ensuite.",
   spContinueChooseSub:
     "Choisissez un autre moyen de paiement. Vos jours payés jusqu'au {date} sont conservés.",
   spPromoBonusTagChip: '+ tag aléatoire',

@@ -115,6 +115,16 @@
   color: rgb(var(--bad));
 }
 
+.sp-join-note {
+  margin-top: 12px;
+  border-radius: 12px;
+  background: rgb(var(--warn) / 0.1);
+  padding: 9px 14px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: rgb(var(--ink) / 0.85);
+}
+
 .sp-redeem-acts {
   margin-top: 20px;
   display: flex;

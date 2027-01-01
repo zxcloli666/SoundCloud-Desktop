@@ -63,6 +63,10 @@ export const starCoreDe = {
   spRenewTitle: 'Auto-Verlängerung',
   spRenewOffOnce: 'Aus: einmalige Abbuchung',
   spRenewEvery: 'Automatisch alle {count} Tage abgebucht',
+  spRenewEveryMonth: 'Wird automatisch jeden Monat abgebucht',
+  spRenewEveryQuarter: 'Wird automatisch alle 3 Monate abgebucht',
+  spRenewEveryYear: 'Wird automatisch einmal im Jahr abgebucht',
+  spPeriodMonths: '{count} Mon.',
   spRenewNext: 'Nächste Abbuchung {date} · {charge}',
   spRenewRefund:
     'Ausschalten vergessen? Schreib uns innerhalb von 7 Tagen für eine volle Erstattung, einmal alle 6 Monate',
@@ -139,7 +143,7 @@ export const starCoreDe = {
   spStarUntilDate: 'bis {date}',
   spStarInDays: 'in {count} Tagen',
   spQrRefresh: 'Neuer QR',
-  spQrRenewNote: 'Verlängert sich monatlich. Jederzeit kündbar.',
+  spQrRenewNote: 'Verlängert sich automatisch. Jederzeit kündbar.',
   spTrialPaidCta: '{count} Tage für {price}',
   spTrialPaidTerms:
     '{count} Tage für {price}, danach {amount} pro Monat. Jederzeit vor Abbuchung kündbar.',
@@ -148,7 +152,7 @@ export const starCoreDe = {
     'Heute keine Abbuchung, nächste Verlängerung am {date}. Bezahlte Tage bleiben.',
   spContinuePaidBindSub:
     '{price} zum Verknüpfen, nächste Verlängerung am {date}. Bezahlte Tage bleiben.',
-  spContinuePrepaySub: 'Bezahlte Tage bis {date} bleiben, +1 Monat kommt oben drauf.',
+  spContinuePrepaySub: 'Bezahlte Tage bis {date} bleiben, der neue Zeitraum kommt oben drauf.',
   spContinueChooseSub: 'Wähle eine neue Zahlungsmethode. Bezahlte Tage bis {date} bleiben.',
   spPromoBonusTagChip: '+ Zufalls-Tag',
   spPromoBonusLineLabel: 'Aktionsbonus',

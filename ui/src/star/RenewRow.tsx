@@ -5,6 +5,7 @@ import { useT } from '../i18n';
 import { InfoCircleIcon, Switch } from '../ui';
 import { BindItem } from './BindItem';
 import { passDate } from './format';
+import { formatRenewalCadence } from './renewalFormat';
 
 type RenewSnap = {
   available: boolean;
@@ -124,7 +125,7 @@ export const RenewRow = memo(function RenewRow() {
   } else if (ownLink) {
     subText = t('spRenewOnceNote');
   } else {
-    subText = t('spRenewEvery', { count: snap.periodDays });
+    subText = formatRenewalCadence(t, snap.periodDays);
   }
 
   return (

@@ -183,4 +183,12 @@ export const starManageAr = {
   spErrOfferDeviceUsed: 'تم استخدام هذا العرض مسبقاً على هذا الجهاز.',
   spErrOfferCardUsed: 'تم استخدام هذا العرض مسبقاً بهذه البطاقة.',
   spErrMethodUnavailable: 'هذه الطريقة غير متاحة لهذه الخطة.',
+  spPausedRenewalTitle: 'التجديد التلقائي الشخصي متوقف مؤقتاً',
+  spPausedRenewalSub:
+    'لا توجد خصومات أثناء وجودك في خطة مشتركة. سيبقى لك {count} يوماً عند المغادرة.',
+  spSwitchAutoRenewCancel: 'سيتم إيقاف التجديد التلقائي الحالي ({plan}) بعد الدفع.',
+  spSwitchAutoRenewReplace: 'سيتم استبدال التجديد التلقائي الحالي ({plan}) بعد الدفع.',
+  spJoinCancelRenewal: 'سيتم إيقاف تجديدك الشخصي عبر {method} عند الانضمام.',
+  spJoinPauseRenewal:
+    'عند الانضمام، سيتم إيقاف تجديدك الشخصي مؤقتاً أو إلغاؤه حتى لا يتم الخصم مرتين.',
 };

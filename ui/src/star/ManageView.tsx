@@ -7,6 +7,7 @@ import { ChevronRightIcon, ClockIcon, RefreshIcon, Switch, UsersIcon } from '../
 import { BindItem } from './BindItem';
 import { methodTitleKey, passDate, sourceLabelKey, tierLabelKey } from './format';
 import { DiscordCard, ManageAlerts, MemberCard, TenureCard } from './ManageCards';
+import { formatRenewalPlan } from './renewalFormat';
 import { StarBtn, StarIconTile, StarPanel, StarRow } from './StarPrimitives';
 import { PageLink, SeatDots } from './StarWidgets';
 
@@ -44,6 +45,12 @@ const RenewalRow = memo(function RenewalRow() {
       sub={
         status?.kind === 'renews' ? (
           <span className="sp-tabular">
+            {renewal && (
+              <>
+                {formatRenewalPlan(t, renewal.tier, renewal.plan_id, renewal.period_days)}
+                {' · '}
+              </>
+            )}
             <span className="sp-renew-strong">
               {passDate(status.at)} · {status.charge}
             </span>
@@ -183,6 +190,31 @@ const SeatsRow = memo(function SeatsRow() {
   );
 });
 
+const PausedRenewalRow = memo(function PausedRenewalRow() {
+  const t = useT();
+  const paused = useSlice('pay.subscription', (s) => s?.paused_renewal ?? null);
+  if (!paused) return null;
+
+  return (
+    <StarRow
+      data-ui="star-paused-renewal"
+      icon={
+        <StarIconTile>
+          <ClockIcon size={16} />
+        </StarIconTile>
+      }
+      title={t('spPausedRenewalTitle')}
+      sub={
+        <span className="sp-tabular">
+          {formatRenewalPlan(t, paused.tier, paused.plan_id, paused.period_days)}
+          {' · '}
+          {t('spPausedRenewalSub', { count: paused.remaining_days })}
+        </span>
+      }
+    />
+  );
+});
+
 export const ManageView = memo(function ManageView() {
   return (
     <ProfileScope id="star-manage">
@@ -191,6 +223,7 @@ export const ManageView = memo(function ManageView() {
       <TenureCard />
       <StarPanel data-ui="star-manage" pad={false} className="sp-manage-list">
         <RenewalRow />
+        <PausedRenewalRow />
         <TrialRow />
         <BindList />
         <SeatsRow />
