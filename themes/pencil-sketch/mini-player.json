@@ -1,0 +1,36 @@
+﻿{
+  "$schema": "../mini-player.schema.json",
+  "version": 1,
+  "window": {
+    "material": "none",
+    "shape": {
+      "type": "rounded-rect",
+      "radius": 18
+    },
+    "fill": "#0c0c0e",
+    "border": {
+      "width": 1,
+      "paint": "#ffffff24"
+    }
+  },
+  "layers": [
+    {
+      "id": "sketch-bg",
+      "type": "image",
+      "src": "assets/sketch.jpg",
+      "fit": "cover",
+      "opacity": 0.55
+    },
+    {
+      "id": "glass-vignette",
+      "type": "rect",
+      "fill": "#0c0c0e88"
+    }
+  ],
+  "slots": {
+    "play": {
+      "fill": "#f2f2f2",
+      "fg": "#18181b"
+    }
+  }
+}
