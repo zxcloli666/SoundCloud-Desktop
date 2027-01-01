@@ -4,12 +4,14 @@ import type { UploadAction, UploadProblem } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
 import { navigate } from '../router';
+import { openArtistStudio } from '../studio';
 import {
   AlertCircleIcon,
   Button,
   CircleCheckIcon,
   LoaderIcon,
   LockIcon,
+  OpenExternalIcon,
   RotateCcwIcon,
 } from '../ui';
 import './UploadStatus.css';
@@ -119,9 +121,11 @@ const UploadInFlight = memo(function UploadInFlight({ id }: { id: string }) {
 
 const UploadFinished = memo(function UploadFinished({
   id,
+  isPublic,
   onClose,
 }: {
   id: string;
+  isPublic: boolean;
   onClose: () => void;
 }) {
   const t = useT();
@@ -143,6 +147,17 @@ const UploadFinished = memo(function UploadFinished({
         >
           {t('upAnother')}
         </Button>
+        {isPublic && (
+          <Button
+            variant="ghost"
+            size="md"
+            data-ui="upload-open-studio"
+            icon={<OpenExternalIcon size={13} />}
+            onClick={() => openArtistStudio()}
+          >
+            {t('studioOpenInStudio')}
+          </Button>
+        )}
         {trackUrn && (
           <Button
             variant="primary"
@@ -241,13 +256,15 @@ const UploadFailed = memo(function UploadFailed({
 
 export const UploadStatus = memo(function UploadStatus({
   id,
+  isPublic = true,
   onClose,
 }: {
   id: string;
+  isPublic?: boolean;
   onClose: () => void;
 }) {
   const phase = useSlice(`upload:${id}`, (u) => u?.phase ?? 'sending');
-  if (phase === 'done') return <UploadFinished id={id} onClose={onClose} />;
+  if (phase === 'done') return <UploadFinished id={id} isPublic={isPublic} onClose={onClose} />;
   if (phase === 'failed') return <UploadFailed id={id} onClose={onClose} />;
   return <UploadInFlight id={id} />;
 });

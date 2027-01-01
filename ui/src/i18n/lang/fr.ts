@@ -30,6 +30,7 @@ import { starGiftBoxFr } from '../locales/star/gift-box/fr';
 import { starManageFr } from '../locales/star/manage/fr';
 import { starPartnerFr } from '../locales/star/partner/fr';
 import { starShopFr } from '../locales/star/shop/fr';
+import { studioFr } from '../locales/studio/fr';
 import { systemFr } from '../locales/system/fr';
 import { togetherFr } from '../locales/together/fr';
 import { trackFr } from '../locales/track/fr';
@@ -75,6 +76,7 @@ const fr: Messages = {
   ...chatRoomFr,
   ...recapFr,
   ...recognizeFr,
+  ...studioFr,
 };
 
 export default fr;

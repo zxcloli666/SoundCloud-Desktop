@@ -5,6 +5,7 @@ export const APP_LINKS = {
   boosty: 'https://boosty.to/scnative',
   status: 'https://status.getsoundcloud.app',
   portal: 'https://portal.getsoundcloud.app',
+  portalStudio: 'https://portal.getsoundcloud.app/studio',
   android: 'https://scnative.dev/android',
   ios: 'https://scnative.dev/ios',
 } as const;

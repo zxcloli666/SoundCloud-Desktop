@@ -30,6 +30,7 @@ import { starGiftBoxKo } from '../locales/star/gift-box/ko';
 import { starManageKo } from '../locales/star/manage/ko';
 import { starPartnerKo } from '../locales/star/partner/ko';
 import { starShopKo } from '../locales/star/shop/ko';
+import { studioKo } from '../locales/studio/ko';
 import { systemKo } from '../locales/system/ko';
 import { togetherKo } from '../locales/together/ko';
 import { trackKo } from '../locales/track/ko';
@@ -75,6 +76,7 @@ const ko: Messages = {
   ...chatRoomKo,
   ...recapKo,
   ...recognizeKo,
+  ...studioKo,
 };
 
 export default ko;

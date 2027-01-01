@@ -30,6 +30,7 @@ import { starGiftBoxAr } from '../locales/star/gift-box/ar';
 import { starManageAr } from '../locales/star/manage/ar';
 import { starPartnerAr } from '../locales/star/partner/ar';
 import { starShopAr } from '../locales/star/shop/ar';
+import { studioAr } from '../locales/studio/ar';
 import { systemAr } from '../locales/system/ar';
 import { togetherAr } from '../locales/together/ar';
 import { trackAr } from '../locales/track/ar';
@@ -75,6 +76,7 @@ export const ar: Messages = {
   ...chatRoomAr,
   ...recapAr,
   ...recognizeAr,
+  ...studioAr,
 };
 
 export default ar;

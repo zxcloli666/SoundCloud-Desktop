@@ -2,7 +2,9 @@ import { memo, useEffect, useMemo } from 'react';
 import { rpc, useSlice } from '../core';
 import type { HomeBlock } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
+import { useT } from '../i18n';
 import { openLayoutContextMenu } from '../player/LayoutContextMenu';
+import { StudioCard, useArtistStudio } from '../studio';
 import { ActivityShelf } from './ActivityShelf';
 import { type ArchiveKind, ArchiveStation } from './ArchiveStation';
 import { FlowDeck } from './FlowDeck';
@@ -45,6 +47,32 @@ function openHomeMenu(event: React.MouseEvent) {
   if (!event.defaultPrevented) openLayoutContextMenu('home', event);
 }
 
+const HomeStudioBanner = memo(function HomeStudioBanner() {
+  const t = useT();
+  const { isArtist, homeDismissed, dismissHome, openStudio } = useArtistStudio();
+  if (!isArtist || homeDismissed) return null;
+  return (
+    <StudioCard
+      variant="home"
+      onOpen={openStudio}
+      onDismiss={dismissHome}
+      labels={{
+        badge: t('studioBadge'),
+        title: t('studioCardTitle'),
+        subtitle: t('studioCardSubHome'),
+        chips: [
+          t('studioChipXray'),
+          t('studioChipSoundMap'),
+          t('studioChipGeo'),
+          t('studioChipPromo'),
+        ],
+        cta: t('studioOpenCta'),
+        dismissAria: t('studioDismiss'),
+      }}
+    />
+  );
+});
+
 export const HomePage = memo(function HomePage() {
   const blocks = useSlice('ui.home_layout', (l) => l?.blocks ?? DEFAULT_BLOCKS);
   const groups = useMemo(() => groupBlocks(blocks), [blocks]);
@@ -62,6 +90,9 @@ export const HomePage = memo(function HomePage() {
     <ProfileScope id="home-page">
       <div data-ui="page" data-page="home" className="hm-page" onContextMenu={openHomeMenu}>
         <div className="hm-inner">
+          <ProfileScope id="home-studio-banner">
+            <HomeStudioBanner />
+          </ProfileScope>
           {groups.map((group, idx) => {
             if (group.kind === 'river') return <FlowDeck key="river" />;
             if (group.kind === 'activity') {

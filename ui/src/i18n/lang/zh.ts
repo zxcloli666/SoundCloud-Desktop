@@ -29,6 +29,7 @@ import { starGiftBoxZh } from '../locales/star/gift-box/zh';
 import { starManageZh } from '../locales/star/manage/zh';
 import { starPartnerZh } from '../locales/star/partner/zh';
 import { starShopZh } from '../locales/star/shop/zh';
+import { studioZh } from '../locales/studio/zh';
 import { systemZh } from '../locales/system/zh';
 import { togetherZh } from '../locales/together/zh';
 import { trackZh } from '../locales/track/zh';
@@ -75,6 +76,7 @@ const zh: Messages = {
   ...chatRoomZh,
   ...recapZh,
   ...recognizeZh,
+  ...studioZh,
 };
 
 export default zh;

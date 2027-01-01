@@ -39,6 +39,13 @@ test('profile ignores the previous user and shows private, missing and available
         export const state = {};
         export const useSlice = (_, pick) => pick(state.hero);
         export const useT = () => k => k, useCanGoBack = () => false;
+        export const useArtistStudio = () => ({
+          isArtist: false,
+          profileDismissed: false,
+          dismissProfile: () => {},
+          openStudio: () => {},
+        });
+        export const StudioCard = () => null;
         export const Empty = ({title}) => title, Skeleton = () => 'loading', ProfileScope = 'div',
           UserHeroSection = () => 'ready', UserMyMusic = () => null, UserTabsPanel = () => null,
           TabDock = () => null, Button = () => null, SearchIcon = 'i', UserIcon = 'i',

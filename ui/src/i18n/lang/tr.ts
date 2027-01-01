@@ -29,6 +29,7 @@ import { starGiftBoxTr } from '../locales/star/gift-box/tr';
 import { starManageTr } from '../locales/star/manage/tr';
 import { starPartnerTr } from '../locales/star/partner/tr';
 import { starShopTr } from '../locales/star/shop/tr';
+import { studioTr } from '../locales/studio/tr';
 import { systemTr } from '../locales/system/tr';
 import { togetherTr } from '../locales/together/tr';
 import { tr as baseTr } from '../locales/tr';
@@ -75,6 +76,7 @@ const tr: Messages = {
   ...chatRoomTr,
   ...recapTr,
   ...recognizeTr,
+  ...studioTr,
 };
 
 export default tr;

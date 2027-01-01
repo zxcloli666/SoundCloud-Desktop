@@ -112,7 +112,13 @@ function PrivacySwitch({
   );
 }
 
-export const UploadForm = memo(function UploadForm({ onCancel }: { onCancel: () => void }) {
+export const UploadForm = memo(function UploadForm({
+  onCancel,
+  onUploadStart,
+}: {
+  onCancel: () => void;
+  onUploadStart?: (sharing: Visibility) => void;
+}) {
   const t = useT();
   const audio = useSlice('library.upload_draft', (d) => d?.audio ?? null);
   const artwork = useSlice('library.upload_draft', (d) => d?.artwork ?? null);
@@ -165,6 +171,7 @@ export const UploadForm = memo(function UploadForm({ onCancel }: { onCancel: () 
       const parsed = tagsText.trim()
         ? await rpc('library.tags_split', { text: tagsText }).catch(() => tags)
         : [];
+      onUploadStart?.(sharing);
       await rpc('library.upload_start', {
         title: title.trim(),
         description,

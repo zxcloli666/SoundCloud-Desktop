@@ -1,0 +1,45 @@
+.sh-row--studio {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 18%, transparent);
+}
+
+.sh-row--studio:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: -1px;
+}
+
+.sh-row--studio:hover:not([aria-current="page"]) {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 17%, transparent);
+  border-color: color-mix(in srgb, var(--color-accent) 30%, transparent);
+}
+
+.sh-studio__label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sh-studio__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sh-studio__ext {
+  display: inline-flex;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition:
+    opacity 140ms var(--ease-apple),
+    transform 160ms var(--ease-apple);
+}
+
+.sh-row--studio:hover .sh-studio__ext {
+  opacity: 1;
+  transform: translate(1px, -1px);
+}

@@ -5,6 +5,7 @@ import { type MessageKey, useLang, useT } from '../i18n';
 import { StyledNick } from '../nick/StyledNick';
 import { useLayoutContextMenu } from '../player/LayoutContextMenu';
 import { NavLink } from '../router';
+import { SidebarStudioItem } from '../studio';
 import {
   Avatar,
   ChatsIcon,
@@ -238,6 +239,7 @@ export const Sidebar = memo(function Sidebar() {
           );
         })}
         <SidebarRecapItem collapsed={collapsed} />
+        <SidebarStudioItem collapsed={collapsed} label={t('studioNav')} />
       </nav>
 
       <div

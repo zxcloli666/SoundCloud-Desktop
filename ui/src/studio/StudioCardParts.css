@@ -1,0 +1,195 @@
+.sc-studio-card__lead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.sc-studio-card__icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  color: var(--color-accent-contrast);
+  background: linear-gradient(145deg, var(--color-accent-hover) 0%, var(--color-accent) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 6px 18px -4px var(--color-accent-glow);
+}
+
+.sc-studio-card--home .sc-studio-card__icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.sc-studio-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sc-studio-card__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sc-studio-card__title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  color: var(--ui-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-studio-card--profile .sc-studio-card__title {
+  font-size: 15.5px;
+}
+
+.sc-studio-card__badge {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+}
+
+.sc-studio-card__subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 450;
+  color: var(--ui-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sc-studio-card__chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.sc-studio-card--home .sc-studio-card__chips {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+}
+
+.sc-studio-card__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--ink) / 0.09);
+  background: rgb(var(--ink) / 0.055);
+  color: rgb(var(--ink) / 0.8);
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+[data-scheme="white"] .sc-studio-card__chip {
+  background: rgb(var(--ink) / 0.045);
+  border-color: rgb(var(--ink) / 0.09);
+}
+
+.sc-studio-card__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.sc-studio-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.sc-studio-card__cta {
+  height: 34px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.22);
+  background: linear-gradient(180deg, var(--color-accent-hover) 0%, var(--color-accent) 100%);
+  color: var(--color-accent-contrast);
+  font-size: 12.5px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -3px var(--color-accent-glow);
+  transition:
+    filter 140ms var(--ease-apple),
+    transform 120ms var(--ease-snap),
+    box-shadow 160ms var(--ease-apple);
+}
+
+.sc-studio-card__cta:hover {
+  filter: brightness(1.07);
+  box-shadow: 0 6px 20px -3px var(--color-accent-glow);
+}
+
+.sc-studio-card__cta:active {
+  transform: scale(0.97);
+}
+
+.sc-studio-card__cta-icon {
+  display: inline-flex;
+  transition: transform 160ms var(--ease-apple);
+}
+
+.sc-studio-card__cta:hover .sc-studio-card__cta-icon {
+  transform: translate(1px, -1px);
+}
+
+.sc-studio-card__dismiss {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ui-subtle);
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition:
+    background-color 140ms var(--ease-apple),
+    color 140ms var(--ease-apple),
+    border-color 140ms var(--ease-apple);
+}
+
+.sc-studio-card__dismiss:hover {
+  background: rgb(var(--ink) / 0.08);
+  border-color: rgb(var(--ink) / 0.1);
+  color: var(--ui-text);
+}
+
+.sc-studio-card__cta:focus-visible,
+.sc-studio-card__dismiss:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}

@@ -9,6 +9,7 @@ import { StyledNick } from '../nick/StyledNick';
 import { navigate } from '../router';
 import { ProfileEditModal } from '../settings/account/ProfileEditModal';
 import { openStar } from '../star';
+import { StudioMarkIcon, useArtistStudio } from '../studio';
 import { UserTagBadge } from '../tags/UserTagBadge';
 import {
   BanIcon,
@@ -18,6 +19,7 @@ import {
   formatDateShort,
   GlobeIcon,
   MessageCircleIcon,
+  OpenExternalIcon,
   PaletteIcon,
   PauseIcon,
   PinIcon,
@@ -89,6 +91,7 @@ export const UserHeroSection = memo(function UserHeroSection() {
   const lang = useLang();
   const chatShown = useSlice('ui.chat_shell', (s) => s?.shown ?? false);
   const hero = useSlice('ui.user_hero', (h) => h);
+  const { isArtist, openStudio } = useArtistStudio();
   const [bioOpenFor, setBioOpenFor] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const heroUrn = hero?.urn ?? null;
@@ -222,6 +225,18 @@ export const UserHeroSection = memo(function UserHeroSection() {
               </button>
             )}
             {hero.is_own_profile && <UploadTrackButton />}
+            {hero.is_own_profile && isArtist && (
+              <button
+                type="button"
+                data-ui="profile-studio-btn"
+                onClick={openStudio}
+                className="pp-act-pill"
+              >
+                <StudioMarkIcon size={14} />
+                <span>{t('studioNav')}</span>
+                <OpenExternalIcon size={12} />
+              </button>
+            )}
             {hero.is_own_profile && (
               <button
                 type="button"

@@ -4,6 +4,7 @@ import type { UserTabId } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { type MessageKey, useT } from '../i18n';
 import { goBack, navigate, useCanGoBack } from '../router';
+import { StudioCard, useArtistStudio } from '../studio';
 import {
   ArrowLeftIcon,
   Button,
@@ -156,6 +157,33 @@ const UserSkeleton = memo(function UserSkeleton() {
   );
 });
 
+const ProfileStudioBanner = memo(function ProfileStudioBanner() {
+  const t = useT();
+  const isOwn = useSlice('ui.user_hero', (h) => Boolean(h?.loaded && h.is_own_profile));
+  const { isArtist, profileDismissed, dismissProfile, openStudio } = useArtistStudio();
+  if (!isOwn || !isArtist || profileDismissed) return null;
+  return (
+    <StudioCard
+      variant="profile"
+      onOpen={openStudio}
+      onDismiss={dismissProfile}
+      labels={{
+        badge: t('studioBadge'),
+        title: t('studioCardTitle'),
+        subtitle: t('studioCardSubProfile'),
+        chips: [
+          t('studioChipXray'),
+          t('studioChipSoundMap'),
+          t('studioChipGeo'),
+          t('studioChipPromo'),
+        ],
+        cta: t('studioOpenCta'),
+        dismissAria: t('studioDismiss'),
+      }}
+    />
+  );
+});
+
 const UserGate = memo(function UserGate({ urn }: { urn: string }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -259,6 +287,9 @@ const UserGate = memo(function UserGate({ urn }: { urn: string }) {
       </ProfileScope>
       <ProfileScope id="user-my-music">
         <UserMyMusic />
+      </ProfileScope>
+      <ProfileScope id="user-studio-banner">
+        <ProfileStudioBanner />
       </ProfileScope>
       <ProfileScope id="user-tabs-dock">
         <UserTabControls />

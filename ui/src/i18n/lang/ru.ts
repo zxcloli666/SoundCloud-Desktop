@@ -30,6 +30,7 @@ import { starGiftBoxRu } from '../locales/star/gift-box/ru';
 import { starManageRu } from '../locales/star/manage/ru';
 import { starPartnerRu } from '../locales/star/partner/ru';
 import { starShopRu } from '../locales/star/shop/ru';
+import { studioRu } from '../locales/studio/ru';
 import { systemRu } from '../locales/system/ru';
 import { togetherRu } from '../locales/together/ru';
 import { trackRu } from '../locales/track/ru';
@@ -75,6 +76,7 @@ const ru: Messages = {
   ...chatRoomRu,
   ...recapRu,
   ...recognizeRu,
+  ...studioRu,
 };
 
 export default ru;

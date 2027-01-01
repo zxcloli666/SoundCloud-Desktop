@@ -30,6 +30,7 @@ import { starGiftBoxPt } from '../locales/star/gift-box/pt';
 import { starManagePt } from '../locales/star/manage/pt';
 import { starPartnerPt } from '../locales/star/partner/pt';
 import { starShopPt } from '../locales/star/shop/pt';
+import { studioPt } from '../locales/studio/pt';
 import { systemPt } from '../locales/system/pt';
 import { togetherPt } from '../locales/together/pt';
 import { trackPt } from '../locales/track/pt';
@@ -75,6 +76,7 @@ const pt: Messages = {
   ...chatRoomPt,
   ...recapPt,
   ...recognizePt,
+  ...studioPt,
 };
 
 export default pt;

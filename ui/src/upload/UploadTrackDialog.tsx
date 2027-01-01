@@ -1,6 +1,7 @@
-import { memo, useCallback, useEffect } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 import { ProviderGlyph } from '../auth/ProviderGlyphs';
 import { rpc, useSlice } from '../core';
+import type { Visibility } from '../core/gen/rpc';
 import { ProfileScope } from '../core/profile';
 import { useT } from '../i18n';
 import { SettingsButton } from '../settings/primitives';
@@ -14,6 +15,7 @@ export const UploadTrackDialog = memo(function UploadTrackDialog() {
   const activeId = useSlice('ui.upload_dialog', (d) => d?.active_id ?? null);
   const accountLoaded = useSlice('auth.account', (a) => a?.loaded ?? false);
   const scConnected = useSlice('auth.account', (a) => (a?.loaded ? a.sc_connected : true));
+  const [lastSharing, setLastSharing] = useState<Visibility>('public');
 
   useEffect(() => {
     if (open && !accountLoaded) {
@@ -38,7 +40,7 @@ export const UploadTrackDialog = memo(function UploadTrackDialog() {
         width={520}
       >
         {activeId ? (
-          <UploadStatus id={activeId} onClose={close} />
+          <UploadStatus id={activeId} isPublic={lastSharing === 'public'} onClose={close} />
         ) : !scConnected ? (
           <div className="acc-lock-box" data-ui="upload-sc-lock">
             <span className="acc-lock-ic">
@@ -56,7 +58,7 @@ export const UploadTrackDialog = memo(function UploadTrackDialog() {
             />
           </div>
         ) : (
-          <UploadForm onCancel={close} />
+          <UploadForm onCancel={close} onUploadStart={setLastSharing} />
         )}
       </Modal>
     </ProfileScope>

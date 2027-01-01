@@ -1,0 +1,179 @@
+.sc-studio-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--color-accent) 26%, var(--color-border-glass-hi));
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--color-accent) 13%, transparent) 0%,
+    color-mix(in srgb, rgb(var(--surface)) 76%, transparent) 46%,
+    color-mix(in srgb, rgb(var(--surface-hi)) 62%, transparent) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink) / 0.08),
+    0 12px 32px rgb(var(--shade) / calc(0.24 * var(--shade-alpha)));
+  backdrop-filter: blur(var(--glass-blur-soft));
+  container-type: inline-size;
+  transition:
+    border-color 180ms var(--ease-apple),
+    box-shadow 220ms var(--ease-apple),
+    transform 180ms var(--ease-apple);
+}
+
+.sc-studio-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 44%, var(--color-border-glass-hi));
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink) / 0.12),
+    0 16px 38px rgb(var(--shade) / calc(0.32 * var(--shade-alpha)));
+}
+
+[data-scheme="white"] .sc-studio-card {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--color-accent) 10%, rgb(var(--surface) / 0.9)) 0%,
+    rgb(var(--surface) / 0.86) 52%,
+    color-mix(in srgb, var(--color-accent) 5%, rgb(var(--surface) / 0.92)) 100%
+  );
+  border-color: color-mix(in srgb, var(--color-accent) 24%, rgb(var(--ink) / 0.1));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 10px 26px rgb(var(--shade) / 0.09);
+}
+
+html[data-perf="light"] .sc-studio-card {
+  backdrop-filter: none;
+  transition: none;
+}
+
+[data-scheme="white"] .sc-studio-card:hover {
+  border-color: color-mix(in srgb, var(--color-accent) 40%, rgb(var(--ink) / 0.14));
+}
+
+[data-ui="app"][data-wall] .sc-studio-card {
+  background: linear-gradient(
+    115deg,
+    color-mix(in srgb, var(--color-accent) 14%, var(--shell-pane)) 0%,
+    var(--shell-pane) 55%,
+    var(--shell-pane-hi) 100%
+  );
+}
+
+.sc-studio-card__glow {
+  position: absolute;
+  inset: -40% auto auto -10%;
+  width: 340px;
+  height: 220px;
+  border-radius: 999px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+[data-scheme="white"] .sc-studio-card__glow {
+  opacity: 0.55;
+}
+
+.sc-studio-card__art {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 280px;
+  height: 100%;
+  max-height: 116px;
+  color: rgb(var(--ink));
+  opacity: 0.55;
+  pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, black 42%, black 100%);
+}
+
+[data-scheme="white"] .sc-studio-card__art {
+  opacity: 0.4;
+}
+
+.sc-studio-card__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sc-studio-card--profile {
+  padding: 18px 20px;
+}
+
+.sc-studio-card--profile .sc-studio-card__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "lead actions"
+    "chips actions";
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.sc-studio-card--profile .sc-studio-card__lead {
+  grid-area: lead;
+}
+
+.sc-studio-card--profile .sc-studio-card__chips {
+  grid-area: chips;
+  padding-left: 52px;
+}
+
+.sc-studio-card--profile .sc-studio-card__actions {
+  grid-area: actions;
+  align-self: center;
+}
+
+.sc-studio-card--home {
+  border-radius: 18px;
+  padding: 13px 18px;
+}
+
+.sc-studio-card--home .sc-studio-card__inner {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.sc-studio-card--home .sc-studio-card__lead {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.sc-studio-card--home .sc-studio-card__art {
+  width: 220px;
+  opacity: 0.42;
+}
+
+@container (max-width: 960px) {
+  .sc-studio-card--home .sc-studio-card__chips {
+    display: none;
+  }
+}
+
+@container (max-width: 660px) {
+  .sc-studio-card--profile .sc-studio-card__inner {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "lead"
+      "chips"
+      "actions";
+  }
+
+  .sc-studio-card--profile .sc-studio-card__chips {
+    padding-left: 0;
+  }
+
+  .sc-studio-card--profile .sc-studio-card__actions {
+    justify-content: space-between;
+  }
+
+  .sc-studio-card--home .sc-studio-card__inner {
+    flex-wrap: wrap;
+  }
+}

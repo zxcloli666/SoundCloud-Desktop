@@ -29,6 +29,7 @@ import { starGiftBoxUk } from '../locales/star/gift-box/uk';
 import { starManageUk } from '../locales/star/manage/uk';
 import { starPartnerUk } from '../locales/star/partner/uk';
 import { starShopUk } from '../locales/star/shop/uk';
+import { studioUk } from '../locales/studio/uk';
 import { systemUk } from '../locales/system/uk';
 import { togetherUk } from '../locales/together/uk';
 import { trackUk } from '../locales/track/uk';
@@ -75,6 +76,7 @@ export const uk: Messages = {
   ...chatRoomUk,
   ...recapUk,
   ...recognizeUk,
+  ...studioUk,
 };
 
 export default uk;

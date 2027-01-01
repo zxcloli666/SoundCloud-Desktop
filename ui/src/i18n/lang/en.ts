@@ -30,6 +30,7 @@ import { starGiftBoxEn } from '../locales/star/gift-box/en';
 import { starManageEn } from '../locales/star/manage/en';
 import { starPartnerEn } from '../locales/star/partner/en';
 import { starShopEn } from '../locales/star/shop/en';
+import { studioEn } from '../locales/studio/en';
 import { systemEn } from '../locales/system/en';
 import { togetherEn } from '../locales/together/en';
 import { trackEn } from '../locales/track/en';
@@ -74,6 +75,7 @@ export const en = {
   ...chatRoomEn,
   ...recapEn,
   ...recognizeEn,
+  ...studioEn,
 };
 
 export type MessageKey = keyof typeof en;

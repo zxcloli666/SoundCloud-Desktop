@@ -30,6 +30,7 @@ import { starGiftBoxDe } from '../locales/star/gift-box/de';
 import { starManageDe } from '../locales/star/manage/de';
 import { starPartnerDe } from '../locales/star/partner/de';
 import { starShopDe } from '../locales/star/shop/de';
+import { studioDe } from '../locales/studio/de';
 import { systemDe } from '../locales/system/de';
 import { togetherDe } from '../locales/together/de';
 import { trackDe } from '../locales/track/de';
@@ -75,6 +76,7 @@ export const de: Messages = {
   ...chatRoomDe,
   ...recapDe,
   ...recognizeDe,
+  ...studioDe,
 };
 
 export default de;
