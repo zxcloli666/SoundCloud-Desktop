@@ -80,6 +80,8 @@ test('lyrics header hides the panel collapse button in mobile mode', async () =>
     hasVideo: false,
     tab: 'lyrics',
     rightPanelOpen: true,
+    visualizerEnabled: false,
+    onOpenQuote: () => {},
     onSelectTab: () => {},
     onTogglePanel: () => {},
     onClose: () => {},
@@ -88,14 +90,35 @@ test('lyrics header hides the panel collapse button in mobile mode', async () =>
   mobile.setMobileUi(true);
   try {
     const html = renderToStaticMarkup(createElement(LyricsHeader, props));
+    assert.match(html, /class="ly-head is-mobile"/);
     assert.doesNotMatch(html, /aria-label="Hide panel"/);
     assert.match(html, /role="tab"/);
+    const cluster = html.indexOf('ly-head__cluster');
+    const tabs = html.indexOf('ly-head__tabs');
+    const close = html.indexOf('ly-head__close');
+    assert.ok(cluster >= 0 && cluster < tabs && tabs < close, 'media buttons sit left of the tabs');
+    assert.match(html, /data-ui="lyrics-quote-card"/);
   } finally {
     mobile.setMobileUi(false);
   }
 
   const desktop = renderToStaticMarkup(createElement(LyricsHeader, props));
   assert.match(desktop, /aria-label="Hide panel"/);
+  assert.doesNotMatch(desktop, /is-mobile/);
+
+  const quoteSrc = readFileSync(
+    new URL('../src/lyrics/QuoteCardModal.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(quoteSrc, /zIndex=\{200\}/);
+  const quoteCss = readFileSync(
+    new URL('../src/lyrics/QuoteCardModal.css', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    quoteCss,
+    /@media \(max-width: 720px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/,
+  );
 });
 
 test('mobile offline list uses history style rows without columns', async () => {

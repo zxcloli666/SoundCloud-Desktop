@@ -35,28 +35,7 @@ export const LyricsHeader = memo(function LyricsHeader({
   const visStyle = useSlice('settings.desktop', (s) => s?.lyrics_visualizer_style ?? 'bars');
 
   return (
-    <header className="ly-head">
-      <div className="ly-head__tabs" role="tablist" aria-label={t('lyrics')}>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active && tab === 'lyrics'}
-          className={active && tab === 'lyrics' ? 'ly-head__tab is-active' : 'ly-head__tab'}
-          onClick={() => onSelectTab('lyrics')}
-        >
-          {t('lyTabLyrics')}
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={active && tab === 'comments'}
-          className={active && tab === 'comments' ? 'ly-head__tab is-active' : 'ly-head__tab'}
-          onClick={() => onSelectTab('comments')}
-        >
-          {t('lyTabComments')}
-        </button>
-      </div>
-
+    <header className={mobile ? 'ly-head is-mobile' : 'ly-head'}>
       <div className="ly-head__cluster">
         {visualizerEnabled && (
           <button
@@ -96,16 +75,38 @@ export const LyricsHeader = memo(function LyricsHeader({
             {rightPanelOpen ? <PanelLeftCloseIcon size={17} /> : <PanelLeftOpenIcon size={17} />}
           </button>
         )}
+      </div>
+
+      <div className="ly-head__tabs" role="tablist" aria-label={t('lyrics')}>
         <button
           type="button"
-          className="ly-glass-btn"
-          aria-label={t('close')}
-          title={t('close')}
-          onClick={onClose}
+          role="tab"
+          aria-selected={active && tab === 'lyrics'}
+          className={active && tab === 'lyrics' ? 'ly-head__tab is-active' : 'ly-head__tab'}
+          onClick={() => onSelectTab('lyrics')}
         >
-          <CloseIcon size={14} />
+          {t('lyTabLyrics')}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={active && tab === 'comments'}
+          className={active && tab === 'comments' ? 'ly-head__tab is-active' : 'ly-head__tab'}
+          onClick={() => onSelectTab('comments')}
+        >
+          {t('lyTabComments')}
         </button>
       </div>
+
+      <button
+        type="button"
+        className="ly-glass-btn ly-head__close"
+        aria-label={t('close')}
+        title={t('close')}
+        onClick={onClose}
+      >
+        <CloseIcon size={14} />
+      </button>
     </header>
   );
 });
