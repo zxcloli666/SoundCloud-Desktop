@@ -119,7 +119,9 @@ do_apply() {
   # cargo fetch --locked may only store the pinned commit in the git db; offline
   # resolution of workspace branch dependencies still expects origin/main.
   if [ -n "$db" ] && [ -n "$sha" ]; then
-    git --git-dir="$db" update-ref refs/remotes/origin/main "$sha" 2>/dev/null || true
+    # Run git from inside the bare db so Windows Git Bash does not need to
+    # translate an absolute path while MSYS_NO_PATHCONV is enabled.
+    (cd "$db" && git update-ref refs/remotes/origin/main "$sha") 2>/dev/null || true
   fi
   if [ -d "$CORE_DIR/.git" ]; then
     if ! git -C "$CORE_DIR" cat-file -e "$sha^{commit}" 2>/dev/null; then
