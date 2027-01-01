@@ -92,6 +92,7 @@ export {
   TrackHeartButton,
   type TrackHeartButtonProps,
   useHeartGesture,
+  useLikeToggle,
 } from './superlike';
 export { TrackActivityRow, type TrackActivityRowProps } from './TrackActivityRow';
 export {

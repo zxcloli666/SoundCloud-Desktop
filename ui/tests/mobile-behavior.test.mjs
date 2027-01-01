@@ -351,6 +351,105 @@ test('touch taps on the like button toggle like even when the browser drops clic
   }
 });
 
+test('repeated likes keep toggling before and after the reaction slice updates', async () => {
+  const store = await vite.ssrLoadModule('/src/core/store.ts');
+  const { ensureLocale } = await vite.ssrLoadModule('/src/i18n/index.ts');
+  store.apply({
+    key: 'settings.core',
+    version: ++sliceVersion,
+    value: { language: 'en' },
+  });
+  store.apply({
+    key: 'ui.player_reactions',
+    version: ++sliceVersion,
+    value: {
+      urn: 'soundcloud:tracks:42',
+      usable: true,
+      liked: false,
+      superliked: false,
+      disliked: false,
+    },
+  });
+  await ensureLocale('en');
+  const { LikeBtn } = await vite.ssrLoadModule('/src/player/PlayerReactions.tsx');
+  const calls = [];
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    calls.push({ url: String(url), body: init?.body ? JSON.parse(init.body) : null });
+    return { ok: true, json: async () => true };
+  };
+  const { mountRoot, cleanup } = makeTestRoots();
+  const root = await mount(createElement(LikeBtn), mountRoot);
+  try {
+    const button = findElement(
+      mountRoot,
+      (element) => element.getAttribute('data-ui') === 'player-like',
+    );
+    assert.ok(button);
+    const tap = async () => {
+      const touch = (type) =>
+        new MiniEvent(type, {
+          bubbles: true,
+          pointerId: 11,
+          pointerType: 'touch',
+          button: 0,
+          clientX: 20,
+          clientY: 30,
+        });
+      await act(async () => {
+        button.dispatchEvent(touch('pointerdown'));
+        button.dispatchEvent(touch('pointerup'));
+        button.dispatchEvent(new MiniEvent('click', { bubbles: true }));
+      });
+    };
+
+    const applyLiked = async (liked) => {
+      await act(async () => {
+        store.apply({
+          key: 'ui.player_reactions',
+          version: ++sliceVersion,
+          value: {
+            urn: 'soundcloud:tracks:42',
+            usable: true,
+            liked,
+            superliked: false,
+            disliked: false,
+          },
+        });
+      });
+    };
+
+    await tap();
+    assert.deepEqual(calls.at(-1)?.body, { urn: 'soundcloud:tracks:42', on: true });
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+
+    const beforeSecond = calls.length;
+    await tap();
+    assert.equal(calls.length, beforeSecond + 1, 'second like tap sends its request');
+    assert.deepEqual(calls.at(-1)?.body, { urn: 'soundcloud:tracks:42', on: false });
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+
+    await applyLiked(false);
+
+    const beforeThird = calls.length;
+    await tap();
+    assert.equal(calls.length, beforeThird + 1, 'later like taps keep working');
+    assert.deepEqual(calls.at(-1)?.body, { urn: 'soundcloud:tracks:42', on: true });
+    assert.equal(button.getAttribute('aria-pressed'), 'true');
+
+    await applyLiked(true);
+    await tap();
+    assert.deepEqual(calls.at(-1)?.body, { urn: 'soundcloud:tracks:42', on: false });
+    assert.equal(button.getAttribute('aria-pressed'), 'false');
+  } finally {
+    globalThis.fetch = previousFetch;
+    await act(async () => {
+      root.unmount();
+    });
+    cleanup();
+  }
+});
+
 test('a player bar swipe does not swallow the next like tap', async () => {
   const store = await vite.ssrLoadModule('/src/core/store.ts');
   const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');

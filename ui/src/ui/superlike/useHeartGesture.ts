@@ -12,7 +12,6 @@ type HeartPress = {
   pointerId: number;
   x: number;
   y: number;
-  touch: boolean;
   moved: boolean;
 };
 
@@ -133,7 +132,6 @@ export function useHeartGesture({
           pointerId: e.pointerId,
           x: e.clientX,
           y: e.clientY,
-          touch: e.pointerType === 'touch' || e.pointerType === 'pen',
           moved: false,
         };
         window.clearTimeout(holdTimer.current);
@@ -146,7 +144,7 @@ export function useHeartGesture({
       },
       onPointerMove: (e: React.PointerEvent) => {
         const press = pressRef.current;
-        if (!press?.touch || press.pointerId !== e.pointerId || press.moved) return;
+        if (!press || press.pointerId !== e.pointerId || press.moved) return;
         if (Math.hypot(e.clientX - press.x, e.clientY - press.y) > TAP_SLOP_PX) {
           press.moved = true;
         }
@@ -155,8 +153,8 @@ export function useHeartGesture({
         const press = pressRef.current;
         if (press && press.pointerId === e.pointerId) pressRef.current = null;
         release();
-        if (!press?.touch || press.pointerId !== e.pointerId) return;
-        // Touch taps can lose their synthetic click inside touch-action:none
+        if (!press || press.pointerId !== e.pointerId) return;
+        // Taps can lose their synthetic click inside touch-action:none
         // surfaces and after pointer capture, so commit them on pointerup and
         // swallow the following click to avoid toggling twice.
         suppressClickRef.current = true;
@@ -172,10 +170,8 @@ export function useHeartGesture({
         const press = pressRef.current;
         if (press && press.pointerId === e.pointerId) {
           pressRef.current = null;
-          if (press.touch) {
-            suppressClickRef.current = true;
-            heldRef.current = false;
-          }
+          suppressClickRef.current = true;
+          heldRef.current = false;
         }
         release();
       },
