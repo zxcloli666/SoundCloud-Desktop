@@ -288,6 +288,36 @@ test('moments rail includes previous and next controls and the next peek', async
   assert.match(html, /mo-rail__live/);
   assert.match(html, /mo-rail__btn/);
   assert.match(html, /class="mo-peek"/);
+
+  const mobile = await vite.ssrLoadModule('/src/core/mobile.ts');
+  mobile.setMobileUi(true);
+  try {
+    const mobileHtml = renderToStaticMarkup(
+      createElement(MomentsStage, {
+        current: card,
+        next: {
+          urn: 'soundcloud:tracks:201',
+          title: 'Next Track',
+          cover_raw: null,
+        },
+        rail: [
+          { urn: 'soundcloud:tracks:199', state: 'past' },
+          { urn: card.urn, state: 'current' },
+          { urn: 'soundcloud:tracks:201', state: 'future' },
+        ],
+        direction: 0,
+        canPrev: true,
+        canNext: true,
+        onStep: () => {},
+        onToggle: () => {},
+      }),
+    );
+    assert.match(mobileHtml, /data-ui="moments-rail"/);
+    assert.match(mobileHtml, /mo-rail__live/);
+    assert.doesNotMatch(mobileHtml, /mo-rail__btn/);
+  } finally {
+    mobile.setMobileUi(false);
+  }
 });
 
 test('mobile moments drops the heading and moves filters to the bottom', async () => {
