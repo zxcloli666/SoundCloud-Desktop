@@ -6,6 +6,7 @@ import { CloseIcon, Modal } from '../ui';
 import { HostRows } from './HostRows';
 import { ManualSteps } from './ManualSteps';
 import { NetCheckActions } from './NetCheckActions';
+import { ReferralBanner } from './ReferralBanner';
 import { VerdictHeader } from './VerdictHeader';
 import './NetCheck.css';
 import './NetCheckRows.css';
@@ -24,6 +25,7 @@ const NetCheckModalOpen = memo(function NetCheckModalOpen() {
         </button>
         <div className="nc-scroll">
           <VerdictHeader />
+          <ReferralBanner />
           <HostRows />
           <ManualSteps />
         </div>

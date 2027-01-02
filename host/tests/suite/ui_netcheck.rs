@@ -10,7 +10,7 @@ use sc_netcheck::model::{
 };
 use sc_netcheck::{
     DnsAnswer, DnsState, DpiTool, EnvInfo, NetCheck, Os, ServiceInfo, ServiceState, TargetCheck,
-    Tone, VolumeProbe, VpnProbeInfo,
+    Tone, VolumeProbe, VpnProbeInfo, VpnReferralItem,
 };
 use scd_host::{NetCheckChipKind, UI_NETCHECK_KEY, ui_netcheck_build_view};
 use serde_json::json;
@@ -86,6 +86,7 @@ fn netcheck_view_builds_chips_manual_steps_and_localized_titles() {
         relay_volume: Vec::new(),
         pro_volume: Vec::new(),
         call: None,
+        vpn_referrals: Vec::new(),
     };
 
     let en = ui_netcheck_build_view(true, false, false, Some(&report), Lang::En, Os::Windows);
@@ -146,6 +147,7 @@ fn netcheck_view_shows_dpi_chip_for_running_windivert_service_when_process_list_
         relay_volume: Vec::new(),
         pro_volume: Vec::new(),
         call: None,
+        vpn_referrals: Vec::new(),
     };
 
     let running = ui_netcheck_build_view(true, false, false, Some(&report), Lang::Ru, Os::Windows);
@@ -252,6 +254,7 @@ fn netcheck_view_maps_vpn_target_only_when_present() {
         relay_volume: Vec::new(),
         pro_volume: Vec::new(),
         call: None,
+        vpn_referrals: Vec::new(),
     };
 
     let view_without =
@@ -299,4 +302,54 @@ fn netcheck_view_maps_vpn_target_only_when_present() {
     assert_eq!(info.server_name, "de-fra-1");
     assert_eq!(info.transport, "tcp");
     assert_eq!(info.security, "reality");
+}
+
+#[test]
+fn netcheck_view_maps_vpn_referrals_when_present_and_empty_when_absent() {
+    let empty_view = ui_netcheck_build_view(true, false, false, None, Lang::Ru, Os::Mac);
+    assert!(empty_view.referrals.is_empty());
+
+    let mut report = NetReport {
+        version: REPORT_VERSION,
+        at_ms: 1_700_000_000_000,
+        trigger: Trigger::Manual,
+        reason: None,
+        duration_ms: 180,
+        app: ReportAppInfo::default(),
+        verdict: Verdict::Ok,
+        hint: Hint::None,
+        remote: Remote::Up,
+        internet: Internet::Online,
+        targets: Vec::new(),
+        doh: Vec::new(),
+        env: None,
+        probe_missing: false,
+        edge: EdgeSnapshot::default(),
+        recent: Vec::new(),
+        addrs: Vec::new(),
+        volume: None,
+        relay_volume: Vec::new(),
+        pro_volume: Vec::new(),
+        call: None,
+        vpn_referrals: Vec::new(),
+    };
+
+    let absent_view =
+        ui_netcheck_build_view(true, false, false, Some(&report), Lang::Ru, Os::Windows);
+    assert!(absent_view.referrals.is_empty());
+
+    report.vpn_referrals = vec![
+        VpnReferralItem {
+            text: "Обход БС при поддержке XXX.VPN".into(),
+            url: Some("https://xxx.vpn/ref".into()),
+        },
+        VpnReferralItem {
+            text: "Powered by Partner".into(),
+            url: None,
+        },
+    ];
+
+    let present_view =
+        ui_netcheck_build_view(true, false, false, Some(&report), Lang::Ru, Os::Windows);
+    assert_eq!(present_view.referrals, report.vpn_referrals);
 }

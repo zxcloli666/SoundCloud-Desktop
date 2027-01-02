@@ -1,4 +1,5 @@
 mod build;
+mod types;
 
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -13,9 +14,9 @@ use tokio::task::AbortHandle;
 
 use crate::ui_gate::{Batch, run_projection};
 
-pub use build::{
+pub use build::build_view;
+pub use types::{
     NetCheckChip, NetCheckChipKind, NetCheckChipTone, NetCheckManual, NetCheckRow, NetCheckUi,
-    build_view,
 };
 
 pub const UI_NETCHECK_KEY: &str = "ui.netcheck";

@@ -1,0 +1,55 @@
+.nc-referrals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.nc-referral {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgb(var(--ink) / 0.04);
+  border: 1px solid rgb(var(--ink) / 0.08);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: rgb(var(--ink) / 0.66);
+  text-align: center;
+}
+
+.nc-referral--link {
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.nc-referral--link:hover {
+  background: rgb(var(--ink) / 0.075);
+  border-color: rgb(var(--ink) / 0.14);
+  color: rgb(var(--ink) / 0.9);
+}
+
+.nc-referral--link:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.nc-referral__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nc-referral__icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  opacity: 0.65;
+}
