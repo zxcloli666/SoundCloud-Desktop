@@ -10,6 +10,7 @@ use scd_netprobe::{OsNetProbe, OsSystemProxy};
 use crate::vpn::KeychainVpnKeyProvider;
 
 const CLIENT_PREFIX: &str = "tauri";
+const DEFAULT_VPN_VERIFY_KEYS: &str = "k1:y5hcLDVj45n+5e/AbMF367tBfoQMGAANrLQEeKtxUm8=";
 
 pub(crate) fn net_config(
     config: &Config,
@@ -28,6 +29,7 @@ pub(crate) fn net_config(
         keychain,
         &config.data_dir,
     )));
+    net.vpn_verify_keys = vpn_verify_keys();
     net
 }
 
@@ -53,4 +55,22 @@ fn lastfm_keys() -> Option<LastfmKeys> {
         key: option_env!("LASTFM_API_KEY")?.to_owned(),
         secret: option_env!("LASTFM_API_SECRET")?.to_owned(),
     })
+}
+
+fn vpn_verify_keys() -> Option<String> {
+    for name in ["VPN_VERIFY_KEYS", "SC_VPN_VERIFY_KEYS"] {
+        if let Ok(keys) = std::env::var(name) {
+            let trimmed = keys.trim();
+            if !trimmed.is_empty() {
+                return Some(trimmed.to_owned());
+            }
+        }
+    }
+    if let Some(keys) = option_env!("SC_VPN_VERIFY_KEYS") {
+        let trimmed = keys.trim();
+        if !trimmed.is_empty() {
+            return Some(trimmed.to_owned());
+        }
+    }
+    Some(DEFAULT_VPN_VERIFY_KEYS.to_owned())
 }

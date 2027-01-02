@@ -191,6 +191,7 @@ jobs:
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           BOOSTY_BUNDLE_KEYS: ${{ secrets.BOOSTY_BUNDLE_KEYS }}
           MOBILE_SYNC_BUNDLE_KEYS: ${{ secrets.MOBILE_SYNC_BUNDLE_KEYS }}
+          SC_VPN_VERIFY_KEYS: ${{ secrets.SC_VPN_VERIFY_KEYS }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
         with:
@@ -367,6 +368,7 @@ jobs:
           LASTFM_API_SECRET: ${{ secrets.LASTFM_API_SECRET }}
           BOOSTY_BUNDLE_KEYS: ${{ secrets.BOOSTY_BUNDLE_KEYS }}
           MOBILE_SYNC_BUNDLE_KEYS: ${{ secrets.MOBILE_SYNC_BUNDLE_KEYS }}
+          SC_VPN_VERIFY_KEYS: ${{ secrets.SC_VPN_VERIFY_KEYS }}
           LIBOPUS_STATIC: ${{ runner.os == 'Linux' && '1' || '' }}
         run: |
           if [ "$RUNNER_OS" = "macOS" ]; then

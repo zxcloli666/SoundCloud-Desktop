@@ -75,6 +75,7 @@ build_key() {
     secret_fp LASTFM_API_SECRET
     secret_fp BOOSTY_BUNDLE_KEYS
     secret_fp MOBILE_SYNC_BUNDLE_KEYS
+    secret_fp SC_VPN_VERIFY_KEYS
     secret_fp TAURI_SIGNING_PRIVATE_KEY
     secret_fp MACOS_CERTIFICATE
     secret_fp FLATPAK_GPG_PRIVATE_KEY
