@@ -23,6 +23,8 @@ export const starCoreKo = {
   spSbpStep2: '이체를 확인하세요.',
   spSbpStep3: '이 화면을 열어 두세요. 패스가 자동으로 발급돼요.',
   spChangeMethod: '다른 결제 수단',
+  spFallbackProvider: '결제가 안 되나요? 다른 결제사 시도',
+  spFallbackSwitching: '결제사 전환 중...',
   spExternalHint:
     '브라우저에서 결제 페이지가 열렸어요. 거기서 결제를 마치면 이 화면이 자동으로 업데이트돼요.',
   spOpenCheckout: '결제 페이지 열기',

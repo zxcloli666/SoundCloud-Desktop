@@ -24,6 +24,8 @@ export const starCoreFr = {
   spSbpStep2: 'Confirmez le virement.',
   spSbpStep3: "Gardez cet écran ouvert, le pass s'active tout seul.",
   spChangeMethod: 'Autre moyen',
+  spFallbackProvider: 'Souci de paiement ? Essayer un autre prestataire',
+  spFallbackSwitching: 'Changement de prestataire...',
   spExternalHint:
     "Le paiement s'est ouvert dans votre navigateur. Terminez-y, cet écran se met à jour tout seul.",
   spOpenCheckout: 'Ouvrir le paiement',

@@ -25,6 +25,8 @@ export const starCoreUk: Record<keyof typeof starCoreEn, string> = {
   spSbpStep2: 'Підтвердь переказ.',
   spSbpStep3: 'Не закривай екран, перепустка активується сама.',
   spChangeMethod: 'Інший спосіб',
+  spFallbackProvider: 'Не виходить оплатити? Спробувати іншого провайдера',
+  spFallbackSwitching: 'Підбираємо інший спосіб...',
   spExternalHint: 'Оплату відкрито в браузері. Заверши там, екран оновиться сам.',
   spOpenCheckout: 'Відкрити оплату',
   spOpenInBrowser: 'Відкрити в браузері',

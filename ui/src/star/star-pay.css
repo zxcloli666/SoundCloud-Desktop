@@ -49,6 +49,10 @@
 
 .sp-stage__back {
   margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
 }
 
 .sp-orb {
@@ -291,7 +295,8 @@
     text-align: center;
   }
 
-  .sp-stage__acts {
+  .sp-stage__acts,
+  .sp-stage__back {
     justify-content: center;
   }
 }

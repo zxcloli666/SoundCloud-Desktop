@@ -33,6 +33,7 @@ const StageLayout = memo(function StageLayout({
   aside,
   children,
   onChangeMethod,
+  fallback,
 }: {
   'data-ui': string;
   visual: ReactNode;
@@ -41,6 +42,7 @@ const StageLayout = memo(function StageLayout({
   aside?: ReactNode;
   children?: ReactNode;
   onChangeMethod?: () => void;
+  fallback?: { busy: boolean; onClick: () => void };
 }) {
   const t = useT();
   return (
@@ -53,11 +55,23 @@ const StageLayout = memo(function StageLayout({
         </div>
         {hint && <div className="sp-stage__hint">{hint}</div>}
         {children && <div className="sp-stage__acts">{children}</div>}
-        {onChangeMethod && (
+        {(fallback || onChangeMethod) && (
           <div className="sp-stage__back">
-            <StarBtn tone="quiet" onClick={onChangeMethod}>
-              {t('spChangeMethod')}
-            </StarBtn>
+            {fallback && (
+              <StarBtn
+                tone="quiet"
+                act="pay-fallback"
+                disabled={fallback.busy}
+                onClick={fallback.onClick}
+              >
+                {t(fallback.busy ? 'spFallbackSwitching' : 'spFallbackProvider')}
+              </StarBtn>
+            )}
+            {onChangeMethod && (
+              <StarBtn tone="quiet" onClick={onChangeMethod}>
+                {t('spChangeMethod')}
+              </StarBtn>
+            )}
           </div>
         )}
       </div>
@@ -116,6 +130,7 @@ export const PayStageBody = memo(function PayStageBody() {
   const t = useT();
   const view = useSlice('pay.order', (o) => o);
   const [qrRefreshing, setQrRefreshing] = useState(false);
+  const [switching, setSwitching] = useState(false);
   const cancelOrder = () => void rpc('pay.checkout_cancel').catch(() => {});
   const openUrl = (url: string) => void rpc('pay.open_checkout_url', { url }).catch(() => {});
   const refreshQr = () => {
@@ -125,6 +140,17 @@ export const PayStageBody = memo(function PayStageBody() {
       .catch(() => {})
       .finally(() => setQrRefreshing(false));
   };
+  const fallbackBusy = switching || Boolean(view?.fallback_loading);
+  const triggerFallback = () => {
+    if (fallbackBusy) return;
+    setSwitching(true);
+    void rpc('pay.fallback')
+      .catch(() => {})
+      .finally(() => setSwitching(false));
+  };
+  const fallbackAction = view?.fallback_available
+    ? { busy: fallbackBusy, onClick: triggerFallback }
+    : undefined;
 
   if (!view || view.phase === 'idle') return null;
 
@@ -188,6 +214,7 @@ export const PayStageBody = memo(function PayStageBody() {
       <StageLayout
         data-ui="star-pay-wait"
         onChangeMethod={!action.charging ? cancelOrder : undefined}
+        fallback={!action.charging ? fallbackAction : undefined}
         visual={
           <StarOrb tone="wait">
             <AccentSpinner />
@@ -209,6 +236,7 @@ export const PayStageBody = memo(function PayStageBody() {
       <StageLayout
         data-ui="star-pay-qr"
         onChangeMethod={cancelOrder}
+        fallback={fallbackAction}
         visual={<QrBox matrix={action.matrix} size={184} />}
         title={title}
         aside={until ? <TimeRing until={until} /> : undefined}
@@ -246,6 +274,7 @@ export const PayStageBody = memo(function PayStageBody() {
     <StageLayout
       data-ui="star-pay-open"
       onChangeMethod={cancelOrder}
+      fallback={fallbackAction}
       visual={
         <StarOrb tone="wait">
           <OpenExternalIcon size={22} />

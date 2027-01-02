@@ -24,6 +24,8 @@ export const starCoreTr = {
   spSbpStep2: 'Transferi onayla.',
   spSbpStep3: 'Bu ekranı kapatma — paso kendini damgalar.',
   spChangeMethod: 'Ödeme yöntemini değiştir',
+  spFallbackProvider: 'Ödeme olmuyor mu? Başka sağlayıcı dene',
+  spFallbackSwitching: 'Sağlayıcı değiştiriliyor...',
   spExternalHint:
     'Sağlayıcının ödeme sayfasını tarayıcında açtık. Ödemeyi orada tamamla — bu ekran kendini günceller.',
   spOpenCheckout: 'Ödemeyi aç',

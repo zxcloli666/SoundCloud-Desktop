@@ -23,6 +23,8 @@ export const starCoreZh = {
   spSbpStep2: '确认转账。',
   spSbpStep3: '请保持此页面开启，权益会自动激活。',
   spChangeMethod: '更换方式',
+  spFallbackProvider: '无法支付？尝试其他通道',
+  spFallbackSwitching: '正在切换通道...',
   spExternalHint: '支付页面已在浏览器中打开。完成支付后，此页面会自动更新。',
   spOpenCheckout: '打开支付页',
   spOpenInBrowser: '在浏览器中打开',

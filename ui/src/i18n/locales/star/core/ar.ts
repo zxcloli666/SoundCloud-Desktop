@@ -23,6 +23,8 @@ export const starCoreAr = {
   spSbpStep2: 'أكد التحويل.',
   spSbpStep3: 'أبقِ هذه الشاشة مفتوحة، يُفعّل الاشتراك تلقائياً.',
   spChangeMethod: 'طريقة أخرى',
+  spFallbackProvider: 'مشكلة في الدفع؟ جرّب مزوّداً آخر',
+  spFallbackSwitching: 'جارٍ تبديل المزوّد...',
   spExternalHint: 'فُتحت صفحة الدفع في متصفحك. أتمم الدفع هناك، تتحدث هذه الشاشة تلقائياً.',
   spOpenCheckout: 'فتح صفحة الدفع',
   spOpenInBrowser: 'فتح في المتصفح',

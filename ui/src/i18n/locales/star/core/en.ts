@@ -24,6 +24,8 @@ export const starCoreEn = {
   spSbpStep2: 'Confirm the transfer.',
   spSbpStep3: 'Keep this screen open — the pass stamps itself.',
   spChangeMethod: 'Another method',
+  spFallbackProvider: 'Trouble paying? Try another provider',
+  spFallbackSwitching: 'Switching provider...',
   spExternalHint: 'Checkout opened in your browser. Finish there — this screen updates itself.',
   spOpenCheckout: 'Open checkout',
   spOpenInBrowser: 'Open in browser',

@@ -23,6 +23,8 @@ export const starCoreRu = {
   spSbpStep2: 'Подтверди перевод.',
   spSbpStep3: 'Не закрывай экран — пропуск штампуется сам.',
   spChangeMethod: 'Другой способ',
+  spFallbackProvider: 'Не получается оплатить? Попробовать другого провайдера',
+  spFallbackSwitching: 'Подбираем другой способ...',
   spExternalHint: 'Оплата открыта в браузере. Заверши там — экран обновится сам.',
   spOpenCheckout: 'Открыть оплату',
   spOpenInBrowser: 'Открыть в браузере',

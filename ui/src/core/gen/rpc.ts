@@ -1106,8 +1106,9 @@ export type PayOrderPhase = "idle" | "creating" | "waiting" | "refreshing" | "co
 export type PayOrderPromoBonus = { kind: string, slug: string | null, label: string | null, rarity: string | null, gradient: string | null, style: string | null, case_name: string, fallback_days: number, };
 export type PayOrderStatus = "pending" | "granted" | "failed" | "expired" | "refunded" | "unknown";
 export type PayOrderSummary = { order_id: string, status: PayOrderStatus, reason: string | null, method: PayMethodId, plan_id: string, tier: PayTierId, amount_minor: number, currency: PayCurrency, formatted_amount: string, recurring: boolean, gift: boolean, gift_code: string | null, expires_at: number | null, paid_at: number | null, granted_at: number | null, premium_until: number, serial: string, product_kind: ShopProductKind | null, product_ref: string | null, shop_result: ShopOrderResult | null, promo_discount_pct: number | null, promo_bonus: PayOrderPromoBonus | null, };
-export type PayOrderView = { phase: PayOrderPhase, order: PayOrderSummary | null, action: PayOrderActionView | null, failure: PayOrderFailure | null, relink: boolean, qr_refreshes: number, can_pay_once: boolean, shop: boolean, };
+export type PayOrderView = { phase: PayOrderPhase, order: PayOrderSummary | null, action: PayOrderActionView | null, failure: PayOrderFailure | null, relink: boolean, qr_refreshes: number, can_pay_once: boolean, shop: boolean, fallback_available: boolean, fallback_loading: boolean, };
 export type PayPartnerChoiceArgs = { choice: string, };
+export type PayPausedRenewal = { tier: PayTierId, plan_id: string | null, method: string, period_days: number, remaining_days: number, };
 export type PayPlan = { id: string, months: number, period_days: number, savings_pct: number, price: PayPrice, list_price: PayPrice | null, promo_discount_pct: number, bonus_tag: PayPlanBonusTag | null, };
 export type PayPlanArgs = { plan_id: string, };
 export type PayPlanBonusTag = { case_id: string, case_name: string, min_rarity: string, max_rarity: string, fallback_days: number, };
@@ -1131,8 +1132,7 @@ export type PayRefFailure = "unknown" | "own" | "not_first" | "failed";
 export type PayReferral = { code: string, invited: number, days_earned: number, bonus_days: number, cap: number, };
 export type PayRegionTag = "ru" | "world";
 export type PayRenewArgs = { renew: boolean, };
-export type PayPausedRenewal = { tier: PayTierId, plan_id: string | null, method: string, period_days: number, remaining_days: number, };
-export type PayRenewal = { at: number, amount_minor: number, currency: PayCurrency, period_days: number, method: PayMethodId, trial: boolean, relink: boolean, needs_confirm: boolean, continue: PayContinuePlan | null, tier: PayTierId, plan_id: string | null, };
+export type PayRenewal = { at: number, amount_minor: number, currency: PayCurrency, period_days: number, method: PayMethodId, trial: boolean, relink: boolean, needs_confirm: boolean, tier: PayTierId, plan_id: string | null, continue: PayContinuePlan | null, };
 export type PaySbpFailure = "exists" | "qr" | "ambiguous" | "other" | "limit" | "unavailable" | "network";
 export type PaySbpLinkPhase = "idle" | "starting" | "waiting" | "linked" | "refused" | "expired" | "failed";
 export type PaySbpLinkView = { phase: PaySbpLinkPhase, method: PayMethodId | null, trial: boolean, for_checkout: boolean, qr_uri: string | null, qr_png: string | null, qr_matrix: PayQrMatrix | null, expires_at: number | null, failure: PaySbpFailure | null, relinked: boolean, trial_outcome: PayTrialOutcome | null, trial_refusal: PayTrialRefusal | null, };
@@ -1626,7 +1626,7 @@ export type ShopCaseOpeningView = { id: string, case_id: string, reward_kind: Ta
 export type ShopCustomTagConfig = { enabled: boolean, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, max_attempts: number, submissions: Array<ShopCustomTagSubmission>, };
 export type ShopCustomTagSubmission = { id: string, order_id: string | null, status: CustomTagStatus, label: string | null, gradient: string | null, style: string | null, attempts_used: number, max_attempts: number, reject_reason: string | null, reviewed_at: number | null, created_at: number, updated_at: number, };
 export type ShopOrderResult = { kind: ShopProductKind, grant: ShopTagGrant | null, opening: ShopCaseOpeningView | null, submission: ShopCustomTagSubmission | null, gift_box: GiftBoxPublicView | null, bonus_star_days: number, };
-export type ShopProductKind = "subscription" | "tag_sku" | "tag_case" | "custom_tag_slot" | "gift_box";
+export type ShopProductKind = "subscription" | "tag_sku" | "tag_case" | "custom_tag_slot" | "gift_box" | "ad_topup" | "unknown";
 export type ShopTagCase = { id: string, slug: string, name: string, description: string | null, kind: TagCaseKind, theme: string | null, price_rub: number, price_usd_cents: number, price_xtr: number | null, star_bonus_days: number, odds_mode: TagCaseOddsMode, tier_odds: TierOdds | null, overflow_policy: TagCaseOverflowPolicy | null, starts_at: number | null, ends_at: number | null, stock_limit: number | null, stock_sold: number, remaining_stock: number | null, available: boolean, unowned_count: number, items: Array<ShopTagCaseItem>, };
 export type ShopTagCaseItem = { id: string, reward_kind: TagCaseRewardKind, sku_id: string | null, rarity: TagRarity | null, label: string | null, gradient: string | null, style: string | null, weight: number, effective_chance_bps: number, owned: boolean, };
 export type ShopTagGrant = { id: string, slug: string, label: string, gradient: string | null, style: string | null, rarity: TagRarity, source: string, sync_state: string, created_at: number, };
@@ -2525,6 +2525,7 @@ export type Methods = {
   "pay.confirm_reopen": { args: null, out: null };
   "pay.continue_subscription": { args: PayContinueArgs, out: null };
   "pay.discord_open": { args: null, out: null };
+  "pay.fallback": { args: null, out: null };
   "pay.moment_dismiss": { args: PayKeyArgs, out: null };
   "pay.offer_dismiss": { args: PayIdArgs, out: null };
   "pay.offer_take": { args: PayIdArgs, out: null };

@@ -24,6 +24,8 @@ export const starCoreDe = {
   spSbpStep2: 'Bestätige die Überweisung.',
   spSbpStep3: 'Lass dieses Fenster offen, der Pass wird automatisch aktiviert.',
   spChangeMethod: 'Andere Methode',
+  spFallbackProvider: 'Zahlung klappt nicht? Anderen Anbieter testen',
+  spFallbackSwitching: 'Wechsle Anbieter...',
   spExternalHint:
     'Der Checkout wurde im Browser geöffnet. Schließ ihn dort ab, diese Ansicht aktualisiert sich von selbst.',
   spOpenCheckout: 'Checkout öffnen',

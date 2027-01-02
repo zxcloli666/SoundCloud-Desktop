@@ -24,6 +24,8 @@ export const starCorePt = {
   spSbpStep2: 'Confirme a transferência.',
   spSbpStep3: 'Deixe esta tela aberta, o passe é carimbado sozinho.',
   spChangeMethod: 'Outro método',
+  spFallbackProvider: 'Problema ao pagar? Testar outro provedor',
+  spFallbackSwitching: 'Trocando provedor...',
   spExternalHint: 'O pagamento abriu no navegador. Conclua por lá, esta tela atualiza sozinha.',
   spOpenCheckout: 'Abrir pagamento',
   spOpenInBrowser: 'Abrir no navegador',
