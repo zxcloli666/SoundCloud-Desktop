@@ -43,6 +43,7 @@ export const systemEs = {
   ncHostImages: 'Portadas',
   ncHostCall: 'Nodo call {node}',
   ncHostSoundCloud: 'SoundCloud directo',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} está en ejecución',
   ncEnvTimestampsOff: 'TCP timestamps desactivados',
   ncEnvProxy: 'Proxy del sistema',

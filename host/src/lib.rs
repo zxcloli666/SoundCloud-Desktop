@@ -93,6 +93,7 @@ mod ui_user;
 mod ui_voice;
 mod updates;
 mod voice;
+mod vpn;
 
 pub use chat::ChatSetup;
 pub use error::StartError;

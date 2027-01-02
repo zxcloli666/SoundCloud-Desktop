@@ -9,6 +9,7 @@ use sc_scrobble::Scrobbler;
 use sc_settings::SettingsHandle;
 use sc_store::Store;
 use scd_call::{CallConfig, CallHandle};
+use scd_keychain::KeychainHandle;
 use scd_settings::DesktopSettingsHandle;
 use scd_updater::{UpdaterConfig, UpdaterHandle};
 use scd_wallpaper::{WallpaperConfig, WallpaperHandle};
@@ -21,6 +22,7 @@ pub struct Wiring {
     pub store: Store,
     pub settings: SettingsHandle,
     pub desktop: DesktopSettingsHandle,
+    pub keychain: KeychainHandle,
     pub images_upstream: String,
     pub health: bool,
     pub updater: UpdaterConfig,
@@ -45,7 +47,11 @@ pub struct Registered {
 }
 
 pub fn register(app: &mut Builder, wiring: Wiring) -> Result<Registered, StartError> {
-    let net = Net::new(net_config(app.config(), wiring.images_upstream))?;
+    let net = Net::new(net_config(
+        app.config(),
+        wiring.images_upstream,
+        wiring.keychain,
+    ))?;
     sc_net::register(app, &net);
     let wallpaper =
         scd_wallpaper::register(app, wiring.wallpaper, net.clone(), wiring.desktop.clone());

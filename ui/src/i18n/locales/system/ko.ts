@@ -43,6 +43,7 @@ export const systemKo = {
   ncHostImages: '커버',
   ncHostCall: '콜 노드 {node}',
   ncHostSoundCloud: 'SoundCloud 직접 연결',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} 실행 중',
   ncEnvTimestampsOff: 'TCP 타임스탬프 꺼짐',
   ncEnvProxy: '시스템 프록시',

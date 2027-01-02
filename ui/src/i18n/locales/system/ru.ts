@@ -1,7 +1,7 @@
 export const systemRu = {
   hsStarOfferTitle: 'Основной хост недоступен',
   hsStarOfferBody:
-    'Основной хост лёг, но резервный Star-хост работает. Оформите STAR прямо здесь — выдадим сразу, и приложение продолжит работать через резервный хост.',
+    'Основной хост лёг, но резервный Star-хост работает. Оформите STAR прямо здесь: выдадим сразу, и приложение продолжит работать через резервный хост.',
   hsStarOfferHow: 'Можно оформить в приложении или через Boosty / Discord:',
   hsAllDownTitle: 'Все хосты лежат',
   hsAllDownBody:
@@ -15,7 +15,7 @@ export const systemRu = {
   hsRemoteUp: 'Проверка извне: серверы работают',
   hsRemoteDown: 'Проверка извне: серверы недоступны',
   hsRemoteUnknown: 'Проверка извне недоступна',
-  hsBannerViaStar: 'Основной хост недоступен — работаем через резервный Star.',
+  hsBannerViaStar: 'Основной хост недоступен, работаем через резервный Star.',
   hsBannerOutage: 'Хосты недоступны',
   hsBannerNetwork: 'Серверы работают, но недоступны из вашей сети',
   hsBannerDetails: 'Подробнее',
@@ -43,6 +43,7 @@ export const systemRu = {
   ncHostImages: 'Обложки',
   ncHostCall: 'Call-нода {node}',
   ncHostSoundCloud: 'SoundCloud напрямую',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: 'Запущен {name}',
   ncEnvTimestampsOff: 'TCP timestamps выключены',
   ncEnvProxy: 'Системный прокси',

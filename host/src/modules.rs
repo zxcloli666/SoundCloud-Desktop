@@ -16,7 +16,7 @@ pub use crate::modules_handles::Handles;
 use crate::playback::{self, Playback};
 use crate::setup::Setup;
 use crate::ui_star::ColdRefLink;
-use crate::{boot, diag, import, integrations, network, pay, pins, tray, voice};
+use crate::{boot, diag, import, integrations, network, pay, pins, tray, voice, vpn};
 
 const STATE_DIR: &str = "state";
 
@@ -59,6 +59,7 @@ pub fn register(
             store: store.clone(),
             settings: settings.clone(),
             desktop: desktop.clone(),
+            keychain: keychain.clone(),
             images_upstream: setup.images_upstream,
             health: setup.health,
             updater: setup.updater,
@@ -69,6 +70,12 @@ pub fn register(
             install: setup.diag.install.clone(),
         },
     )?;
+    tasks.push(vpn::follow(
+        app,
+        store.clone(),
+        net.net.clone(),
+        net.auth.clone(),
+    )?);
     let notifier: Arc<dyn Notifier> = Arc::new(notify.clone());
     crate::news::register(app, &store, &net, &settings, setup.news)?;
     crate::promos::register(app, net.net.clone());

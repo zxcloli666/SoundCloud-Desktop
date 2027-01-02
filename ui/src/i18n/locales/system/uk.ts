@@ -45,6 +45,7 @@ export const systemUk: Record<keyof typeof systemEn, string> = {
   ncHostImages: 'Обкладинки',
   ncHostCall: 'Call-нода {node}',
   ncHostSoundCloud: 'SoundCloud напряму',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: 'Запущено {name}',
   ncEnvTimestampsOff: 'TCP timestamps вимкнено',
   ncEnvProxy: 'Системний проксі',

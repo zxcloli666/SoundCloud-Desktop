@@ -1,11 +1,11 @@
 export const systemEn = {
   hsStarOfferTitle: 'Main host is down',
   hsStarOfferBody:
-    "The main host is down, but the Star backup host is up. Get STAR right here — it's granted instantly and the app keeps working on the backup host.",
+    "The main host is down, but the Star backup host is up. Get STAR right here: it's granted instantly and the app keeps working on the backup host.",
   hsStarOfferHow: 'Buy in the app, or via Boosty / Discord:',
   hsAllDownTitle: 'All hosts are down',
   hsAllDownBody:
-    "The service is temporarily unavailable — we're on it. Your downloaded music is available in the offline library.",
+    "The service is temporarily unavailable, we're on it. Your downloaded music is available in the offline library.",
   hsBlockedTitle: "Can't reach the app's servers",
   hsBlockedBody:
     'The internet works, but no request gets through to our servers, not even over the backup routes. It may be an outage on our side or a block by your provider, zapret or a VPN. If the status page is all green, the problem is on your network. Your downloaded music is available in the offline library.',
@@ -15,7 +15,7 @@ export const systemEn = {
   hsRemoteUp: 'Outside check: servers are up',
   hsRemoteDown: 'Outside check: servers are down',
   hsRemoteUnknown: 'Outside check is unavailable',
-  hsBannerViaStar: 'Main host is down — running on the Star backup host.',
+  hsBannerViaStar: 'Main host is down, running on the Star backup host.',
   hsBannerOutage: 'Hosts are unavailable',
   hsBannerNetwork: 'Servers are up but unreachable from your network',
   hsBannerDetails: 'Details',
@@ -43,6 +43,7 @@ export const systemEn = {
   ncHostImages: 'Covers',
   ncHostCall: 'Call node {node}',
   ncHostSoundCloud: 'SoundCloud direct',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} is running',
   ncEnvTimestampsOff: 'TCP timestamps off',
   ncEnvProxy: 'System proxy',

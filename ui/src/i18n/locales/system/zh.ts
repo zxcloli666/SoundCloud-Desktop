@@ -42,6 +42,7 @@ export const systemZh = {
   ncHostImages: '封面节点',
   ncHostCall: '调度节点 {node}',
   ncHostSoundCloud: 'SoundCloud 直连',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} 正在运行',
   ncEnvTimestampsOff: 'TCP 时间戳已关闭',
   ncEnvProxy: '系统代理',

@@ -4,8 +4,8 @@ use sc_i18n::Lang;
 use sc_netcheck::model::{Hint, NetReport, TargetId, Verdict};
 use sc_netcheck::{
     COLUMNS, CutPlan, DpiAdvice, EnvInfo, ManualStep, Os, RelayRoute, TargetCheck, Tone,
-    cell_title, cut_plan, dpi_advice, fix_command, hint_text, manual_steps, show_manual,
-    shown_verdict, speed_text, verdict_text, volume_title, volume_tone,
+    VpnProbeInfo, cell_title, cut_plan, dpi_advice, fix_command, hint_text, manual_steps,
+    show_manual, shown_verdict, speed_text, verdict_text, volume_title, volume_tone,
 };
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -50,6 +50,7 @@ pub struct NetCheckRow {
     pub total_ms: Option<u32>,
     pub speed: Option<String>,
     pub route: Option<RelayRoute>,
+    pub vpn: Option<VpnProbeInfo>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
@@ -180,7 +181,10 @@ fn row_of(target: &TargetCheck, lang: Lang) -> NetCheckRow {
         .map(|v| speed_text(lang, v.speed));
     NetCheckRow {
         id: target.id,
-        node: target.node.clone(),
+        node: target
+            .node
+            .clone()
+            .or_else(|| target.vpn.as_ref().map(|v| v.server_name.clone())),
         host: target.host.clone(),
         cells: target.cells,
         cell_titles,
@@ -189,6 +193,7 @@ fn row_of(target: &TargetCheck, lang: Lang) -> NetCheckRow {
         total_ms: target.total_ms,
         speed,
         route: target.route.clone(),
+        vpn: target.vpn.clone(),
     }
 }
 
@@ -199,7 +204,8 @@ fn backups_carry(report: &NetReport) -> bool {
         .any(|target| target.id == TargetId::Relay && target.ok);
     let all_cut = !report.relay_volume.is_empty() && report.relay_volume.iter().all(|p| p.cut);
     let through_pro = !report.edge.pro.is_empty();
-    through_pro || (answering && !all_cut)
+    let through_vpn = !report.edge.vpn.is_empty();
+    through_pro || through_vpn || (answering && !all_cut)
 }
 
 fn is_calm(verdict: Verdict) -> bool {

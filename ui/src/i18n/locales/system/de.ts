@@ -43,6 +43,7 @@ export const systemDe = {
   ncHostImages: 'Cover',
   ncHostCall: 'Call-Node {node}',
   ncHostSoundCloud: 'SoundCloud direkt',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} läuft',
   ncEnvTimestampsOff: 'TCP-Timestamps aus',
   ncEnvProxy: 'System-Proxy',

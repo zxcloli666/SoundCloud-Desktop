@@ -1,7 +1,7 @@
 export const systemTr = {
   hsStarOfferTitle: 'Ana sunucu kapalı',
   hsStarOfferBody:
-    "Ana sunucu kapalı ama yedek Star sunucusu çalışıyor. STAR'ı hemen buradan alın — anında tanınır ve uygulama yedek sunucuda çalışmaya devam eder.",
+    "Ana sunucu kapalı ama yedek Star sunucusu çalışıyor. STAR'ı hemen buradan alın: anında tanınır ve uygulama yedek sunucuda çalışmaya devam eder.",
   hsStarOfferHow: 'Uygulamadan ya da Boosty / Discord üzerinden alın:',
   hsAllDownTitle: 'Tüm sunucular kapalı',
   hsAllDownBody:
@@ -15,7 +15,7 @@ export const systemTr = {
   hsRemoteUp: 'Dış kontrol: sunucular çalışıyor',
   hsRemoteDown: 'Dış kontrol: sunucular kapalı',
   hsRemoteUnknown: 'Dış kontrol kullanılamıyor',
-  hsBannerViaStar: 'Ana sunucu kapalı — yedek Star sunucusu üzerinden çalışıyoruz.',
+  hsBannerViaStar: 'Ana sunucu kapalı, yedek Star sunucusu üzerinden çalışıyoruz.',
   hsBannerOutage: 'Sunucular kullanılamıyor',
   hsBannerNetwork: 'Sunucular çalışıyor ama ağınızdan ulaşılamıyor',
   hsBannerDetails: 'Ayrıntılar',
@@ -43,6 +43,7 @@ export const systemTr = {
   ncHostImages: 'Kapaklar',
   ncHostCall: 'Call düğümü {node}',
   ncHostSoundCloud: 'SoundCloud doğrudan',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} çalışıyor',
   ncEnvTimestampsOff: 'TCP timestamps kapalı',
   ncEnvProxy: "Sistem proxy'si",

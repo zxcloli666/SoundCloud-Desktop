@@ -30,7 +30,15 @@ const HOST_LABEL: Record<TargetId, MessageKey> = {
   images: 'ncHostImages',
   call: 'ncHostCall',
   sound_cloud: 'ncHostSoundCloud',
+  vpn: 'ncHostVpn',
 };
+
+function rowSubtitle(row: NetCheckRow): string {
+  if (row.id !== 'vpn' || !row.vpn) return row.host;
+  const proto = [row.vpn.transport, row.vpn.security].filter(Boolean).join('/');
+  const parts = [row.vpn.profile_name, proto].filter(Boolean);
+  return parts.length > 0 ? parts.join(' · ') : row.host;
+}
 
 function CellIcon({ col, tone }: { col: Col; tone: Exclude<Tone, 'pending'> }) {
   if (tone === 'warn') return <TriangleAlertIcon size={13} />;
@@ -65,12 +73,16 @@ const Cell = memo(function Cell({ col, tone, title }: { col: Col; tone: Tone; ti
 
 const TargetRow = memo(function TargetRow({ row }: { row: NetCheckRow }) {
   const t = useT();
+  const node = row.node ?? row.vpn?.server_name ?? '';
+  const subtitle = rowSubtitle(row);
   return (
     <div className="nc-row">
       <div className="nc-row__main">
         <div className="nc-row__info">
-          <div className="nc-row__name">{t(HOST_LABEL[row.id], { node: row.node ?? '' })}</div>
-          <div className="nc-row__host">{row.host}</div>
+          <div className="nc-row__name">{t(HOST_LABEL[row.id], { node }).trim()}</div>
+          <div className="nc-row__host" title={row.host}>
+            {subtitle}
+          </div>
         </div>
         <div className="nc-table__cols">
           {(['dns', 'tcp', 'tls', 'http'] as const).map((col, idx) => (
@@ -84,7 +96,7 @@ const TargetRow = memo(function TargetRow({ row }: { row: NetCheckRow }) {
           <Cell col="vol" tone={row.volume_tone} title={row.volume_title} />
         </div>
         <div className="nc-row__ms">
-          <div>{row.total_ms === null ? '—' : t('ncDetailMs', { ms: row.total_ms })}</div>
+          <div>{row.total_ms === null ? '-' : t('ncDetailMs', { ms: row.total_ms })}</div>
           {row.speed && <div className="nc-row__speed">{row.speed}</div>}
         </div>
       </div>
@@ -112,7 +124,7 @@ export const HostRows = memo(function HostRows() {
         <span className="nc-table__ms-col" />
       </div>
       {targets.map((row) => (
-        <TargetRow key={row.host} row={row} />
+        <TargetRow key={`${row.id}:${row.host}`} row={row} />
       ))}
     </div>
   );

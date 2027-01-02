@@ -43,6 +43,7 @@ export const systemAr = {
   ncHostImages: 'الأغلفة',
   ncHostCall: 'عقدة الاتصال {node}',
   ncHostSoundCloud: 'SoundCloud مباشرة',
+  ncHostVpn: 'VPN {node}',
   ncEnvDpi: '{name} قيد التشغيل',
   ncEnvTimestampsOff: 'طوابع وقت TCP متوقفة',
   ncEnvProxy: 'وكيل النظام',

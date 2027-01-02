@@ -10,7 +10,7 @@ use sc_netcheck::model::{
 };
 use sc_netcheck::{
     DnsAnswer, DnsState, DpiTool, EnvInfo, NetCheck, Os, ServiceInfo, ServiceState, TargetCheck,
-    Tone, VolumeProbe,
+    Tone, VolumeProbe, VpnProbeInfo,
 };
 use scd_host::{NetCheckChipKind, UI_NETCHECK_KEY, ui_netcheck_build_view};
 use serde_json::json;
@@ -66,6 +66,7 @@ fn netcheck_view_builds_chips_manual_steps_and_localized_titles() {
                 speed: 2 * 1024 * 1024,
             }),
             route: None,
+            vpn: None,
         }],
         doh: Vec::new(),
         env: Some(EnvInfo {
@@ -99,6 +100,8 @@ fn netcheck_view_builds_chips_manual_steps_and_localized_titles() {
     assert_eq!(en.chips[1].kind, NetCheckChipKind::TimestampsOff);
     assert_eq!(en.chips[2].kind, NetCheckChipKind::Proxy);
     assert_eq!(en.targets.len(), 1);
+    assert_eq!(en.targets[0].id, TargetId::Relay);
+    assert!(en.targets[0].vpn.is_none());
     assert_eq!(en.targets[0].volume_tone, Tone::Ok);
     assert!(en.targets[0].speed.as_deref().unwrap().contains("2.0"));
     assert!(en.manual.as_ref().unwrap().os_windows);
@@ -204,4 +207,96 @@ async fn hidden_probe_publishes_zero_slices_and_rebuilds_once_on_show() {
     }
     assert_eq!(saw_ui_on_show, 1);
     assert!(has_report);
+}
+
+#[test]
+fn netcheck_view_maps_vpn_target_only_when_present() {
+    let relay = TargetCheck {
+        id: TargetId::Relay,
+        node: Some("r1".into()),
+        host: "r1.relay.scnative.dev".into(),
+        proxied: false,
+        system: DnsAnswer::default(),
+        doh: None,
+        dns: DnsState::Sane,
+        probe: None,
+        doh_probe: None,
+        app: None,
+        ok: false,
+        cells: [Tone::Ok, Tone::Fail, Tone::Skip, Tone::Skip],
+        total_ms: None,
+        volume: None,
+        route: None,
+        vpn: None,
+    };
+
+    let without_vpn = NetReport {
+        version: REPORT_VERSION,
+        at_ms: 1_700_000_000_000,
+        trigger: Trigger::Manual,
+        reason: None,
+        duration_ms: 200,
+        app: ReportAppInfo::default(),
+        verdict: Verdict::Ok,
+        hint: Hint::None,
+        remote: Remote::Up,
+        internet: Internet::Online,
+        targets: vec![relay.clone()],
+        doh: Vec::new(),
+        env: None,
+        probe_missing: false,
+        edge: EdgeSnapshot::default(),
+        recent: Vec::new(),
+        addrs: Vec::new(),
+        volume: None,
+        relay_volume: Vec::new(),
+        pro_volume: Vec::new(),
+        call: None,
+    };
+
+    let view_without =
+        ui_netcheck_build_view(true, false, false, Some(&without_vpn), Lang::En, Os::Mac);
+    assert_eq!(view_without.targets.len(), 1);
+    assert!(view_without.targets.iter().all(|row| row.id != TargetId::Vpn));
+    assert!(view_without.targets[0].vpn.is_none());
+
+    let mut with_vpn = without_vpn;
+    with_vpn.targets.push(TargetCheck {
+        id: TargetId::Vpn,
+        node: None,
+        host: "r1.relay.scnative.dev".into(),
+        proxied: true,
+        system: DnsAnswer::default(),
+        doh: None,
+        dns: DnsState::Unchecked,
+        probe: None,
+        doh_probe: None,
+        app: None,
+        ok: true,
+        cells: [Tone::Skip, Tone::Ok, Tone::Ok, Tone::Ok],
+        total_ms: Some(85),
+        volume: None,
+        route: None,
+        vpn: Some(VpnProbeInfo {
+            profile_name: "STAR EU".into(),
+            server_name: "de-fra-1".into(),
+            transport: "tcp".into(),
+            security: "reality".into(),
+        }),
+    });
+
+    let view_with = ui_netcheck_build_view(true, false, false, Some(&with_vpn), Lang::En, Os::Mac);
+    assert_eq!(view_with.targets.len(), 2);
+    let vpn_row = view_with
+        .targets
+        .iter()
+        .find(|row| row.id == TargetId::Vpn)
+        .expect("vpn row should be mapped");
+    assert_eq!(vpn_row.node.as_deref(), Some("de-fra-1"));
+    assert_eq!(vpn_row.total_ms, Some(85));
+    let info = vpn_row.vpn.as_ref().expect("vpn probe metadata should be present");
+    assert_eq!(info.profile_name, "STAR EU");
+    assert_eq!(info.server_name, "de-fra-1");
+    assert_eq!(info.transport, "tcp");
+    assert_eq!(info.security, "reality");
 }
